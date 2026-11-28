@@ -99,9 +99,17 @@ export function Footer() {
 
         <div className="mt-10 flex flex-col justify-between gap-3 border-t border-border pt-6 text-sm text-muted-foreground sm:flex-row sm:items-center">
           <p>
-            &copy; {year} {profile.name}. All rights reserved.
+            &copy; {year} {profile.publicName}. All rights reserved.
           </p>
-          <p>JaniduDev &middot; {profile.location}</p>
+          <div className="flex flex-wrap items-center gap-4">
+            <Link href="/terms" className="transition-colors hover:text-foreground">
+              Terms of Service
+            </Link>
+            <Link href="/privacy" className="transition-colors hover:text-foreground">
+              Privacy Policy
+            </Link>
+            <span>JaniduDev &middot; {profile.location}</span>
+          </div>
         </div>
       </div>
     </footer>
