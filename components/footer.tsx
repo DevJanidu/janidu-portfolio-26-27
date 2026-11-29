@@ -105,8 +105,11 @@ export function Footer() {
             <Link href="/terms" className="transition-colors hover:text-foreground">
               Terms of Service
             </Link>
-            <Link href="/privacy" className="transition-colors hover:text-foreground">
+            <Link href="/privacy-policy" className="transition-colors hover:text-foreground">
               Privacy Policy
+            </Link>
+            <Link href="/data-deletion" className="transition-colors hover:text-foreground">
+              Data Deletion
             </Link>
             <span>JaniduDev &middot; {profile.location}</span>
           </div>

@@ -13,7 +13,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/salon-concepts`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: `${siteUrl}/reviews`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
     { url: `${siteUrl}/terms`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${siteUrl}/privacy-policy`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
     { url: `${siteUrl}/privacy`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${siteUrl}/data-deletion`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
   ];
 
   for (const e of entries) seenUrls.add(e.url);
