@@ -1,3 +1,5 @@
+import fs from "fs";
+import path from "path";
 import crypto from "crypto";
 import {
   S3Client,
@@ -158,4 +160,56 @@ export async function getSignedReadUrl(
     Key: objectKey,
   });
   return getSignedUrl(client, cmd, { expiresIn: expiresInSeconds });
+}
+
+
+const LOCAL_PDF_DIR = path.join(process.cwd(), "data", "invoices-pdf");
+
+export async function storeInvoicePdfBuffer(params: {
+  invoiceId: string;
+  status: string;
+  buffer: Buffer;
+}): Promise<{ storageKey: string }> {
+  const storageKey = `janidudev/invoices/${params.invoiceId}-${params.status.toLowerCase()}.pdf`;
+
+  if (isNeonStorageConfigured()) {
+    await uploadToNeonStorage({
+      buffer: params.buffer,
+      objectKey: storageKey,
+      contentType: "application/pdf",
+    });
+    return { storageKey };
+  }
+
+  // Local fallback for environments without S3 env configured
+  fs.mkdirSync(LOCAL_PDF_DIR, { recursive: true });
+  const localPath = path.join(LOCAL_PDF_DIR, `${params.invoiceId}-${params.status.toLowerCase()}.pdf`);
+  fs.writeFileSync(localPath, params.buffer);
+  return { storageKey: `local:${path.basename(localPath)}` };
+}
+
+export async function readStoredInvoicePdfBuffer(
+  storageKey: string | null | undefined
+): Promise<Buffer | null> {
+  if (!storageKey) return null;
+  if (storageKey.startsWith("local:")) {
+    const file = path.join(LOCAL_PDF_DIR, path.basename(storageKey.slice(6)));
+    if (!fs.existsSync(file)) return null;
+    return fs.readFileSync(file);
+  }
+  if (!isNeonStorageConfigured()) return null;
+  try {
+    const client = getS3Client();
+    const res = await client.send(
+      new GetObjectCommand({
+        Bucket: getBucketName(),
+        Key: storageKey,
+      })
+    );
+    if (!res.Body) return null;
+    const bytes = await res.Body.transformToByteArray();
+    return Buffer.from(bytes);
+  } catch {
+    return null;
+  }
 }

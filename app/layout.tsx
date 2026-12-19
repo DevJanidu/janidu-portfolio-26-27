@@ -14,6 +14,7 @@ import { JsonLd } from "@/components/json-ld";
 import { Analytics } from "@/components/analytics";
 import { formatWhatsappHref } from "@/lib/utils";
 import { buildSiteGraphJsonLd } from "@/lib/seo/schema";
+import { getPriceRegion } from "@/lib/pricing/regions";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -96,11 +97,12 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [reviews, settings, services, regionalPricing] = await Promise.all([
+  const [reviews, settings, services, regionalPricing, priceRegion] = await Promise.all([
     getPublishedReviews().catch(() => []),
     getPublicSiteSettings().catch(() => null),
     getPublicServices().catch(() => []),
     getPublicRegionalPricing().catch(() => null),
+    getPriceRegion(),
   ]);
 
   const showReviewsNav = reviews.length >= MIN_REVIEWS_FOR_PRIMARY_NAV;
@@ -120,6 +122,7 @@ export default async function RootLayout({
     description: settings?.defaultSeoDescription,
     services,
     regionalPricing,
+    priceRegion,
   });
 
   return (

@@ -103,3 +103,28 @@ Semantic landmarks (`header`/`main`/`nav`/`section`/`article`), a skip link, lab
 3. Set your production domain, then update `siteUrl` in `layout.tsx`, `sitemap.ts`, and `robots.ts`.
 
 Also works on Netlify, Railway, or any Node host via `npm run build && npm start`.
+
+
+## Client Invoicing & Receipts
+
+Manage A4 branded invoices and paid receipts across **Sri Lanka (LKR)**, **USA (USD)**, **UK (GBP)**, and **Australia (AUD)** from `/admin/invoices`.
+
+### 1. Configure Payment Details
+1. Open **Admin -> Settings** (`/admin/settings#invoicing`).
+2. Fill in payout instructions per region (`LK` bank details, `US` / `UK` / `AU` Wise, Payoneer, or PayPal details). Bank and account details are stored in PostgreSQL (`invoice_settings`), never hardcoded in the repository.
+3. Customize **Default Due Days** (default `7` days from issue date in `Asia/Colombo` time), **Invoice "From" WhatsApp**, and **Default Notes**, then click **Save Invoicing Settings**.
+
+### 2. Create an Invoice & Issue a Receipt
+1. Go to **Admin -> Invoices & Receipts -> New Invoice** (`/admin/invoices/new`).
+2. Select a region (`LK`, `US`, `UK`, `AU`), verify or customize the `JD-{YYYY}-{NNN}` number (editable before first save only), choose a **Payment stage** (`50% deposit`, `Final 50% before launch`, or `Full payment`), and pick or inline-add a client.
+3. Add preset packages or custom line items (optional discount/tax), then click **Create Draft** (live A4 preview updates on the right).
+4. Use **Mark as Sent** to lock line items and amounts for audit integrity.
+5. Once paid, click **Mark as Paid**, enter the payment date and method, and confirm — the document automatically becomes a **Receipt** with a **PAID** stamp and regenerates the PDF.
+6. For paid `50% deposit` invoices, click **Create Final 50% Invoice** to generate the linked balance invoice automatically.
+
+### 3. Download & Email PDFs
+- **Download PDF**: Renders a selectable-text A4 PDF server-side via `@react-pdf/renderer` with embedded self-hosted Inter fonts (`public/fonts/inter-*.ttf`) and persists it to object storage (`lib/storage.ts`).
+- **Email to Client**: Opens a preview modal (`GET /api/admin/invoices/[id]/email`) showing recipient, subject, message body, and attachment before sending via `Resend` / `SMTP` (`POST /api/admin/invoices/[id]/email`).
+
+### 4. Add UK Package Prices
+Package presets live in `config/invoice-regions.ts` under `INVOICE_PACKAGE_PRESETS` as integer minor units (`pence` for `UK`, `cents`/`paisa` for others). Replace `UK: null` on a preset with the price multiplied by `100` (for example, `UK: 29900` for `£299.00`).

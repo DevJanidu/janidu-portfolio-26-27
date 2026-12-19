@@ -1,8 +1,11 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Calculator, CheckCircle2, Mail, Scale, ShieldAlert } from "lucide-react";
 import { CURRENT_POLICY_DATE_LABEL, CURRENT_POLICY_VERSION, profile } from "@/lib/data";
 import { buildPageMetadata } from "@/lib/seo/metadata";
+import { formatPrice, getPriceRegion } from "@/lib/pricing/regions";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Refund & Cancellation Policy",
@@ -11,15 +14,19 @@ export const metadata: Metadata = buildPageMetadata({
   path: "/refund-policy",
 });
 
-const EXAMPLES = [
-  { completed: "LKR 0 (0%)", paid: "LKR 25,000", refund: "LKR 25,000" },
-  { completed: "LKR 12,500 (25%)", paid: "LKR 25,000", refund: "LKR 12,500" },
-  { completed: "LKR 25,000 (50%)", paid: "LKR 25,000", refund: "LKR 0" },
-  { completed: "LKR 37,500 (75%)", paid: "LKR 25,000", refund: "LKR 0; no additional development charge" },
-  { completed: "LKR 40,000 (80%)", paid: "LKR 50,000", refund: "LKR 10,000" },
-];
-
-export default function RefundPolicyPage() {
+export default async function RefundPolicyPage() {
+  const region = await getPriceRegion();
+  const baseFee = region === "LK" ? 50000 : 1000;
+  const f = (n: number) => formatPrice(region, n) ?? `${n}`;
+  const zeroMoney = region === "LK" ? "LKR 0" : region === "AU" ? "A$0" : "US$0";
+  const baseStr = f(baseFee);
+  const EXAMPLES = [
+    { completed: `${zeroMoney} (0%)`, paid: f(baseFee * 0.5), refund: f(baseFee * 0.5) },
+    { completed: `${f(baseFee * 0.25)} (25%)`, paid: f(baseFee * 0.5), refund: f(baseFee * 0.25) },
+    { completed: `${f(baseFee * 0.5)} (50%)`, paid: f(baseFee * 0.5), refund: zeroMoney },
+    { completed: `${f(baseFee * 0.75)} (75%)`, paid: f(baseFee * 0.5), refund: `${zeroMoney}; no additional development charge` },
+    { completed: `${f(baseFee * 0.8)} (80%)`, paid: f(baseFee), refund: f(baseFee * 0.2) },
+  ];
   return (
     <article className="min-h-screen bg-[#FAF9F6] pt-28 pb-24">
       <div className="container max-w-3xl">
@@ -97,10 +104,10 @@ export default function RefundPolicyPage() {
 
           <section className="space-y-3">
             <h2 className="text-xl font-semibold text-foreground">
-              3. Plain-English Worked Example (LKR 50,000 Project)
+              3. Plain-English Worked Example ({baseStr} Project)
             </h2>
             <p className="text-muted-foreground">
-              Suppose your agreed total development fee is <strong>LKR 50,000</strong> with clearly
+              Suppose your agreed total development fee is <strong>{baseStr}</strong> with clearly
               defined milestone values documented in your written proposal:
             </p>
             <div className="overflow-x-auto rounded-xl border border-border bg-white">

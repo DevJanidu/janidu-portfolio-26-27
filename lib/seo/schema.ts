@@ -1,9 +1,13 @@
 import { profile, SERVICE_PILLARS, siteUrl } from "@/lib/data";
 import type { PublicService } from "@/lib/cms/queries";
 import {
-  PACKAGE_DEFINITIONS,
+  DEFAULT_PRICE_REGION,
+  resolveServiceRegionalOffer,
+  type PriceRegionCode,
+} from "@/lib/pricing/regions";
+import {
+  resolvePackageDefinitions,
   SUPPORTED_MARKETS,
-  type MarketCode,
   type RegionalPricingConfig,
 } from "@/lib/regional-pricing";
 
@@ -23,6 +27,7 @@ export interface SiteIdentityOverrides {
   otherSocials?: Array<{ label: string; url: string }>;
   services?: PublicService[];
   regionalPricing?: RegionalPricingConfig | null;
+  priceRegion?: PriceRegionCode;
 }
 
 function collectVerifiedSameAs(overrides?: SiteIdentityOverrides): string[] {
@@ -53,6 +58,7 @@ export function buildSiteGraphJsonLd(
   const offerCatalog = buildOfferCatalogJsonLd({
     services: overrides?.services,
     regionalPricing: overrides?.regionalPricing,
+    priceRegion: overrides?.priceRegion,
   });
   const whatsapp = overrides?.whatsapp?.trim() || profile.whatsapp;
   const sameAs = collectVerifiedSameAs(overrides);
@@ -221,7 +227,10 @@ export function buildFaqJsonLd(
 export function buildOfferCatalogJsonLd(params?: {
   services?: PublicService[];
   regionalPricing?: RegionalPricingConfig | null;
+  priceRegion?: PriceRegionCode;
 }): Record<string, unknown> {
+  const region: PriceRegionCode = params?.priceRegion || DEFAULT_PRICE_REGION;
+  const currency = SUPPORTED_MARKETS[region].currency;
   const itemListElement: Array<Record<string, unknown>> = [];
 
   for (const pillar of SERVICE_PILLARS) {
@@ -237,16 +246,18 @@ export function buildOfferCatalogJsonLd(params?: {
   }
 
   for (const svc of params?.services || []) {
-    const numericPrice = svc.startingPrice ? Number(svc.startingPrice) : NaN;
-    const hasPrice = Number.isFinite(numericPrice) && numericPrice > 0;
+    const resolved = resolveServiceRegionalOffer(svc, params?.regionalPricing, region);
+    const hasPrice = typeof resolved.priceAmount === "number" && resolved.priceAmount > 0;
     itemListElement.push({
       "@type": "Offer",
       ...(hasPrice
         ? {
+            price: resolved.priceAmount,
+            priceCurrency: resolved.priceCurrency,
             priceSpecification: {
               "@type": "UnitPriceSpecification",
-              price: numericPrice,
-              priceCurrency: svc.currency || "USD",
+              price: resolved.priceAmount,
+              priceCurrency: resolved.priceCurrency,
             },
           }
         : {}),
@@ -260,27 +271,22 @@ export function buildOfferCatalogJsonLd(params?: {
   }
 
   if (params?.regionalPricing) {
-    for (const pkg of PACKAGE_DEFINITIONS) {
-      const priceSpecs: Array<Record<string, unknown>> = [];
-      if (!pkg.alwaysCustomQuote) {
-        for (const market of ["LK", "AU", "US", "GB"] as MarketCode[]) {
-          const amt = params.regionalPricing.packages[pkg.key]?.[market];
-          if (typeof amt === "number" && Number.isFinite(amt) && amt > 0) {
-            priceSpecs.push({
-              "@type": "UnitPriceSpecification",
-              price: amt,
-              priceCurrency: SUPPORTED_MARKETS[market].currency,
-            });
-          }
-        }
-      }
+    for (const pkg of resolvePackageDefinitions(params?.regionalPricing)) {
+      const amt = pkg.alwaysCustomQuote ? null : (params.regionalPricing.packages[pkg.key]?.[region] ?? null);
+      const hasPrice = typeof amt === "number" && Number.isFinite(amt) && amt > 0;
       itemListElement.push({
         "@type": "Offer",
-        ...(priceSpecs.length === 1
-          ? { priceSpecification: priceSpecs[0] }
-          : priceSpecs.length > 1
-            ? { priceSpecification: priceSpecs }
-            : {}),
+        ...(hasPrice
+          ? {
+              price: amt,
+              priceCurrency: currency,
+              priceSpecification: {
+                "@type": "UnitPriceSpecification",
+                price: amt,
+                priceCurrency: currency,
+              },
+            }
+          : {}),
         itemOffered: {
           "@type": "Service",
           name: pkg.name,

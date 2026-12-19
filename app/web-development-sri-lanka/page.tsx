@@ -19,7 +19,7 @@ export const revalidate = 60;
 export const metadata: Metadata = buildPageMetadata({
   title: "Freelance Web Developer & Custom Software Sri Lanka",
   description:
-    "Independent Next.js, React, and full-stack software developer serving businesses across Sri Lanka—custom business websites, booking platforms, CRM, and management systems with transparent LKR scoping.",
+    "Independent Next.js, React, and full-stack software developer serving businesses across Sri Lanka—custom business websites, booking platforms, CRM, and management systems with transparent project scoping.",
   path: "/web-development-sri-lanka",
 });
 
@@ -110,7 +110,7 @@ export default async function WebDevelopmentSriLankaPage() {
               <Link href="/contact">Get a written quotation</Link>
             </Button>
             <Button asChild size="lg" variant="outline">
-              <Link href="/pricing">Explore Sri Lanka (LKR) packages</Link>
+              <Link href="/pricing">View packages &amp; pricing</Link>
             </Button>
             <Button asChild size="lg" variant="ghost">
               <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
@@ -160,7 +160,7 @@ export default async function WebDevelopmentSriLankaPage() {
               </li>
               <li className="flex items-start gap-2">
                 <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-                <span>Local LKR bank transfer support with formal invoices &amp; payment receipts</span>
+                <span>Local bank transfer support with formal invoices &amp; payment receipts</span>
               </li>
               <li className="flex items-start gap-2">
                 <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
@@ -183,7 +183,7 @@ export default async function WebDevelopmentSriLankaPage() {
                 Website Cost in Sri Lanka
               </h3>
               <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                Realistic LKR tiers for single-page sites, business websites, e-commerce, and custom apps.
+                Realistic pricing tiers for single-page sites, business websites, e-commerce, and custom apps.
               </p>
             </Link>
             <Link

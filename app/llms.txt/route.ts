@@ -10,14 +10,18 @@ import {
   getPublicSiteSettings,
 } from "@/lib/cms/queries";
 import {
-  formatRegionalPrice,
-  MARKET_LIST,
-  PACKAGE_DEFINITIONS,
-} from "@/lib/regional-pricing";
+  formatPrice,
+  getPriceRegion,
+  resolveRegionPackages,
+  resolveServiceRegionalOffer,
+} from "@/lib/pricing/regions";
 
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(request: Request) {
+  const url = new URL(request.url);
+  const priceRegion = await getPriceRegion(url.searchParams.get("region"));
+
   const [settings, categories, projects, dbServices, regionalPricing, dbFaqs] = await Promise.all([
     getPublicSiteSettings().catch(() => null),
     getPublicCategories().catch(() => []),
@@ -53,8 +57,8 @@ export async function GET() {
     `- [Services & Industries](${siteUrl}/services): Website Development, Business Software Solutions, and Creative Services`,
     `- [Web Development in Kandy](${siteUrl}/web-development-kandy): Local website and software development services in Kandy, Central Province`,
     `- [Web Development in Sri Lanka](${siteUrl}/web-development-sri-lanka): Nationwide Next.js web development and custom business software across Sri Lanka`,
-    `- [Regional Website Packages & Pricing](${siteUrl}/pricing): Transparent scopes for LKR, AUD, USD, and GBP markets`,
-    `- [Insights & Practical Guides](${siteUrl}/insights): Original guides on Sri Lankan website costs, hiring, and architecture`,
+    `- [Website Packages & Pricing](${siteUrl}/pricing): Clear one-time development packages & custom software scoping`,
+    `- [Insights & Practical Guides](${siteUrl}/insights): Original guides on website costs, hiring, and architecture`,
     `- [Contact & Quotation Intake](${siteUrl}/contact): Direct email, WhatsApp, and structured project enquiry form`,
     `- [Verified Client Reviews](${siteUrl}/reviews): Verified project feedback`,
     "",
@@ -77,29 +81,19 @@ export async function GET() {
   if (dbServices.length > 0) {
     lines.push("", "## Dynamic Studio Services");
     for (const s of dbServices) {
-      const priceStr = s.startingPrice ? ` — From ${s.currency} ${s.startingPrice}` : "";
-      const estStr = s.deliveryEstimate ? ` (Est: ${s.deliveryEstimate})` : "";
+      const offer = resolveServiceRegionalOffer(s, regionalPricing, priceRegion);
+      const priceStr = offer.priceDisplay ? ` — ${offer.priceDisplay}` : "";
+      const estStr = s.deliveryEstimate ? ` (${s.deliveryEstimate})` : "";
       lines.push(`- ${s.name}${priceStr}${estStr}: ${s.description || s.servicePillar}`);
     }
   }
 
   if (regionalPricing) {
-    const pkgLines: string[] = [];
-    for (const pkg of PACKAGE_DEFINITIONS) {
-      if (pkg.alwaysCustomQuote) {
-        pkgLines.push(`- ${pkg.name}: Custom quotation (${pkg.tagline})`);
-        continue;
-      }
-      const prices = MARKET_LIST.map((m) => {
-        const formatted = formatRegionalPrice(regionalPricing.packages[pkg.key]?.[m.code], m.code);
-        return formatted ? `${m.code}: ${formatted}` : null;
-      }).filter(Boolean);
-      pkgLines.push(
-        `- ${pkg.name}: ${prices.length > 0 ? prices.join(" | ") : "Request a quote"} (${pkg.includedRevisions})`
-      );
-    }
-    if (pkgLines.length > 0) {
-      lines.push("", "## Current Regional Packages & Pricing", ...pkgLines);
+    const resolved = resolveRegionPackages(regionalPricing, priceRegion);
+    lines.push("", "## Website Packages & Pricing");
+    for (const pkg of resolved) {
+      const p = pkg.priceDisplay || formatPrice(priceRegion, pkg.priceAmount) || "Custom quote";
+      lines.push(`- ${pkg.name}: ${p} (${pkg.includedRevisions})`);
     }
   }
 
@@ -118,27 +112,17 @@ export async function GET() {
   }
 
   if (projects.length > 0) {
-    lines.push("", "## Published Portfolio Projects");
-    for (const p of projects.slice(0, 25)) {
-      const label = p.classification === "client_work" ? "Client Case Study" : "Design Concept";
-      lines.push(`- [${p.title} (${label})](${siteUrl}/projects/${p.slug}): ${p.shortDescription || p.projectType}`);
+    lines.push("", "## Published Portfolio Work");
+    for (const p of projects) {
+      const kind = p.classification === "client_work" ? "Completed Client Work" : p.classification === "demo" ? "Interactive Demo" : "Concept";
+      lines.push(`- [${p.title}](${siteUrl}/projects/${p.slug}) [${kind}]: ${p.shortDescription || p.projectType}`);
     }
   }
-
-  lines.push(
-    "",
-    "## Policies",
-    `- [Terms of Service](${siteUrl}/terms)`,
-    `- [Refund & Cancellation Policy](${siteUrl}/refund-policy)`,
-    `- [Privacy Policy](${siteUrl}/privacy-policy)`,
-    `- [Data Deletion & Privacy Requests](${siteUrl}/data-deletion)`,
-    ""
-  );
 
   return new NextResponse(lines.join("\n"), {
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
-      "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
+      "Cache-Control": "private, no-store, max-age=0",
     },
   });
 }

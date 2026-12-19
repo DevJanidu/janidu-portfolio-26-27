@@ -1,7 +1,7 @@
-﻿"use client";
+"use client";
 
 import { useState, useEffect } from "react";
-import { Plus, Trash2, Loader2, X } from "lucide-react";
+import { Plus, Trash2, Loader2, X, Pencil } from "lucide-react";
 
 interface ServiceItem {
   id: string;
@@ -22,6 +22,7 @@ export default function ServicesPage() {
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   const [name, setName] = useState("");
   const [servicePillar, setServicePillar] = useState("website_development");
@@ -44,7 +45,19 @@ export default function ServicesPage() {
   }
 
   useEffect(() => {
-    load();
+    let active = true;
+    (async () => {
+      try {
+        const res = await fetch("/api/admin/services");
+        const data = await res.json();
+        if (!active) return;
+        setItems(data.items || []);
+        setShowSection(Boolean(data.showServicesSection));
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+    return () => { active = false; };
   }, []);
 
   async function togglePublicSection(next: boolean) {
@@ -64,6 +77,7 @@ export default function ServicesPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          id: editingId || undefined,
           name,
           servicePillar,
           description,
@@ -78,6 +92,7 @@ export default function ServicesPage() {
       });
       if (res.ok) {
         setModalOpen(false);
+        setEditingId(null);
         setName("");
         setDescription("");
         setFeaturesText("");
@@ -109,7 +124,7 @@ export default function ServicesPage() {
         </div>
         <button
           type="button"
-          onClick={() => setModalOpen(true)}
+          onClick={() => { setEditingId(null); setName(""); setDescription(""); setFeaturesText(""); setStartingPrice(""); setCurrency("LKR"); setDeliveryEstimate(""); setModalOpen(true); }}
           className="inline-flex items-center gap-2 rounded-xl bg-neutral-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-900"
         >
           <Plus className="h-4 w-4" />
@@ -159,13 +174,34 @@ export default function ServicesPage() {
               <div>
                 <div className="flex items-start justify-between gap-2">
                   <h2 className="font-semibold text-base">{svc.name}</h2>
-                  <button
-                    type="button"
-                    onClick={() => deleteService(svc.id)}
-                    className="text-red-500 hover:bg-red-50 rounded-lg p-1"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingId(svc.id);
+                        setName(svc.name);
+                        setServicePillar(svc.servicePillar || "website_development");
+                        setDescription(svc.description || "");
+                        setFeaturesText((svc.featuresJson || []).join("\n"));
+                        setStartingPrice(svc.startingPrice ? String(svc.startingPrice) : "");
+                        setCurrency(svc.currency || "LKR");
+                        setDeliveryEstimate(svc.deliveryEstimate || "");
+                        setModalOpen(true);
+                      }}
+                      className="text-neutral-600 hover:bg-neutral-100 rounded-lg p-1 dark:text-neutral-300 dark:hover:bg-neutral-800"
+                      title="Edit service"
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteService(svc.id)}
+                      className="text-red-500 hover:bg-red-50 rounded-lg p-1"
+                      title="Delete service"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
                 </div>
                 {svc.startingPrice && (
                   <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 mt-1">
@@ -190,7 +226,7 @@ export default function ServicesPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
           <div className="w-full max-w-lg rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 p-6 shadow-xl">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-base font-semibold">Add a Service</h2>
+              <h2 className="text-base font-semibold">{editingId ? "Edit Service" : "Add a Service"}</h2>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}

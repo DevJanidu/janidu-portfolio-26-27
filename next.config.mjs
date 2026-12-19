@@ -11,6 +11,7 @@ const isNonProdDeployment =
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  serverExternalPackages: ["@react-pdf/renderer"],
   images: {
     // Local /public assets optimize via Next.js AVIF/WebP; explicit localPatterns
     // cover /assets/** and /public images safely without opening wildcard proxies.

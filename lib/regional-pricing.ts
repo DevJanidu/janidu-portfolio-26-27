@@ -1,6 +1,7 @@
-﻿// ---------------------------------------------------------------------------
-// Regional Pricing System (Public Display Only — Fixed Owner-Controlled Prices)
-// NEVER converts currencies automatically. Blank/missing values render "Request a quote".
+// ---------------------------------------------------------------------------
+// Regional Pricing System (Public Display Only — DB-Seeded Owner-Controlled Prices)
+// NEVER hardcodes prices in runtime code and NEVER converts currencies automatically.
+// Blank/missing values render "Request a quote".
 // ---------------------------------------------------------------------------
 
 export type MarketCode = "LK" | "AU" | "US" | "GB";
@@ -9,6 +10,8 @@ export interface MarketMeta {
   code: MarketCode;
   name: string;
   currency: "LKR" | "AUD" | "USD" | "GBP";
+  currencyDisplayPrefix: string;
+  currencyFullName: string;
   locale: string;
   label: string;
 }
@@ -18,6 +21,8 @@ export const SUPPORTED_MARKETS: Record<MarketCode, MarketMeta> = {
     code: "LK",
     name: "Sri Lanka",
     currency: "LKR",
+    currencyDisplayPrefix: "LKR ",
+    currencyFullName: "Sri Lankan Rupees (LKR)",
     locale: "en-LK",
     label: "Sri Lanka (LKR)",
   },
@@ -25,6 +30,8 @@ export const SUPPORTED_MARKETS: Record<MarketCode, MarketMeta> = {
     code: "AU",
     name: "Australia",
     currency: "AUD",
+    currencyDisplayPrefix: "A$",
+    currencyFullName: "Australian dollars (AUD)",
     locale: "en-AU",
     label: "Australia (AUD)",
   },
@@ -32,6 +39,8 @@ export const SUPPORTED_MARKETS: Record<MarketCode, MarketMeta> = {
     code: "US",
     name: "United States",
     currency: "USD",
+    currencyDisplayPrefix: "US$",
+    currencyFullName: "US dollars (USD)",
     locale: "en-US",
     label: "United States (USD)",
   },
@@ -39,6 +48,8 @@ export const SUPPORTED_MARKETS: Record<MarketCode, MarketMeta> = {
     code: "GB",
     name: "United Kingdom",
     currency: "GBP",
+    currencyDisplayPrefix: "£",
+    currencyFullName: "British pounds (GBP)",
     locale: "en-GB",
     label: "United Kingdom (GBP)",
   },
@@ -51,7 +62,11 @@ export const MARKET_LIST: MarketMeta[] = [
   SUPPORTED_MARKETS.GB,
 ];
 
-export type PackageTierKey = "single_page" | "business_website" | "premium_website" | "custom_system";
+export type PackageTierKey =
+  | "single_page"
+  | "business_website"
+  | "premium_website"
+  | "custom_system";
 
 export interface RegionalPackagePriceMap {
   LK: number | null;
@@ -60,15 +75,14 @@ export interface RegionalPackagePriceMap {
   GB: number | null;
 }
 
-export interface RegionalPricingConfig {
-  packages: Record<PackageTierKey, RegionalPackagePriceMap>;
-  hostingNote?: string;
-  maintenanceNote?: string;
-  updatedAt?: string;
+export interface ComparisonMatrixRow {
+  label: string;
+  values: Record<PackageTierKey, string>;
 }
 
 export interface PackageDefinition {
   key: PackageTierKey;
+  code: string;
   name: string;
   badge?: string;
   tagline: string;
@@ -80,6 +94,16 @@ export interface PackageDefinition {
   alwaysCustomQuote?: boolean;
 }
 
+export interface RegionalPricingConfig {
+  packages: Record<PackageTierKey, RegionalPackagePriceMap>;
+  startingFromMarkets?: Partial<Record<PackageTierKey, MarketCode[]>>;
+  packageOverrides?: Partial<Record<PackageTierKey, Partial<PackageDefinition>>>;
+  comparisonRows?: ComparisonMatrixRow[];
+  hostingNote?: string;
+  maintenanceNote?: string;
+  updatedAt?: string;
+}
+
 export const DEFAULT_REGIONAL_PRICING: RegionalPricingConfig = {
   packages: {
     single_page: { LK: null, AU: null, US: null, GB: null },
@@ -88,94 +112,210 @@ export const DEFAULT_REGIONAL_PRICING: RegionalPricingConfig = {
     custom_system: { LK: null, AU: null, US: null, GB: null },
   },
   hostingNote:
-    "Domain registration, cloud hosting, business email, and third-party API subscriptions are itemized separately before you commit.",
+    "Domain registration, hosting and third-party fees are separate, and confirmed before you commit. Maintenance, new features, extra languages and payment integrations are quoted separately.",
   maintenanceNote:
-    "Optional monthly or annual hosting & maintenance plans are quoted separately after launch; 30 calendar days of free post-launch bug fixes and minor text tweaks are included.",
+    "50% deposit is due to start after quote approval, and 50% balance is due before launch.",
 };
 
 export const PACKAGE_DEFINITIONS: PackageDefinition[] = [
   {
     key: "single_page",
-    name: "Single Page",
-    tagline: "Focused mobile-first landing page for clear services and direct enquiries.",
-    bestFor: "Solo professionals, local businesses, and new ventures needing a credible online presence.",
-    includedRevisions: "1 included revision round",
-    estimatedTimeline: "Estimated 1 to 2 weeks",
+    code: "01 / PRESENCE",
+    name: "Single Page Website",
+    tagline:
+      "One mobile-friendly page for a clear introduction to your business. Customers contact you directly by WhatsApp, phone or email.",
+    bestFor: "A clear introduction and direct contact",
+    includedRevisions: "1 revision round",
+    estimatedTimeline: "One-time fee",
     features: [
-      "Custom responsive single-page layout designed around your brand",
-      "Services overview, photo gallery, hours, and Google Maps link",
-      "Direct WhatsApp button, click-to-call, email, and structured enquiry form",
-      "Foundational on-page SEO metadata and mobile performance tuning",
-      "30-day after-launch warranty for agreed-scope bug fixes and minor copy tweaks",
+      "WhatsApp chat button — Opens WhatsApp with a ready-made message",
+      "Click-to-call & email — One tap to call or email you from a phone",
+      "Google Maps & directions — Your location with a 'Get directions' button",
+      "Service & price list — A clear menu of your services with prices",
+      "Show your work — Photos, reviews, FAQs and social media links",
+      "Search & launch — Basic SEO, HTTPS and one revision round",
     ],
     exclusions: [
-      "Does not include an admin CMS dashboard, custom booking engine, or source-code handover unless expressly agreed in writing.",
+      "Not included: website enquiry form, enquiry storage or admin dashboard.",
     ],
   },
   {
     key: "business_website",
+    code: "02 / ENQUIRIES",
     name: "Business Website",
-    badge: "Most popular",
-    tagline: "Multi-section or multi-page website built to convert visitors into qualified enquiries.",
-    bestFor: "Salons, spas, restaurants, tour operators, clinics, and growing service businesses.",
-    includedRevisions: "2 included revision rounds",
-    estimatedTimeline: "Estimated 2 to 4 weeks",
+    tagline:
+      "Let customers send their details through the website. View new, in-progress and closed requests in your private dashboard.",
+    bestFor: "Collecting customer requests online",
+    includedRevisions: "2 revision rounds",
+    estimatedTimeline: "Up to 20 pages",
     features: [
-      "Multi-page structure for Home, Services/Menu, Gallery, About, and Contact",
-      "Clear service or package presentation with structured lead capture",
-      "Direct WhatsApp and email enquiry routing with confirmation notifications",
-      "Private staging preview link for consolidated review before launch",
-      "30-day after-launch warranty for agreed-scope bug fixes and minor copy tweaks",
+      "Up to 20 pages — Five main pages plus up to 15 service or offering pages",
+      "Enquiry form — Collect contact details and service-specific information",
+      "Private enquiry dashboard — View new, in-progress and closed requests",
+      "Search and speed — Page titles, descriptions, sitemap and image optimisation",
+      "Launch scope — Two revision rounds and a reusable service-page layout",
     ],
     exclusions: [
-      "Custom booking/CRM/admin modules and third-party API fees are scoped separately if needed; source-code handover is not included by default.",
+      "Not included: content editing, enquiry emails, booking calendar or customer management.",
     ],
   },
   {
     key: "premium_website",
+    code: "03 / CONTENT CONTROL",
     name: "Premium Website",
-    tagline: "Expanded multi-page website with self-managed content controls or booking workflows.",
-    bestFor: "Established businesses wanting dedicated service pages, enquiry tracking, or content management.",
-    includedRevisions: "3 included revision rounds",
-    estimatedTimeline: "Estimated 3 to 6 weeks",
+    badge: "Best value",
+    tagline:
+      "Manage content and enquiries in one dashboard, and update services, prices and FAQs yourself.",
+    bestFor: "Updating services and prices yourself",
+    includedRevisions: "3 revision rounds",
+    estimatedTimeline: "Up to 48 pages",
     features: [
-      "Expanded custom page architecture tailored to your services and markets",
-      "Optional content management dashboard or online booking/intake workflow as scoped",
-      "Structured SEO metadata, sitemap setup, and accessibility-tested navigation",
-      "Consolidated private staging review and launch handover documentation",
-      "30-day after-launch warranty for agreed-scope bug fixes and minor copy tweaks",
+      "Up to 48 pages — Eight main pages plus up to 40 service or offering pages",
+      "Enquiry emails — Confirm receipt to the customer and notify the owner",
+      "Content and discovery — Service filters where relevant, articles and content editing",
+      "Analytics & revisions — See how visitors find you, plus three revision rounds",
+      "SEO + AEO + GEO — Google Search, Google AI answers, and ChatGPT & Gemini discovery",
     ],
     exclusions: [
-      "Complex ERP, multi-branch inventory, or custom accounting modules belong to Custom / Full System; source-code handover requires express prior agreement.",
+      "Not included: booking calendar, separate customer records, finance tools or online payments.",
     ],
   },
   {
     key: "custom_system",
-    name: "Custom / Full System",
-    tagline: "Tailored business software: booking platforms, CRM, POS/inventory, or operational dashboards.",
-    bestFor: "Organizations needing bespoke workflows, staff roles, billing, inventory, or multi-branch software.",
-    includedRevisions: "Revision rounds defined in written agreement",
-    estimatedTimeline: "Scoped after discovery & technical specification",
+    code: "04 / BUSINESS OPERATIONS",
+    name: "Website + Management System",
+    tagline:
+      "A custom website and private workspace. Features, fee and schedule are agreed before we start.",
+    bestFor: "Bookings, customers and payments in one place",
+    includedRevisions: "Agreed in quote",
+    estimatedTimeline: "Scope agreed first",
     alwaysCustomQuote: true,
     features: [
-      "Custom database design, role-based admin dashboards, and tailored business workflows",
-      "Enquiry/booking systems, CRM, POS/inventory, reporting, or client portals as agreed",
-      "Milestone-based written proposal with clear deliverables and acceptance criteria",
-      "Handover guidance, documentation, and 30-day after-launch warranty for agreed scope",
+      "Bookings and calendar — Confirm and reschedule bookings, track availability and assign staff",
+      "Customers and quotes — Manage customer records, quotations and follow-ups",
+      "Payments and reports — Track deposits, balances, income and expenses",
+      "Full website controls — Manage website content and photos with agreed staff access",
     ],
     exclusions: [
-      "Every module, third-party integration, hosting tier, and optional repository handover is explicitly priced in the written proposal.",
+      "By agreement: online payments, automated reminders, integrations and reporting.",
     ],
   },
 ];
 
-export function normalizeMarketCode(raw: string | null | undefined): MarketCode | null {
+export function resolvePackageDefinitions(
+  config?: RegionalPricingConfig | null
+): PackageDefinition[] {
+  const overrides = config?.packageOverrides;
+  return PACKAGE_DEFINITIONS.map((base) => {
+    const ov = overrides?.[base.key];
+    if (!ov) return base;
+    return {
+      ...base,
+      ...ov,
+      key: base.key,
+      features: Array.isArray(ov.features) && ov.features.length > 0 ? ov.features : base.features,
+      exclusions:
+        Array.isArray(ov.exclusions) && ov.exclusions.length > 0
+          ? ov.exclusions
+          : base.exclusions,
+    };
+  });
+}
+
+export function normalizeMarketCode(
+  raw: string | null | undefined
+): MarketCode | null {
   if (!raw) return null;
   const upper = raw.trim().toUpperCase();
   if (upper === "LK" || upper === "AU" || upper === "US" || upper === "GB") {
     return upper;
   }
   return null;
+}
+
+function sanitizeStartingFromMap(
+  raw: unknown
+): Partial<Record<PackageTierKey, MarketCode[]>> | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const obj = raw as Record<string, unknown>;
+  const out: Partial<Record<PackageTierKey, MarketCode[]>> = {};
+  for (const tier of [
+    "single_page",
+    "business_website",
+    "premium_website",
+    "custom_system",
+  ] as PackageTierKey[]) {
+    if (!Array.isArray(obj[tier])) continue;
+    out[tier] = (obj[tier] as unknown[])
+      .map((v) => normalizeMarketCode(String(v)))
+      .filter((v): v is MarketCode => v !== null);
+  }
+  return out;
+}
+
+function sanitizePackageOverrides(
+  raw: unknown
+): RegionalPricingConfig["packageOverrides"] {
+  if (!raw || typeof raw !== "object") return undefined;
+  const obj = raw as Record<string, unknown>;
+  const out: RegionalPricingConfig["packageOverrides"] = {};
+  for (const tier of [
+    "single_page",
+    "business_website",
+    "premium_website",
+    "custom_system",
+  ] as PackageTierKey[]) {
+    const entry = obj[tier];
+    if (!entry || typeof entry !== "object") continue;
+    const e = entry as Record<string, unknown>;
+    const clean: Partial<PackageDefinition> = {};
+    if (typeof e.code === "string" && e.code.trim()) clean.code = e.code.trim();
+    if (typeof e.name === "string" && e.name.trim()) clean.name = e.name.trim();
+    if (typeof e.badge === "string") clean.badge = e.badge.trim() || undefined;
+    if (typeof e.tagline === "string" && e.tagline.trim())
+      clean.tagline = e.tagline.trim();
+    if (typeof e.bestFor === "string" && e.bestFor.trim())
+      clean.bestFor = e.bestFor.trim();
+    if (typeof e.includedRevisions === "string" && e.includedRevisions.trim())
+      clean.includedRevisions = e.includedRevisions.trim();
+    if (typeof e.estimatedTimeline === "string" && e.estimatedTimeline.trim())
+      clean.estimatedTimeline = e.estimatedTimeline.trim();
+    if (Array.isArray(e.features)) {
+      clean.features = e.features.map(String).map((s) => s.trim()).filter(Boolean);
+    }
+    if (Array.isArray(e.exclusions)) {
+      clean.exclusions = e.exclusions
+        .map(String)
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+    if (typeof e.alwaysCustomQuote === "boolean") {
+      clean.alwaysCustomQuote = e.alwaysCustomQuote;
+    }
+    out[tier] = clean;
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+
+function sanitizeComparisonRows(raw: unknown): ComparisonMatrixRow[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const rows: ComparisonMatrixRow[] = [];
+  for (const r of raw) {
+    if (!r || typeof r !== "object") continue;
+    const row = r as Record<string, unknown>;
+    if (typeof row.label !== "string" || !row.label.trim()) continue;
+    const vals = (row.values || {}) as Record<string, unknown>;
+    rows.push({
+      label: row.label.trim(),
+      values: {
+        single_page: String(vals.single_page ?? "—"),
+        business_website: String(vals.business_website ?? "—"),
+        premium_website: String(vals.premium_website ?? "—"),
+        custom_system: String(vals.custom_system ?? "—"),
+      },
+    });
+  }
+  return rows.length > 0 ? rows : undefined;
 }
 
 export function sanitizeRegionalPricingConfig(
@@ -197,7 +337,12 @@ export function sanitizeRegionalPricingConfig(
   const pkgs = obj.packages as Record<string, Record<string, unknown>> | undefined;
 
   if (pkgs && typeof pkgs === "object") {
-    for (const tier of ["single_page", "business_website", "premium_website", "custom_system"] as PackageTierKey[]) {
+    for (const tier of [
+      "single_page",
+      "business_website",
+      "premium_website",
+      "custom_system",
+    ] as PackageTierKey[]) {
       const tierRow = pkgs[tier];
       if (!tierRow || typeof tierRow !== "object") continue;
       for (const m of ["LK", "AU", "US", "GB"] as MarketCode[]) {
@@ -206,13 +351,23 @@ export function sanitizeRegionalPricingConfig(
           base.packages[tier][m] = Math.round(val);
         } else if (typeof val === "string" && val.trim() !== "") {
           const parsed = Number(val.replace(/,/g, ""));
-          base.packages[tier][m] = Number.isFinite(parsed) && parsed > 0 ? Math.round(parsed) : null;
+          base.packages[tier][m] =
+            Number.isFinite(parsed) && parsed > 0 ? Math.round(parsed) : null;
         } else {
           base.packages[tier][m] = null;
         }
       }
     }
   }
+
+  const sf = sanitizeStartingFromMap(obj.startingFromMarkets);
+  if (sf) base.startingFromMarkets = sf;
+
+  const po = sanitizePackageOverrides(obj.packageOverrides);
+  if (po) base.packageOverrides = po;
+
+  const cr = sanitizeComparisonRows(obj.comparisonRows);
+  if (cr) base.comparisonRows = cr;
 
   if (typeof obj.hostingNote === "string" && obj.hostingNote.trim()) {
     base.hostingNote = obj.hostingNote.trim();
@@ -236,7 +391,12 @@ export function formatRegionalPrice(
   amount: number | null | undefined,
   market: MarketCode | null
 ): string | null {
-  if (!market || typeof amount !== "number" || !Number.isFinite(amount) || amount <= 0) {
+  if (
+    !market ||
+    typeof amount !== "number" ||
+    !Number.isFinite(amount) ||
+    amount <= 0
+  ) {
     return null;
   }
   const meta = SUPPORTED_MARKETS[market];
@@ -244,6 +404,35 @@ export function formatRegionalPrice(
     maximumFractionDigits: 0,
   }).format(amount);
   return `${meta.currency} ${formattedNumber}`;
+}
+
+export function formatBrokerSymbolPrice(
+  amount: number | null | undefined,
+  market: MarketCode | null
+): string | null {
+  if (
+    !market ||
+    typeof amount !== "number" ||
+    !Number.isFinite(amount) ||
+    amount <= 0
+  ) {
+    return null;
+  }
+  const meta = SUPPORTED_MARKETS[market];
+  const formattedNumber = new Intl.NumberFormat("en-US", {
+    maximumFractionDigits: 0,
+  }).format(amount);
+  return `${meta.currencyDisplayPrefix}${formattedNumber}`;
+}
+
+export function isMarketStartingPrice(
+  config: RegionalPricingConfig | null | undefined,
+  tier: PackageTierKey,
+  market: MarketCode | null
+): boolean {
+  if (!market || !config?.startingFromMarkets) return false;
+  const list = config.startingFromMarkets[tier];
+  return Array.isArray(list) ? list.includes(market) : false;
 }
 
 /**

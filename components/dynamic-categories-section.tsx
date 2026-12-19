@@ -1,11 +1,11 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { ArrowRight, Check, Sparkles } from "lucide-react";
 import type { PublicCategory, PublicService } from "@/lib/cms/queries";
 import { SmartImage } from "@/components/smart-image";
 
 interface DynamicCategoriesSectionProps {
   categories: PublicCategory[];
-  services: PublicService[];
+  services: Array<PublicService & { resolvedPriceDisplay?: string | null }>;
   showServicesSection: boolean;
   customSections: Array<{
     id: string;

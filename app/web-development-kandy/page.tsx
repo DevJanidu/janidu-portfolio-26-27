@@ -119,7 +119,7 @@ export default async function WebDevelopmentKandyPage() {
               </a>
             </Button>
             <Button asChild size="lg" variant="ghost">
-              <Link href="/pricing">View LKR packages</Link>
+              <Link href="/pricing">View pricing</Link>
             </Button>
           </div>
         </header>

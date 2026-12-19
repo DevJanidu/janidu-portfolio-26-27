@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
@@ -11,6 +11,7 @@ import {
   type PackageTierKey,
   type RegionalPricingConfig,
 } from "@/lib/regional-pricing";
+import { InvoicingSettingsCard } from "@/components/invoices/invoicing-settings-card";
 
 interface SettingsData {
   siteName: string;
@@ -458,6 +459,9 @@ export default function AdminSettingsPage() {
           </div>
         </div>
       </form>
+
+      {/* Invoicing & Receipts Configuration */}
+      <InvoicingSettingsCard />
 
       {/* Account Security & Signed-in Devices */}
       <div className="rounded-2xl border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-6 space-y-5">

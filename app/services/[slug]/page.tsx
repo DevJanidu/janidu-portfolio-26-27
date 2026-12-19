@@ -1,9 +1,10 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ArrowLeft, ArrowRight, Check, ChevronRight, ExternalLink } from "lucide-react";
 import { getServicePillarBySlug, profile, SERVICE_PILLARS } from "@/lib/data";
-import { getPublicProjects, getPublicServices } from "@/lib/cms/queries";
+import { getPublicProjects, getPublicRegionalPricing, getPublicServices } from "@/lib/cms/queries";
+import { getPriceRegion, resolveServiceRegionalOffer } from "@/lib/pricing/regions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { JsonLd } from "@/components/json-ld";
@@ -11,7 +12,7 @@ import { SmartImage } from "@/components/smart-image";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { buildBreadcrumbJsonLd, buildServiceJsonLd } from "@/lib/seo/schema";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export function generateStaticParams() {
   return SERVICE_PILLARS.map((p) => ({ slug: p.slug }));
@@ -42,9 +43,11 @@ export default async function ServicePillarPage({
   const pillar = getServicePillarBySlug(slug);
   if (!pillar) notFound();
 
-  const [allProjects, allDbServices] = await Promise.all([
+  const [allProjects, allDbServices, regionalPricing, priceRegion] = await Promise.all([
     getPublicProjects(),
     getPublicServices().catch(() => []),
+    getPublicRegionalPricing().catch(() => null),
+    getPriceRegion(),
   ]);
   const matchingProjects = allProjects.filter((p) => p.serviceCategory === pillar.key);
   const matchingDbServices = allDbServices.filter((s) => s.servicePillar === pillar.key);
@@ -98,7 +101,7 @@ export default async function ServicePillarPage({
             </Button>
             {pillar.key !== "creative_services" && (
               <Button asChild size="lg" variant="outline">
-                <Link href="/pricing">View regional packages</Link>
+                <Link href="/pricing">View pricing</Link>
               </Button>
             )}
           </div>
@@ -132,11 +135,14 @@ export default async function ServicePillarPage({
                 >
                   <div>
                     <h3 className="text-lg font-semibold text-foreground">{svc.name}</h3>
-                    {svc.startingPrice && (
-                      <p className="mt-1 text-sm font-semibold text-primary">
-                        From {svc.currency} {svc.startingPrice}
-                      </p>
-                    )}
+                    {(() => {
+                      const resolved = resolveServiceRegionalOffer(svc, regionalPricing, priceRegion);
+                      return resolved.priceDisplay ? (
+                        <p className="mt-1 text-sm font-semibold text-primary">
+                          {resolved.priceDisplay}
+                        </p>
+                      ) : null;
+                    })()}
                     {svc.deliveryEstimate && (
                       <p className="mt-0.5 text-xs text-muted-foreground">
                         Estimated delivery: {svc.deliveryEstimate}

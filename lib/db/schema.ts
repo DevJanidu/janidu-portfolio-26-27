@@ -295,6 +295,7 @@ export const clients = pgTable(
     businessName: text("business_name"),
     email: text("email"),
     phone: text("phone"),
+    address: text("address"),
     country: text("country").notNull().default("USA"),
     status: text("status").notNull().default("active"), // 'lead' | 'active' | 'completed' | 'paused' | 'archived'
     sourceInquiryId: text("source_inquiry_id"),
@@ -587,4 +588,91 @@ export const privacyRequests = pgTable(
     completedAt: timestamp("completed_at", { withTimezone: true }),
   },
   (t) => [index("idx_privacy_requests_status").on(t.status, t.receivedAt)]
+);
+
+// ---------------------------------------------------------------------------
+// 8. Client Invoicing & Receipts Module
+// ---------------------------------------------------------------------------
+
+export const invoiceCounters = pgTable("invoice_counters", {
+  year: integer("year").primaryKey(),
+  lastSeq: integer("last_seq").notNull().default(0),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const invoiceSettings = pgTable("invoice_settings", {
+  key: text("key").primaryKey(),
+  valueJson: jsonb("value_json").$type<Record<string, unknown>>().notNull().default({}),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const invoices = pgTable(
+  "invoices",
+  {
+    id: text("id").primaryKey(),
+    number: text("number").notNull().unique(),
+    clientId: text("client_id")
+      .notNull()
+      .references(() => clients.id, { onDelete: "restrict" }),
+    region: text("region").notNull().default("LK"),
+    currency: text("currency").notNull().default("LKR"),
+    status: text("status").notNull().default("DRAFT"),
+    stage: text("stage").notNull().default("DEPOSIT"),
+    parentInvoiceId: text("parent_invoice_id"),
+    proposalRef: text("proposal_ref"),
+    projectName: text("project_name").notNull(),
+    issueDate: date("issue_date").notNull(),
+    dueDate: date("due_date").notNull(),
+    paidAt: date("paid_at"),
+    paymentMethod: text("payment_method"),
+    paymentDetailsSnapshot: text("payment_details_snapshot").notNull().default(""),
+    discountMinor: integer("discount_minor").notNull().default(0),
+    taxPercent: numeric("tax_percent", { precision: 5, scale: 2 }).notNull().default("0"),
+    notes: text("notes").notNull().default(""),
+    subtotalMinor: integer("subtotal_minor").notNull().default(0),
+    totalMinor: integer("total_minor").notNull().default(0),
+    depositReceivedMinor: integer("deposit_received_minor").notNull().default(0),
+    amountDueMinor: integer("amount_due_minor").notNull().default(0),
+    isSample: boolean("is_sample").notNull().default(false),
+    pdfUrl: text("pdf_url"),
+    pdfStorageKey: text("pdf_storage_key"),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("idx_invoices_client").on(t.clientId),
+    index("idx_invoices_status_region").on(t.status, t.region, t.issueDate),
+  ]
+);
+
+export const invoiceItems = pgTable(
+  "invoice_items",
+  {
+    id: text("id").primaryKey(),
+    invoiceId: text("invoice_id")
+      .notNull()
+      .references(() => invoices.id, { onDelete: "cascade" }),
+    position: integer("position").notNull().default(0),
+    name: text("name").notNull(),
+    details: text("details").notNull().default(""),
+    qty: numeric("qty", { precision: 10, scale: 2 }).notNull().default("1"),
+    rateMinor: integer("rate_minor").notNull().default(0),
+    amountMinor: integer("amount_minor").notNull().default(0),
+  },
+  (t) => [index("idx_invoice_items_invoice").on(t.invoiceId, t.position)]
+);
+
+export const invoiceActivityLogs = pgTable(
+  "invoice_activity_logs",
+  {
+    id: text("id").primaryKey(),
+    invoiceId: text("invoice_id")
+      .notNull()
+      .references(() => invoices.id, { onDelete: "cascade" }),
+    action: text("action").notNull(),
+    at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+    metaJson: jsonb("meta_json").$type<Record<string, unknown>>().notNull().default({}),
+  },
+  (t) => [index("idx_invoice_activity_invoice").on(t.invoiceId, t.at)]
 );

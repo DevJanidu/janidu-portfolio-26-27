@@ -1,8 +1,9 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, Check, ChevronRight } from "lucide-react";
+import { ArrowRight, Check, ChevronRight, Download } from "lucide-react";
 import { INDUSTRY_PAGES, profile, SERVICE_PILLARS, siteUrl } from "@/lib/data";
-import { getPublicProjects, getPublicServices } from "@/lib/cms/queries";
+import { getPublicProjects, getPublicRegionalPricing, getPublicServices } from "@/lib/cms/queries";
+import { getPriceRegion, resolveServiceRegionalOffer } from "@/lib/pricing/regions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { JsonLd } from "@/components/json-ld";
@@ -13,7 +14,7 @@ import {
   buildWebPageJsonLd,
 } from "@/lib/seo/schema";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   const dbServices = await getPublicServices().catch(() => []);
@@ -28,9 +29,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ServicesOverviewPage() {
-  const [publishedProjects, dbServices] = await Promise.all([
+  const [publishedProjects, dbServices, regionalPricing, priceRegion] = await Promise.all([
     getPublicProjects(),
     getPublicServices(),
+    getPublicRegionalPricing(),
+    getPriceRegion(),
   ]);
 
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
@@ -46,7 +49,7 @@ export default async function ServicesOverviewPage() {
   });
   const offerCatalogJsonLd = {
     "@context": "https://schema.org",
-    ...buildOfferCatalogJsonLd({ services: dbServices }),
+    ...buildOfferCatalogJsonLd({ services: dbServices, regionalPricing, priceRegion }),
   };
 
   return (
@@ -173,18 +176,48 @@ export default async function ServicesOverviewPage() {
             <h2 className="text-2xl font-semibold tracking-tight text-foreground">
               Additional Studio Offerings
             </h2>
-            <div className="mt-6 grid gap-5 md:grid-cols-3">
-              {dbServices.map((svc) => (
-                <div key={svc.id} className="rounded-2xl border border-border bg-surface p-6 space-y-3">
-                  <h3 className="text-lg font-semibold text-foreground">{svc.name}</h3>
-                  {svc.description && <p className="text-sm text-muted-foreground">{svc.description}</p>}
-                  {svc.startingPrice && (
-                    <p className="text-xs font-semibold text-primary">
-                      From {svc.currency} {svc.startingPrice}
-                    </p>
-                  )}
-                </div>
-              ))}
+            <div className="mt-6 grid gap-5 md:grid-cols-2">
+              {dbServices.map((svc) => {
+                const offer = resolveServiceRegionalOffer(svc, regionalPricing, priceRegion);
+                const formattedPrice = offer.priceDisplay;
+                return (
+                  <div key={svc.id} className="flex flex-col justify-between rounded-2xl border border-border bg-surface p-6 space-y-4">
+                    <div className="space-y-2.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <h3 className="text-lg font-semibold text-foreground">{svc.name}</h3>
+                        {formattedPrice ? (
+                          <span className="shrink-0 rounded-md bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
+                            {formattedPrice}
+                          </span>
+                        ) : (
+                          <span className="shrink-0 rounded-md border border-border px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                            Custom quote
+                          </span>
+                        )}
+                      </div>
+                      {svc.description && (
+                        <p className="text-sm text-muted-foreground leading-relaxed">{svc.description}</p>
+                      )}
+                      {svc.features.length > 0 && (
+                        <ul className="space-y-1.5 pt-1 text-xs text-foreground/90">
+                          {svc.features.map((f, i) => (
+                            <li key={i} className="flex items-start gap-2">
+                              <Check className="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden="true" />
+                              <span>{f}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                    <div className="pt-2 border-t border-border/60 flex items-center justify-between text-xs">
+                      <span className="text-muted-foreground">{svc.deliveryEstimate || "Written quote first"}</span>
+                      <Link href={svc.ctaHref || "/pricing"} className="font-semibold text-primary hover:underline">
+                        {svc.ctaLabel || "View pricing"} →
+                      </Link>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </section>
         )}
@@ -203,7 +236,13 @@ export default async function ServicesOverviewPage() {
               <Link href="/#contact">Start a project</Link>
             </Button>
             <Button asChild size="lg" variant="outline">
-              <Link href="/pricing">View regional pricing</Link>
+              <Link href="/pricing">View pricing</Link>
+            </Button>
+            <Button asChild size="lg" variant="outline">
+              <a href="/api/pricing/pdf" download>
+                <Download className="mr-2 size-4" aria-hidden="true" />
+                Download price guide (PDF)
+              </a>
             </Button>
           </div>
         </section>

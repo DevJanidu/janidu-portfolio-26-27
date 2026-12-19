@@ -13,6 +13,7 @@ import {
   Image as ImageIcon,
   Inbox,
   Users,
+  Receipt,
   BarChart3,
   Settings,
   ExternalLink,
@@ -56,6 +57,7 @@ const NAV_GROUPS: Array<{ label: string; items: NavItem[] }> = [
       { href: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
       { href: "/admin/enquiries", label: "Customer Enquiries", icon: Inbox, badgeKey: "unreadEnquiries" as const },
       { href: "/admin/clients", label: "Clients & Projects", icon: Users },
+      { href: "/admin/invoices", label: "Invoices & Receipts", icon: Receipt },
     ],
   },
   {

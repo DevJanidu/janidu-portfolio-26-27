@@ -31,6 +31,12 @@ export function getEmailFromAddress(): string {
   return "JaniduDev <onboarding@resend.dev>";
 }
 
+export interface EmailAttachment {
+  filename: string;
+  content: Buffer;
+  contentType?: string;
+}
+
 export interface SendEmailInput {
   to: string;
   subject: string;
@@ -38,6 +44,8 @@ export interface SendEmailInput {
   text: string;
   templateName: string;
   replyTo?: string;
+  fromName?: string;
+  attachments?: EmailAttachment[];
 }
 
 async function logEmailDelivery(params: {
@@ -78,13 +86,23 @@ async function sendViaSmtp(input: SendEmailInput): Promise<{ sent: boolean; id?:
       auth: { user, pass },
     });
 
+    const senderLabel = input.fromName || "JaniduDev Security";
     const info = await transporter.sendMail({
-      from: `JaniduDev Security <${fromEmail}>`,
+      from: `${senderLabel} <${fromEmail}>`,
       to: input.to,
       subject: input.subject,
       html: input.html,
       text: input.text,
       ...(input.replyTo ? { replyTo: input.replyTo } : {}),
+      ...(input.attachments?.length
+        ? {
+            attachments: input.attachments.map((a) => ({
+              filename: a.filename,
+              content: a.content,
+              contentType: a.contentType || "application/pdf",
+            })),
+          }
+        : {}),
     });
 
     const accepted = Array.isArray(info.accepted) && info.accepted.length > 0;
@@ -149,6 +167,14 @@ export async function sendTransactionalEmail(
           html: effectiveInput.html,
           text: effectiveInput.text,
           ...(effectiveInput.replyTo ? { replyTo: effectiveInput.replyTo } : {}),
+          ...(effectiveInput.attachments?.length
+            ? {
+                attachments: effectiveInput.attachments.map((a) => ({
+                  filename: a.filename,
+                  content: a.content,
+                })),
+              }
+            : {}),
         });
         if (!error) {
           await logEmailDelivery({
@@ -196,6 +222,14 @@ export async function sendTransactionalEmail(
         html: effectiveInput.html,
         text: effectiveInput.text,
         ...(effectiveInput.replyTo ? { replyTo: effectiveInput.replyTo } : {}),
+        ...(effectiveInput.attachments?.length
+          ? {
+              attachments: effectiveInput.attachments.map((a) => ({
+                filename: a.filename,
+                content: a.content,
+              })),
+            }
+          : {}),
       });
 
       if (!error) {
