@@ -27,13 +27,19 @@ const defaultTitle =
 const defaultDescription =
   "JaniduDev Studio is an independent web development and custom software studio founded by Janidu Dhakshitha Yapa in Kandy, Sri Lanka, serving Sri Lankan and international small businesses.";
 
+const googleVerificationToken = (process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || "")
+  .replace(/^NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION=/i, "")
+  .trim();
+const bingVerificationToken = (process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION || "")
+  .replace(/^NEXT_PUBLIC_BING_SITE_VERIFICATION=/i, "")
+  .trim();
 const verification: NonNullable<Metadata["verification"]> = {};
-if (process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION) {
-  verification.google = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
+if (googleVerificationToken) {
+  verification.google = googleVerificationToken;
 }
-if (process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION) {
+if (bingVerificationToken) {
   verification.other = {
-    "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION,
+    "msvalidate.01": bingVerificationToken,
   };
 }
 
