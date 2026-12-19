@@ -1,28 +1,33 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { CheckCircle2, Mail, MessageSquare, Send, X } from "lucide-react";
 import { profile } from "@/lib/data";
 import { DEFAULT_COUNTRY } from "@/lib/countries";
 import { CountryPicker } from "@/components/country-picker";
-import {
-  getSalonConceptBySlug,
-  type SalonConcept,
-} from "@/lib/salon-concepts";
 import { DESIGN_SELECT_EVENT } from "@/components/enquire-design-button";
 import { SectionHeading } from "@/components/section-heading";
 import { Button } from "@/components/ui/button";
+import { useSiteContact } from "@/components/site-contact-context";
+
+export interface ContactProjectOption {
+  slug: string;
+  title: string;
+  thumbnailUrl?: string | null;
+}
 
 const inputClass =
   "w-full rounded-md border border-input bg-white px-3.5 py-3 text-[16px] text-foreground placeholder:text-muted-foreground/70 transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring";
 
-export function Contact() {
-  const [selectedConcept, setSelectedConcept] = useState<SalonConcept | null>(
-    null
-  );
-  const [customDesignSlug, setCustomDesignSlug] = useState<string>("");
+export function Contact({
+  availableProjects = [],
+}: {
+  availableProjects?: ContactProjectOption[];
+}) {
+  const { whatsapp, whatsappHref } = useSiteContact();
+  const [selectedSlug, setSelectedSlug] = useState<string>("");
+  const [selectedTitle, setSelectedTitle] = useState<string>("");
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -35,38 +40,30 @@ export function Contact() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    function resolveFromSlug(slug: string, fallbackTitle?: string) {
+      const match = availableProjects.find((p) => p.slug === slug);
+      setSelectedSlug(slug);
+      setSelectedTitle(match?.title || fallbackTitle || slug);
+    }
+
     function syncFromUrl() {
       const params = new URLSearchParams(window.location.search);
-      const slug = params.get("design");
+      const slug = params.get("design") || params.get("service") || params.get("industry") || "";
       if (!slug) {
-        setSelectedConcept(null);
-        setCustomDesignSlug("");
+        setSelectedSlug("");
+        setSelectedTitle("");
         return;
       }
-      const concept = getSalonConceptBySlug(slug);
-      if (concept) {
-        setSelectedConcept(concept);
-        setCustomDesignSlug("");
-      } else {
-        setSelectedConcept(null);
-        setCustomDesignSlug(slug);
-      }
+      resolveFromSlug(slug);
     }
 
     function onDesignSelect(e: Event) {
-      const detail = (e as CustomEvent<{ slug?: string }>).detail;
+      const detail = (e as CustomEvent<{ slug?: string; title?: string }>).detail;
       const slug = detail?.slug;
       if (!slug) return;
-      const concept = getSalonConceptBySlug(slug);
       setSent(false);
       setError(null);
-      if (concept) {
-        setSelectedConcept(concept);
-        setCustomDesignSlug("");
-      } else {
-        setSelectedConcept(null);
-        setCustomDesignSlug(slug);
-      }
+      resolveFromSlug(slug, detail?.title);
     }
 
     syncFromUrl();
@@ -76,19 +73,19 @@ export function Contact() {
       window.removeEventListener("popstate", syncFromUrl);
       window.removeEventListener(DESIGN_SELECT_EVENT, onDesignSelect);
     };
-  }, []);
+  }, [availableProjects]);
 
   function clearSelectedDesign() {
-    setSelectedConcept(null);
-    setCustomDesignSlug("");
+    setSelectedSlug("");
+    setSelectedTitle("");
     const url = new URL(window.location.href);
     url.searchParams.delete("design");
+    url.searchParams.delete("service");
+    url.searchParams.delete("industry");
     window.history.replaceState(null, "", url.pathname + url.search + url.hash);
   }
 
-  const activeDesignIdentifier =
-    selectedConcept?.slug || customDesignSlug || "";
-  const activeDesignTitle = selectedConcept?.title || customDesignSlug;
+  const matchedProject = availableProjects.find((p) => p.slug === selectedSlug) ?? null;
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -120,8 +117,8 @@ export function Contact() {
       businessName: businessName.trim(),
       country,
       message: message.trim(),
-      selectedDesign: activeDesignIdentifier || undefined,
-      company: formData.get("company"), // honeypot
+      selectedDesign: selectedSlug || undefined,
+      company: formData.get("company"),
     };
 
     try {
@@ -155,7 +152,7 @@ export function Contact() {
     [
       name ? `Name: ${name}` : null,
       businessName ? `Business: ${businessName}` : null,
-      activeDesignTitle ? `Selected design: ${activeDesignTitle}` : null,
+      selectedTitle ? `Reference: ${selectedTitle}` : null,
       "",
       message,
     ]
@@ -170,12 +167,11 @@ export function Contact() {
     >
       <div className="container">
         <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
-          {/* Direct contact details */}
           <div>
             <SectionHeading
               label="Start a project"
               title="Tell me about your business"
-              description="Share what your business does and what you want visitors to do on the site. I will reply with questions or a clear written proposal."
+              description="Share what your business does and what you need built. Primary contact is WhatsApp or this project enquiry form—if you prefer a call, you can request one via WhatsApp."
             />
 
             <dl className="mt-8 space-y-5 border-t border-border pt-6">
@@ -200,16 +196,13 @@ export function Contact() {
                 </dt>
                 <dd className="mt-1">
                   <a
-                    href={profile.whatsappHref}
+                    href={whatsappHref}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 text-lg font-medium text-foreground transition-colors hover:text-primary"
                   >
-                    <MessageSquare
-                      className="size-4 text-primary"
-                      aria-hidden="true"
-                    />
-                    <span>{profile.whatsapp}</span>
+                    <MessageSquare className="size-4 text-primary" aria-hidden="true" />
+                    <span>{whatsapp}</span>
                   </a>
                 </dd>
               </div>
@@ -219,35 +212,21 @@ export function Contact() {
                   Location &amp; response time
                 </dt>
                 <dd className="mt-1 text-[15px] leading-relaxed text-muted-foreground">
-                  {profile.location} (GMT+5:30). {profile.responseTime} for
-                  clients in the US, UK, Australia, Sri Lanka, and elsewhere.
+                  {profile.location} (GMT+5:30). {profile.responseTime} for clients in Sri Lanka, Australia, the US, the UK, and worldwide.
                 </dd>
               </div>
             </dl>
           </div>
 
-          {/* Short 4-field inquiry form */}
           <div className="rounded-lg border border-border bg-background p-6 shadow-card sm:p-8">
             {sent ? (
-              <div
-                role="status"
-                aria-live="polite"
-                className="py-8"
-              >
-                <CheckCircle2
-                  className="size-9 text-emerald-600"
-                  aria-hidden="true"
-                />
-                <h3 className="mt-4 text-2xl font-semibold text-foreground">
-                  Inquiry received
-                </h3>
+              <div role="status" aria-live="polite" className="py-8">
+                <CheckCircle2 className="size-9 text-emerald-600" aria-hidden="true" />
+                <h3 className="mt-4 text-2xl font-semibold text-foreground">Inquiry received</h3>
                 <p className="mt-2 max-w-md text-body text-muted-foreground">
                   Thanks for reaching out, {name}. I have your project details
-                  {activeDesignTitle
-                    ? ` (including the ${activeDesignTitle} design concept)`
-                    : ""}{" "}
-                  and will reply to <strong>{email}</strong> within one business
-                  day.
+                  {selectedTitle ? ` (referencing ${selectedTitle})` : ""} and will reply to{" "}
+                  <strong>{email}</strong> within one business day.
                 </p>
                 <Button
                   type="button"
@@ -263,7 +242,6 @@ export function Contact() {
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-                {/* Honeypot */}
                 <input
                   type="text"
                   name="company"
@@ -273,44 +251,34 @@ export function Contact() {
                   aria-hidden="true"
                 />
 
-                {activeDesignTitle ? (
+                {selectedTitle ? (
                   <div
                     role="region"
-                    aria-label="Selected design concept"
+                    aria-label="Selected project reference"
                     className="flex items-center justify-between gap-3 rounded-md border border-primary/25 bg-accent p-3.5"
                   >
                     <div className="flex items-center gap-3">
-                      {selectedConcept ? (
+                      {matchedProject?.thumbnailUrl ? (
                         <div className="relative hidden h-12 w-20 shrink-0 overflow-hidden rounded border border-border sm:block">
-                          <Image
-                            src={selectedConcept.screenshot}
-                            alt={selectedConcept.title}
-                            fill
-                            sizes="80px"
-                            className="object-cover"
+                          <img
+                            src={matchedProject.thumbnailUrl}
+                            alt={matchedProject.title}
+                            className="h-full w-full object-cover"
                           />
                         </div>
                       ) : null}
                       <div>
                         <p className="text-xs font-semibold uppercase tracking-[0.08em] text-primary">
-                          Selected design concept
+                          Selected reference
                         </p>
-                        <p className="text-[15px] font-semibold text-foreground">
-                          {activeDesignTitle}
-                        </p>
-                        <Link
-                          href="/salon-concepts"
-                          className="text-xs font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
-                        >
-                          Browse other salon concepts
-                        </Link>
+                        <p className="text-[15px] font-semibold text-foreground">{selectedTitle}</p>
                       </div>
                     </div>
 
                     <button
                       type="button"
                       onClick={clearSelectedDesign}
-                      aria-label="Remove selected design concept"
+                      aria-label="Remove selected reference"
                       className="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-white hover:text-foreground"
                     >
                       <X className="size-4" />
@@ -320,10 +288,7 @@ export function Contact() {
 
                 <div className="grid gap-5 sm:grid-cols-2">
                   <div>
-                    <label
-                      htmlFor="inquiry-name"
-                      className="mb-1.5 block text-sm font-medium text-foreground"
-                    >
+                    <label htmlFor="inquiry-name" className="mb-1.5 block text-sm font-medium text-foreground">
                       Name
                     </label>
                     <input
@@ -334,16 +299,12 @@ export function Contact() {
                       autoComplete="name"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      placeholder="Sarah Miller"
+                      placeholder="Your name"
                       className={inputClass}
                     />
                   </div>
-
                   <div>
-                    <label
-                      htmlFor="inquiry-email"
-                      className="mb-1.5 block text-sm font-medium text-foreground"
-                    >
+                    <label htmlFor="inquiry-email" className="mb-1.5 block text-sm font-medium text-foreground">
                       Email
                     </label>
                     <input
@@ -354,7 +315,7 @@ export function Contact() {
                       autoComplete="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="sarah@yourbusiness.com"
+                      placeholder="you@yourbusiness.com"
                       className={inputClass}
                     />
                   </div>
@@ -362,10 +323,7 @@ export function Contact() {
 
                 <div className="grid gap-5 sm:grid-cols-2">
                   <div>
-                    <label
-                      htmlFor="inquiry-business"
-                      className="mb-1.5 block text-sm font-medium text-foreground"
-                    >
+                    <label htmlFor="inquiry-business" className="mb-1.5 block text-sm font-medium text-foreground">
                       Business name
                     </label>
                     <input
@@ -376,32 +334,20 @@ export function Contact() {
                       autoComplete="organization"
                       value={businessName}
                       onChange={(e) => setBusinessName(e.target.value)}
-                      placeholder="Your salon, spa, or service business"
+                      placeholder="Your business name"
                       className={inputClass}
                     />
                   </div>
-
                   <div>
-                    <label
-                      htmlFor="inquiry-country"
-                      className="mb-1.5 block text-sm font-medium text-foreground"
-                    >
+                    <label htmlFor="inquiry-country" className="mb-1.5 block text-sm font-medium text-foreground">
                       Country
                     </label>
-                    <CountryPicker
-                      id="inquiry-country"
-                      name="country"
-                      value={country}
-                      onChange={setCountry}
-                    />
+                    <CountryPicker id="inquiry-country" name="country" value={country} onChange={setCountry} />
                   </div>
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="inquiry-message"
-                    className="mb-1.5 block text-sm font-medium text-foreground"
-                  >
+                  <label htmlFor="inquiry-message" className="mb-1.5 block text-sm font-medium text-foreground">
                     What do you want built?
                   </label>
                   <textarea
@@ -411,48 +357,41 @@ export function Contact() {
                     rows={4}
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    placeholder="Share your services, whether you need online booking or an updated service menu, and any launch timeline."
+                    placeholder="Share your industry, key goals, whether you need a website, business software, or creative assets, and your preferred timeline."
                     className={inputClass + " resize-y"}
                   />
                 </div>
 
                 {error ? (
-                  <div
-                    role="alert"
-                    className="rounded-md border border-destructive/30 bg-red-50 p-3.5 text-sm text-destructive"
-                  >
+                  <div role="alert" className="rounded-md border border-destructive/30 bg-red-50 p-3.5 text-sm text-destructive">
                     <p>{error}</p>
                     <p className="mt-2 text-xs text-foreground">
-                      You can also send your note directly via{" "}
-                      <a
-                        href={fallbackMailtoHref}
-                        className="font-medium text-primary underline"
-                      >
+                      You can also reach out via{" "}
+                      <a href={fallbackMailtoHref} className="font-medium text-primary underline">
                         email ({profile.email})
                       </a>{" "}
                       or{" "}
-                      <a
-                        href={profile.whatsappHref}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-medium text-primary underline"
-                      >
-                        WhatsApp ({profile.whatsapp})
+                      <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="font-medium text-primary underline">
+                        WhatsApp ({whatsapp})
                       </a>
                       .
                     </p>
                   </div>
                 ) : null}
 
-                <Button
-                  type="submit"
-                  size="lg"
-                  className="w-full sm:w-auto"
-                  disabled={loading}
-                >
-                  {loading ? "Sending inquiry..." : "Send inquiry"}
-                  <Send className="size-4" aria-hidden="true" />
-                </Button>
+                <div className="space-y-3">
+                  <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={loading}>
+                    {loading ? "Sending inquiry..." : "Send inquiry"}
+                    <Send className="size-4" aria-hidden="true" />
+                  </Button>
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    Your details are used only to respond to your enquiry and prepare a written proposal—never for unsolicited marketing. See our{" "}
+                    <Link href="/privacy-policy" className="underline hover:text-foreground">Privacy Policy</Link>,{" "}
+                    <Link href="/terms" className="underline hover:text-foreground">Terms of Service</Link>,{" "}
+                    <Link href="/refund-policy" className="underline hover:text-foreground">Refund Policy</Link>, and{" "}
+                    <Link href="/data-deletion" className="underline hover:text-foreground">Data Deletion</Link> information.
+                  </p>
+                </div>
               </form>
             )}
           </div>

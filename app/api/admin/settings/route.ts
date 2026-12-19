@@ -1,8 +1,10 @@
-import { NextResponse } from "next/server";
+﻿import { NextResponse } from "next/server";
 import { and, desc, eq, ne } from "drizzle-orm";
 import { requireAdminApi, logActivity } from "@/lib/auth-guard";
 import { getDb, schema } from "@/lib/db";
 import { revalidatePublicSite } from "@/lib/cms/revalidate";
+import { sanitizeRegionalPricingConfig } from "@/lib/regional-pricing";
+import { safeHttpUrlSchema } from "@/lib/validation/project";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -32,16 +34,26 @@ export async function GET() {
         .orderBy(desc(schema.session.createdAt)),
     ]);
 
-    return NextResponse.json({
-      settings: settingsRows[0] ?? null,
-      user: {
-        name: auth.session.user.name,
-        email: auth.session.user.email,
-        twoFactorEnabled: auth.session.user.twoFactorEnabled,
+    const row = settingsRows[0] ?? null;
+
+    return NextResponse.json(
+      {
+        settings: row
+          ? {
+              ...row,
+              regionalPricingJson: sanitizeRegionalPricingConfig(row.regionalPricingJson),
+            }
+          : null,
+        user: {
+          name: auth.session.user.name,
+          email: auth.session.user.email,
+          twoFactorEnabled: auth.session.user.twoFactorEnabled,
+        },
+        currentSessionId: auth.session.session.id,
+        devices: sessions,
       },
-      currentSessionId: auth.session.session.id,
-      devices: sessions,
-    });
+      { headers: { "Cache-Control": "private, no-store" } }
+    );
   } catch {
     return NextResponse.json(
       { error: "Could not load your settings." },
@@ -100,21 +112,57 @@ export async function PATCH(request: Request) {
       }
     }
 
+    if (Array.isArray(body.otherSocialsJson)) {
+      const cleaned: Array<{ label: string; url: string }> = [];
+      for (const item of body.otherSocialsJson) {
+        const label = String(item?.label || "").trim().slice(0, 40);
+        const url = String(item?.url || "").trim();
+        if (!label || !url) continue;
+        const ok = safeHttpUrlSchema.safeParse(url);
+        if (!ok.success) {
+          return NextResponse.json(
+            { error: `Invalid social link URL for ${label}. URL must start with https:// or http://.` },
+            { status: 400 }
+          );
+        }
+        cleaned.push({ label, url });
+      }
+      updates.otherSocialsJson = cleaned;
+    }
+
+    if (body.regionalPricingJson !== undefined) {
+      const sanitized = sanitizeRegionalPricingConfig(body.regionalPricingJson);
+      sanitized.updatedAt = new Date().toISOString();
+      updates.regionalPricingJson = sanitized;
+    }
+
+    if (body.legalMetaJson !== undefined && typeof body.legalMetaJson === "object") {
+      updates.legalMetaJson = {
+        effectiveDate: body.legalMetaJson?.effectiveDate
+          ? String(body.legalMetaJson.effectiveDate).slice(0, 40)
+          : undefined,
+        policyVersion: body.legalMetaJson?.policyVersion
+          ? String(body.legalMetaJson.policyVersion).slice(0, 40)
+          : undefined,
+      };
+    }
+
     const [updated] = await db
       .update(schema.siteSettings)
       .set(updates)
       .where(eq(schema.siteSettings.id, "default"))
       .returning();
 
-    revalidatePublicSite();
+    await revalidatePublicSite(["/pricing", "/terms", "/refund-policy", "/privacy-policy", "/data-deletion"]);
     await logActivity({
       actorUserId: auth.session.user.id,
-      action: "Updated website settings",
+      action: body.regionalPricingJson !== undefined ? "Updated regional pricing & website settings" : "Updated website settings",
       entityType: "settings",
     });
 
     return NextResponse.json({ settings: updated });
-  } catch {
+  } catch (err) {
+    console.error("[settings PATCH]", err);
     return NextResponse.json(
       { error: "Could not save your settings." },
       { status: 500 }

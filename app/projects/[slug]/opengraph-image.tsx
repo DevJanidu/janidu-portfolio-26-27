@@ -1,13 +1,11 @@
-import { ImageResponse } from "next/og";
-import { profile, projects } from "@/lib/data";
+﻿import { ImageResponse } from "next/og";
+import { profile } from "@/lib/data";
+import { getPublicProjectBySlug } from "@/lib/cms/queries";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "Website project case study by Janidu Dev";
-
-export function generateStaticParams() {
-  return projects.map((p) => ({ slug: p.slug }));
-}
+export const alt = "Website project by JaniduDev Studio";
+export const dynamic = "force-dynamic";
 
 export default async function Image({
   params,
@@ -15,10 +13,24 @@ export default async function Image({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const project = projects.find((p) => p.slug === slug);
-  const title = project?.title ?? "Project Case Study";
-  const tagline = project?.tagline ?? "Designed and built by Janidu Dev";
-  const category = project?.category ?? "Featured Project";
+  // Strictly published projects only — never leak draft titles or descriptions via OG image!
+  const project = await getPublicProjectBySlug(slug, { allowPreview: false });
+  if (!project) {
+    return new Response("Not found", {
+      status: 404,
+      headers: { "Cache-Control": "no-store" },
+    });
+  }
+
+  const title = project?.title ?? profile.publicName;
+  const tagline =
+    project?.shortDescription ??
+    "Custom websites and business software by JaniduDev Studio";
+  const category = project
+    ? project.classification === "client_work"
+      ? "Client Case Study"
+      : "Design Concept"
+    : "Portfolio";
 
   return new ImageResponse(
     (
@@ -53,7 +65,7 @@ export default async function Image({
           <div
             style={{
               color: "#111827",
-              fontSize: 68,
+              fontSize: 64,
               fontWeight: 700,
               lineHeight: 1.08,
               letterSpacing: -1.5,
@@ -65,14 +77,14 @@ export default async function Image({
           <div
             style={{
               color: "#4B5563",
-              fontSize: 30,
+              fontSize: 28,
               fontWeight: 400,
               lineHeight: 1.4,
               maxWidth: 980,
               display: "flex",
             }}
           >
-            {tagline}
+            {tagline.slice(0, 160)}
           </div>
         </div>
 
@@ -84,7 +96,7 @@ export default async function Image({
             display: "flex",
           }}
         >
-          Designed &amp; built by {profile.publicName} · janidudev.com
+          {profile.publicName} · janidudev.com
         </div>
       </div>
     ),

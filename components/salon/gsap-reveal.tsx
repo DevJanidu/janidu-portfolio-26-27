@@ -31,9 +31,9 @@ export function GsapReveal({
     const ctx = gsap.context(() => {
       gsap.fromTo(
         el,
-        { autoAlpha: 0, y },
+        { opacity: 0.92, y: Math.min(y, 16) },
         {
-          autoAlpha: 1,
+          opacity: 1,
           y: 0,
           duration: 0.7,
           delay,
@@ -77,9 +77,9 @@ export function GsapStagger({
     const ctx = gsap.context(() => {
       gsap.fromTo(
         Array.from(el.children),
-        { autoAlpha: 0, y: 18 },
+        { opacity: 0.92, y: 12 },
         {
-          autoAlpha: 1,
+          opacity: 1,
           y: 0,
           duration: 0.5,
           ease: "power2.out",

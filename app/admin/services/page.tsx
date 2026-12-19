@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect } from "react";
 import { Plus, Trash2, Loader2, X } from "lucide-react";
@@ -6,6 +6,7 @@ import { Plus, Trash2, Loader2, X } from "lucide-react";
 interface ServiceItem {
   id: string;
   name: string;
+  servicePillar?: string;
   description: string;
   featuresJson: string[];
   startingPrice: string | null;
@@ -23,6 +24,7 @@ export default function ServicesPage() {
   const [saving, setSaving] = useState(false);
 
   const [name, setName] = useState("");
+  const [servicePillar, setServicePillar] = useState("website_development");
   const [description, setDescription] = useState("");
   const [featuresText, setFeaturesText] = useState("");
   const [startingPrice, setStartingPrice] = useState("");
@@ -63,6 +65,7 @@ export default function ServicesPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name,
+          servicePillar,
           description,
           featuresJson: featuresText
             .split("\n")
@@ -209,6 +212,18 @@ export default function ServicesPage() {
                 />
               </div>
               <div>
+                <label className="block text-xs font-medium mb-1">Service Pillar</label>
+                <select
+                  value={servicePillar}
+                  onChange={(e) => setServicePillar(e.target.value)}
+                  className="w-full rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-950 px-3 py-2 text-sm"
+                >
+                  <option value="website_development">Website Development</option>
+                  <option value="business_software">Business Software Solutions</option>
+                  <option value="creative_services">Creative Services (Custom Quote)</option>
+                </select>
+              </div>
+              <div>
                 <label className="block text-xs font-medium mb-1">Description</label>
                 <textarea
                   rows={2}
@@ -285,3 +300,4 @@ export default function ServicesPage() {
     </div>
   );
 }
+

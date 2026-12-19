@@ -1,15 +1,26 @@
-import { Hero } from "@/components/hero";
+﻿import { Hero } from "@/components/hero";
 import { LiveProjectShowcase } from "@/components/live-project-showcase";
 import { Projects } from "@/components/projects";
-import { SalonConceptsSection } from "@/components/salon-concepts-section";
 import { DynamicCategoriesSection } from "@/components/dynamic-categories-section";
 import { AnnouncementBanner } from "@/components/announcement-banner";
 import { ProcessSection } from "@/components/process-section";
+import { FaqSection } from "@/components/faq-section";
 import { ReviewsPreview } from "@/components/reviews-preview";
 import { About } from "@/components/about";
 import { Contact } from "@/components/contact";
 import { JsonLd } from "@/components/json-ld";
-import { profile, siteUrl } from "@/lib/data";
+import type { Metadata } from "next";
+import { defaultFaqs, profile } from "@/lib/data";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+import { buildFaqJsonLd, buildWebPageJsonLd } from "@/lib/seo/schema";
+
+export const metadata: Metadata = buildPageMetadata({
+  title: "Freelance Web Developer in Kandy, Sri Lanka | JaniduDev Studio",
+  description:
+    "JaniduDev Studio is an independent web development and software studio founded by Janidu Dhakshitha Yapa in Kandy, Sri Lanka—building custom websites, booking systems, and business software.",
+  path: "/",
+  absoluteTitle: true,
+});
 import {
   computeReviewSummary,
   getFeaturedReviews,
@@ -18,54 +29,54 @@ import {
 import {
   getPublicCategories,
   getPublicCustomSections,
+  getPublicFaqs,
+  getPublicProjects,
   getPublicServices,
   getPublicSiteSettings,
 } from "@/lib/cms/queries";
 
 export const revalidate = 60;
 
-const professionalServiceJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "ProfessionalService",
-  name: "Janidu Dev — Web Design & Development",
-  alternateName: "JaniduDev",
-  url: `${siteUrl}/`,
-  email: profile.email,
-  telephone: profile.whatsapp,
-  description:
-    "Custom websites, service menus, and online booking systems for small businesses in the US, UK, Australia, Sri Lanka, and worldwide.",
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: "Kandy",
-    addressRegion: "Central Province",
-    addressCountry: "LK",
-  },
-  areaServed: ["US", "GB", "AU", "LK"],
-  founder: {
-    "@type": "Person",
-    name: profile.name,
-    url: `${siteUrl}/`,
-    sameAs: [profile.socials.linkedin],
-  },
-};
-
 export default async function HomePage() {
   const [
     allReviews,
     featuredReviews,
+    publishedProjects,
     categories,
     siteSettings,
     services,
     customSections,
+    dbFaqs,
   ] = await Promise.all([
     getPublishedReviews(),
     getFeaturedReviews(3),
+    getPublicProjects(),
     getPublicCategories(),
     getPublicSiteSettings(),
     getPublicServices(),
     getPublicCustomSections(),
+    getPublicFaqs(),
   ]);
+
   const reviewSummary = computeReviewSummary(allReviews);
+  const liveShowcaseItems = publishedProjects.filter(
+    (p) => p.showInLiveShowcase && Boolean(p.demoUrl || p.liveUrl)
+  );
+  const faqsToShow = dbFaqs.length > 0 ? dbFaqs : defaultFaqs;
+
+  const homePageJsonLd = buildWebPageJsonLd({
+    path: "/",
+    name: `${profile.publicName} — Freelance Web & Software Development in Kandy, Sri Lanka`,
+    description:
+      "Custom websites, web applications, online booking systems, and business software solutions built in Kandy, Sri Lanka.",
+  });
+  const faqJsonLd = buildFaqJsonLd(faqsToShow);
+
+  const projectOptionsForContact = publishedProjects.map((p) => ({
+    slug: p.slug,
+    title: p.title,
+    thumbnailUrl: p.thumbnailUrl || p.coverUrl,
+  }));
 
   const activeAnnouncementRow = customSections.find(
     (s) => s.templateType === "announcement"
@@ -80,9 +91,7 @@ export default async function HomePage() {
         ),
         body: String(activeAnnouncementRow.contentJson?.body || ""),
         ctaLabel: String(activeAnnouncementRow.contentJson?.ctaLabel || ""),
-        ctaHref: String(
-          activeAnnouncementRow.contentJson?.ctaHref || "/#contact"
-        ),
+        ctaHref: String(activeAnnouncementRow.contentJson?.ctaHref || "/#contact"),
         logoUrl: activeAnnouncementRow.contentJson?.logoUrl
           ? String(activeAnnouncementRow.contentJson.logoUrl)
           : undefined,
@@ -108,12 +117,12 @@ export default async function HomePage() {
 
   return (
     <>
-      <JsonLd data={professionalServiceJsonLd} />
+      <JsonLd data={homePageJsonLd} />
+      {faqJsonLd ? <JsonLd data={faqJsonLd} /> : null}
       <AnnouncementBanner announcement={activeAnnouncement} />
-      <Hero />
-      <LiveProjectShowcase />
-      <Projects />
-      <SalonConceptsSection />
+      <Hero hasLiveShowcase={liveShowcaseItems.length > 0} />
+      <LiveProjectShowcase items={liveShowcaseItems} />
+      <Projects projects={publishedProjects} categoryCount={categories.length} />
       <DynamicCategoriesSection
         categories={categories}
         services={services}
@@ -121,9 +130,10 @@ export default async function HomePage() {
         customSections={customSections}
       />
       <ProcessSection />
+      <FaqSection items={faqsToShow} />
       <ReviewsPreview reviews={featuredReviews} summary={reviewSummary} />
       <About />
-      <Contact />
+      <Contact availableProjects={projectOptionsForContact} />
     </>
   );
 }

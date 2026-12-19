@@ -1,6 +1,4 @@
-import { promises as fs } from "fs";
-import path from "path";
-import { ensureDatabaseSchema, getSql, isDatabaseConfigured } from "@/lib/db";
+﻿import { ensureDatabaseSchema, getSql, isDatabaseConfigured } from "@/lib/db";
 import { cachedQuery } from "@/lib/cache/redis";
 
 export type PublishedReview = {
@@ -14,12 +12,6 @@ export type PublishedReview = {
   location?: string;
   publishedAt: string; // ISO date YYYY-MM-DD
   featured?: boolean;
-};
-
-type StoredPublishedReview = PublishedReview & {
-  approved?: boolean;
-  displayPermission?: boolean;
-  email?: never;
 };
 
 type DbReviewRow = {
@@ -41,11 +33,7 @@ export type ReviewSummary = {
   distribution: Record<1 | 2 | 3 | 4 | 5, number>;
 };
 
-const PUBLISHED_REVIEWS_PATH = path.join(
-  process.cwd(),
-  "data",
-  "published-reviews.json"
-);
+export const MIN_REVIEWS_FOR_PRIMARY_NAV = 2;
 
 function isValidRating(value: unknown): value is 1 | 2 | 3 | 4 | 5 {
   return (
@@ -64,106 +52,62 @@ function formatIsoDate(value: string | Date): string {
   return str.length >= 10 ? str.slice(0, 10) : "2026-01-01";
 }
 
-async function getPublishedReviewsFromJson(): Promise<PublishedReview[]> {
+/**
+ * Fetches ONLY real, verified, approved, display-permissioned reviews from Neon Postgres.
+ * Never falls back to hardcoded/sample JSON testimonials.
+ */
+export async function getPublishedReviews(): Promise<PublishedReview[]> {
+  if (!isDatabaseConfigured()) return [];
+
   try {
-    const raw = await fs.readFile(PUBLISHED_REVIEWS_PATH, "utf8");
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
+    return await cachedQuery(
+      "pub:reviews:published",
+      async () => {
+        await ensureDatabaseSchema();
+        const sql = getSql();
+        const rows = (await sql`
+          SELECT
+            id,
+            rating,
+            project_name,
+            comment,
+            translation,
+            client_name,
+            business_name,
+            country,
+            TO_CHAR(published_at, 'YYYY-MM-DD') AS published_at,
+            featured
+          FROM reviews
+          WHERE approved = TRUE AND display_permission = TRUE AND deleted_at IS NULL
+          ORDER BY published_at DESC, created_at DESC
+        `) as DbReviewRow[];
 
-    const sanitized: PublishedReview[] = [];
-    for (const item of parsed as StoredPublishedReview[]) {
-      if (!item || typeof item !== "object") continue;
-      if (item.approved === false || item.displayPermission === false) continue;
-      if (!isValidRating(item.rating)) continue;
-      if (typeof item.comment !== "string" || !item.comment.trim()) continue;
-      if (typeof item.projectName !== "string" || !item.projectName.trim())
-        continue;
-      if (typeof item.clientName !== "string" || !item.clientName.trim())
-        continue;
+        const sanitized: PublishedReview[] = [];
+        for (const row of rows) {
+          const ratingNum = Number(row.rating);
+          if (!isValidRating(ratingNum)) continue;
+          sanitized.push({
+            id: row.id,
+            rating: ratingNum,
+            projectName: row.project_name,
+            comment: row.comment,
+            ...(row.translation ? { translation: row.translation } : {}),
+            clientName: row.client_name,
+            ...(row.business_name ? { businessName: row.business_name } : {}),
+            ...(row.country ? { location: row.country } : {}),
+            publishedAt: formatIsoDate(row.published_at),
+            featured: Boolean(row.featured),
+          });
+        }
 
-      sanitized.push({
-        id: String(item.id || `${item.clientName}-${item.publishedAt}`),
-        rating: item.rating,
-        projectName: item.projectName.trim(),
-        comment: item.comment.trim(),
-        ...(typeof item.translation === "string" && item.translation.trim()
-          ? { translation: item.translation.trim() }
-          : {}),
-        clientName: item.clientName.trim(),
-        ...(typeof item.businessName === "string" && item.businessName.trim()
-          ? { businessName: item.businessName.trim() }
-          : {}),
-        ...(typeof item.location === "string" && item.location.trim()
-          ? { location: item.location.trim() }
-          : {}),
-        publishedAt:
-          typeof item.publishedAt === "string" && item.publishedAt.trim()
-            ? item.publishedAt.trim()
-            : "2026-01-01",
-        featured: Boolean(item.featured),
-      });
-    }
-
-    return sanitized.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
-  } catch {
+        return sanitized;
+      },
+      { ttlSeconds: 300, l1TtlSeconds: 30, tags: ["reviews"] }
+    );
+  } catch (err) {
+    console.error("Failed to load verified reviews from Neon:", err);
     return [];
   }
-}
-
-export async function getPublishedReviews(): Promise<PublishedReview[]> {
-  if (isDatabaseConfigured()) {
-    try {
-      return await cachedQuery(
-        "pub:reviews:published",
-        async () => {
-          await ensureDatabaseSchema();
-          const sql = getSql();
-          // Strictly select only public columns; private_contact_email is never queried here.
-          const rows = (await sql`
-            SELECT
-              id,
-              rating,
-              project_name,
-              comment,
-              translation,
-              client_name,
-              business_name,
-              country,
-              TO_CHAR(published_at, 'YYYY-MM-DD') AS published_at,
-              featured
-            FROM reviews
-            WHERE approved = TRUE AND display_permission = TRUE AND deleted_at IS NULL
-            ORDER BY published_at DESC, created_at DESC
-          `) as DbReviewRow[];
-
-          const sanitized: PublishedReview[] = [];
-          for (const row of rows) {
-            const ratingNum = Number(row.rating);
-            if (!isValidRating(ratingNum)) continue;
-            sanitized.push({
-              id: row.id,
-              rating: ratingNum,
-              projectName: row.project_name,
-              comment: row.comment,
-              ...(row.translation ? { translation: row.translation } : {}),
-              clientName: row.client_name,
-              ...(row.business_name ? { businessName: row.business_name } : {}),
-              ...(row.country ? { location: row.country } : {}),
-              publishedAt: formatIsoDate(row.published_at),
-              featured: Boolean(row.featured),
-            });
-          }
-
-          return sanitized;
-        },
-        { ttlSeconds: 300, l1TtlSeconds: 30, tags: ["reviews"] }
-      );
-    } catch (err) {
-      console.error("Failed to load reviews from Neon, falling back to JSON:", err);
-    }
-  }
-
-  return getPublishedReviewsFromJson();
 }
 
 export async function getFeaturedReviews(limit = 3): Promise<PublishedReview[]> {

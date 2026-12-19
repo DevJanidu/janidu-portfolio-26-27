@@ -1,18 +1,25 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, ShieldCheck, MessageSquare, Bot, Database, Trash2, Mail } from "lucide-react";
-import { profile, siteUrl } from "@/lib/data";
+import { ArrowLeft, Database, Mail, ShieldAlert, ShieldCheck, Trash2 } from "lucide-react";
+import { CURRENT_POLICY_DATE_LABEL, CURRENT_POLICY_VERSION, profile } from "@/lib/data";
+import { getPublicSiteSettings } from "@/lib/cms/queries";
+import { formatWhatsappHref } from "@/lib/utils";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const revalidate = 60;
+
+export const metadata: Metadata = buildPageMetadata({
   title: "Privacy Policy",
   description:
-    "How Janidu Dev (janidudev.com) collects, uses, processes, and protects your personal data across our website, WhatsApp Cloud API communication, and client services.",
-  alternates: { canonical: `${siteUrl}/privacy-policy` },
-};
+    "How JaniduDev Studio (janidudev.com) collects, uses, retains, and protects personal data based on our verified website and infrastructure inventory.",
+  path: "/privacy-policy",
+});
 
-const LAST_UPDATED = "November 29, 2026";
+export default async function PrivacyPolicyPage() {
+  const siteSettings = await getPublicSiteSettings();
+  const whatsapp = siteSettings?.publicWhatsapp?.trim() || profile.whatsapp;
+  const whatsappHref = formatWhatsappHref(whatsapp) || profile.whatsappHref;
 
-export default function PrivacyPolicyPage() {
   return (
     <article className="min-h-screen bg-[#FAF9F6] pt-28 pb-24">
       <div className="container max-w-3xl">
@@ -25,274 +32,239 @@ export default function PrivacyPolicyPage() {
         </Link>
 
         <header className="border-b border-border pb-8">
-          <p className="section-label">Compliance &amp; Legal</p>
+          <p className="section-label">Privacy &amp; Data Protection</p>
           <h1 className="mt-2 text-3xl sm:text-4xl font-semibold tracking-tight text-foreground">
             Privacy Policy
           </h1>
           <p className="mt-3 text-sm text-muted-foreground">
-            Last updated: {LAST_UPDATED} · Applies to {profile.publicName} (janidudev.com) &amp; official communications
+            {CURRENT_POLICY_DATE_LABEL} · Version {CURRENT_POLICY_VERSION} · Applies to {profile.publicName} (janidudev.com)
           </p>
         </header>
 
         <div className="mt-10 space-y-8 text-[15px] leading-relaxed text-foreground/90">
-          {/* 1. Who We Are */}
           <section className="space-y-3">
             <h2 className="text-xl font-semibold text-foreground flex items-center gap-2">
               <ShieldCheck className="size-5 text-primary" />
-              1. Who We Are &amp; Scope
+              1. Who Operates This Site &amp; Privacy Contact
             </h2>
             <p>
-              This website (<strong>https://www.janidudev.com</strong>) and our direct client communications
-              are operated by <strong>{profile.publicName}</strong>, an independent freelance web design and
-              development studio based in Kandy, Sri Lanka, serving clients across the US, UK, Australia,
-              Sri Lanka, and worldwide.
-            </p>
-            <p>
-              This Privacy Policy explains how we collect, store, protect, and process your personal information
-              when you visit our website, submit a project inquiry, leave a customer review, or communicate with us
-              through email or our official <strong>Meta WhatsApp Cloud API</strong> business channels.
+              This website (<strong>https://www.janidudev.com</strong>) is operated by{" "}
+              <strong>{profile.name}</strong> trading as <strong>{profile.publicName}</strong>, an
+              independent solo freelance web developer based in Kandy, Sri Lanka. For any privacy
+              question or request, email{" "}
+              <a href={`mailto:${profile.email}`} className="font-medium text-primary hover:underline">
+                {profile.email}
+              </a>
+              .
             </p>
           </section>
 
-          {/* 2. Information We Collect */}
           <section className="space-y-3">
             <h2 className="text-xl font-semibold text-foreground">
-              2. Information We Collect
+              2. Categories of Data We Collect &amp; Why
             </h2>
-            <p>
-              We only collect information necessary to answer inquiries, provide project estimates, deliver web
-              development services, and maintain secure business communications:
-            </p>
             <ul className="list-disc pl-5 space-y-2 text-muted-foreground">
               <li>
-                <strong>Website Inquiries:</strong> When you submit our contact form, we collect your name,
-                email address, optional business name, country, design preferences, and project scope details.
+                <strong>Project Enquiries:</strong> Name, email address, business name, country,
+                selected design/package reference, project message, and policy version timestamp—used
+                solely to reply to your enquiry, prepare written quotations, and manage prospective or
+                active client projects. Submitting an enquiry does <strong>not</strong> subscribe you to
+                marketing emails.
               </li>
               <li>
-                <strong>WhatsApp Messaging Data:</strong> When you message our official WhatsApp Business account,
-                we receive your WhatsApp phone number (mobile number with country code), profile display name,
-                the text content of your messages, timestamps, delivery receipts, and any media or documents you
-                share (e.g. project briefs, brand assets, or mockups).
+                <strong>Direct Email &amp; WhatsApp Conversations:</strong> If you contact us via email
+                or WhatsApp ({whatsapp}), we receive your contact details, messages, and any
+                files you share in order to communicate about your project.
               </li>
               <li>
-                <strong>Customer Reviews:</strong> When you submit a review on{" "}
-                <Link href="/reviews" className="text-primary underline underline-offset-2">
-                  /reviews
-                </Link>
-                , we collect your name, optional business name, country, rating, testimonial text, and a private
-                verification email. Your email is strictly confidential and is <strong>never</strong> displayed publicly.
+                <strong>Client Reviews:</strong> When you submit a review on{" "}
+                <Link href="/reviews" className="text-primary underline underline-offset-2">/reviews</Link>,
+                we collect your name, optional business name, country, project name, rating, comment,
+                display permission confirmation, and a private email address for verification. Your
+                private email is never displayed publicly.
               </li>
               <li>
-                <strong>Technical &amp; Log Data:</strong> When you access our website or API endpoints, our hosting
-                infrastructure logs basic request telemetry including IP address, browser user-agent, operating system,
-                and page access times to protect against abuse and ensure high availability.
+                <strong>Regional Display Preference &amp; Basic Technical Telemetry:</strong> To suggest
+                relevant regional pricing currencies (LK, AU, US, GB), our server may read the
+                country-level edge header (<code>x-vercel-ip-country</code>) provided by Vercel without
+                collecting precise GPS location. We also record lightweight non-personal event metrics
+                (such as page path and country code) and standard server/security logs to prevent abuse
+                and maintain reliability.
+              </li>
+              <li>
+                <strong>Project &amp; Payment Records (Clients Only):</strong> For accepted projects, we
+                keep written proposals, agreement acceptance records, invoices, payment verification
+                receipts, and project handover communications.
               </li>
             </ul>
           </section>
 
-          {/* 3. WhatsApp Integration & AI-Assisted Communication */}
-          <section className="space-y-3 rounded-2xl border border-blue-200/60 bg-blue-50/40 p-5 sm:p-6">
-            <h2 className="text-xl font-semibold text-foreground flex items-center gap-2">
-              <Bot className="size-5 text-blue-600" />
-              3. WhatsApp Cloud API &amp; AI-Assisted Communication
-            </h2>
-            <p>
-              To offer fast responses and seamless client support across global time zones, we utilize the official{" "}
-              <strong>Meta WhatsApp Cloud API</strong> alongside AI-assisted communication workflows:
-            </p>
-            <ul className="list-disc pl-5 space-y-2 text-muted-foreground">
-              <li>
-                <strong>Purpose of Processing:</strong> Inquiries sent to our WhatsApp number ({profile.whatsapp})
-                are processed to answer questions regarding our services, share project portfolios, estimate timelines,
-                and assist in onboarding new client projects.
-              </li>
-              <li>
-                <strong>AI-Assisted Responses:</strong> Initial greetings, FAQ clarifications, and project intake questions
-                may be generated or drafted with the assistance of automated language models. These tools process the text of
-                your inquiry solely to generate relevant, helpful replies.
-              </li>
-              <li>
-                <strong>Human Oversight &amp; Verification:</strong> AI assistants do not finalize contracts, sign agreements,
-                or commit to custom pricing independently. Every formal project proposal, contract, design deliverable,
-                and invoice is personally reviewed and approved by Janidu Dev.
-              </li>
-              <li>
-                <strong>Requesting a Human Agent:</strong> You can speak directly with Janidu at any time by messaging{" "}
-                <em>"Human agent"</em>, <em>"Speak to Janidu"</em>, or by emailing us directly at{" "}
-                <a href={`mailto:${profile.email}`} className="text-primary underline underline-offset-2">
-                  {profile.email}
-                </a>
-                .
-              </li>
-            </ul>
-          </section>
-
-          {/* 4. Purpose and Legal Basis for Processing */}
           <section className="space-y-3">
             <h2 className="text-xl font-semibold text-foreground">
-              4. How We Use Your Information &amp; Legal Grounds
+              3. Controller vs. Processor Role (Client Software Systems)
             </h2>
-            <p>
-              We process personal data based on the following legitimate grounds:
+            <p className="text-muted-foreground">
+              For enquiries, reviews, and communications on <strong>janidudev.com</strong>,{" "}
+              {profile.publicName} acts as the data controller deciding how that information is used.
+              When {profile.publicName} builds or maintains a website or business management system
+              (such as a booking dashboard or CRM) on a client&apos;s instructions, the client remains
+              responsible for their own end-customers&apos; data and privacy notices. Client customer
+              data is never used for {profile.publicName}&apos;s marketing and is governed by
+              project-specific data-handling terms where applicable.
             </p>
-            <ul className="list-disc pl-5 space-y-2 text-muted-foreground">
-              <li>
-                <strong>To Take Pre-Contractual Steps &amp; Perform Contracts:</strong> To respond to client inquiries,
-                provide quotes, build websites, integrate booking systems, and deliver client handovers.
-              </li>
-              <li>
-                <strong>Legitimate Business Interests:</strong> To maintain secure digital communications, prevent spam,
-                monitor server health, and improve customer service efficiency.
-              </li>
-              <li>
-                <strong>With Your Consent:</strong> To publish customer reviews or case study screenshots with your explicit
-                written permission.
-              </li>
-              <li>
-                <strong>Legal &amp; Accounting Obligations:</strong> To issue verifiable tax invoices and maintain accurate
-                accounting records as required by commercial regulations.
-              </li>
-            </ul>
           </section>
 
-          {/* 5. Third-Party Subprocessors & Data Sharing */}
           <section className="space-y-3">
             <h2 className="text-xl font-semibold text-foreground flex items-center gap-2">
               <Database className="size-5 text-primary" />
-              5. Trusted Infrastructure &amp; Third-Party Services
+              4. Verified Infrastructure &amp; Third-Party Service Providers
             </h2>
-            <p>
-              We do not sell, rent, monetize, or trade your personal data or phone number to data brokers, marketing agencies,
-              or third-party advertisers. Data is shared exclusively with verified infrastructure providers necessary to operate
-              our website and communication services:
+            <p className="text-muted-foreground">
+              We do not sell personal data or run third-party ad tracking networks. Based on our
+              verified application stack, data may be processed by these service providers as required
+              to operate the website:
             </p>
             <ul className="list-disc pl-5 space-y-2 text-muted-foreground">
               <li>
-                <strong>Meta Platforms, Inc. (Meta WhatsApp Cloud API):</strong> Delivers cloud messaging infrastructure,
-                routing inbound and outbound WhatsApp conversations securely under Meta's Business Terms.
+                <strong>Vercel Inc.:</strong> Website hosting, edge network routing, TLS encryption, and
+                country-level edge header detection (<code>x-vercel-ip-country</code>).
               </li>
               <li>
-                <strong>Vercel Inc.:</strong> Application hosting, edge network routing, serverless compute, and SSL/TLS encryption.
+                <strong>Neon Inc.:</strong> Managed PostgreSQL database and S3-compatible media storage
+                for enquiries, reviews, portfolio content, and uploaded media.
               </li>
               <li>
-                <strong>Neon Inc.:</strong> Serverless PostgreSQL database and secure object storage with data encrypted in transit
-                and at rest.
+                <strong>Upstash Inc.:</strong> Redis caching and rate-limiting defense.
               </li>
               <li>
-                <strong>Resend Inc.:</strong> Transactional email delivery for inquiry alerts and verification notifications.
+                <strong>Resend Inc. &amp; Private Email SMTP (Namecheap):</strong> Transactional email
+                delivery for enquiry notifications, acknowledgements, and admin security emails.
               </li>
               <li>
-                <strong>Upstash Inc.:</strong> In-memory Redis caching for performance optimization and API rate-limiting defense.
+                <strong>Google Translate (on user click only):</strong> If you manually click the{" "}
+                <em>Translate</em> button on a non-English client review, that review text is sent to
+                Google&apos;s translation endpoint to return an English translation.
+              </li>
+              <li>
+                <strong>Meta / WhatsApp (only if initiated by you):</strong> Only applies when you
+                voluntarily message our WhatsApp number.
+              </li>
+            </ul>
+            <p className="text-sm text-muted-foreground">
+              Because our infrastructure providers operate cloud servers internationally, your data may
+              be transferred across borders in accordance with each provider&apos;s security and data
+              processing safeguards.
+            </p>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="text-xl font-semibold text-foreground">
+              5. Cookies, Local Storage &amp; Optional Analytics
+            </h2>
+            <ul className="list-disc pl-5 space-y-2 text-muted-foreground">
+              <li>
+                <strong>Essential cookies &amp; local storage:</strong> Browser storage is used for
+                essential interface preferences such as remembering your selected regional pricing market
+                or dismissed announcement banner. Authentication cookies are strictly limited to
+                administrator sign-in.
+              </li>
+              <li>
+                <strong>Optional third-party analytics:</strong> Google Analytics is not loaded unless
+                configured and explicitly permitted. If optional analytics is enabled in the future, it
+                will remain off unless you opt in, and all core website features work normally if
+                declined.
               </li>
             </ul>
           </section>
 
-          {/* 6. Cookies and Local Storage */}
           <section className="space-y-3">
             <h2 className="text-xl font-semibold text-foreground">
-              6. Cookies &amp; Storage Preferences
-            </h2>
-            <p>
-              Visitors can browse <strong>janidudev.com</strong> without creating an account. We use browser session storage
-              only for essential interface preferences, such as remembering when you dismiss an announcement banner during a session.
-              Authentication cookies are restricted strictly to authorized administrative access.
-            </p>
-          </section>
-
-          {/* 7. Data Retention & Security */}
-          <section className="space-y-3">
-            <h2 className="text-xl font-semibold text-foreground">
-              7. Data Retention &amp; Security Standards
+              6. Data Retention &amp; Security Practices
             </h2>
             <ul className="list-disc pl-5 space-y-2 text-muted-foreground">
               <li>
-                <strong>Inquiries &amp; WhatsApp Chat Logs:</strong> Retained for up to 12 months after the last communication
-                or for the duration of an ongoing client relationship, unless you request earlier deletion.
+                <strong>Spam / fake / invalid enquiries:</strong> Scheduled for deletion after{" "}
+                <strong>30 days</strong> (unless subject to an active legal hold or linked to an active
+                client/project/invoice record).
               </li>
               <li>
-                <strong>Financial &amp; Contractual Records:</strong> Retained for up to 5 years to comply with tax and statutory
-                accounting requirements.
+                <strong>Genuine dormant enquiries (never converted to a project):</strong> Scheduled for
+                deletion after <strong>90 days</strong> from the last meaningful contact (excluding
+                active enquiries, accepted clients, ongoing/paused projects, invoices, agreements, or
+                legal holds).
               </li>
               <li>
-                <strong>Server &amp; Webhook Logs:</strong> Stored for up to 30 days for diagnostics, rate-limiting, and security defense.
+                <strong>Active client contracts, invoices &amp; accounting records:</strong> Retained
+                separately for the duration of the engagement and any required statutory accounting or
+                dispute-resolution period (subject to owner &amp; Sri Lankan accounting review).
               </li>
               <li>
-                <strong>Security Measures:</strong> All data in transit is protected using modern HTTPS / TLS 1.3 encryption.
-                Databases are encrypted at rest with multi-factor authentication enforced on administrative accounts.
+                <strong>Logs &amp; backups:</strong> Infrastructure logs and automated database backups
+                expire on provider schedules and cannot always be erased instantaneously from rolling
+                backups; if a backup is restored, reasonable steps are taken to avoid resurrecting
+                deleted records where feasible.
+              </li>
+              <li>
+                <strong>Security practices:</strong> We use HTTPS/TLS encryption in transit, server-side
+                session verification with optional 2FA for admin access, parameterized database queries,
+                and strict separation between public and draft data. No internet system can promise
+                perfect security, and we review practices periodically.
               </li>
             </ul>
           </section>
 
-          {/* 8. User Rights & Data Deletion */}
           <section className="space-y-3">
             <h2 className="text-xl font-semibold text-foreground flex items-center gap-2">
               <Trash2 className="size-5 text-rose-600" />
-              8. Your Privacy Rights &amp; Data Deletion Requests
+              7. Your Privacy Rights &amp; Requests
             </h2>
-            <p>
-              You maintain full control over your personal data. You have the right to request access to the data we hold,
-              correct inaccurate information, revoke consent, or request permanent deletion of your contact records and chat transcripts.
+            <p className="text-muted-foreground">
+              Depending on where you are located and the applicable privacy laws (such as Sri Lanka&apos;s
+              Personal Data Protection Act as commenced, or other applicable local frameworks), you may
+              have rights to request access to, correction of, objection to, or deletion of personal data
+              we hold about you. We verify requester identity proportionately before fulfilling requests
+              and aim to respond within <strong>30 days</strong> (or any shorter applicable legal
+              deadline).
             </p>
-            <p>
-              For complete instructions on submitting a data deletion request for WhatsApp or website data, please visit our dedicated
-              data deletion portal:
-            </p>
-            <div className="pt-2">
+            <div className="pt-1">
               <Link
                 href="/data-deletion"
                 className="inline-flex items-center gap-2 text-sm font-semibold text-primary underline underline-offset-4 hover:text-primary/80"
               >
-                View Meta WhatsApp User Data Deletion Instructions (/data-deletion) →
+                Submit a Data Deletion or Privacy Rights Request (/data-deletion) →
               </Link>
             </div>
           </section>
 
-          {/* 9. Contact Us */}
           <section className="space-y-3">
             <h2 className="text-xl font-semibold text-foreground flex items-center gap-2">
               <Mail className="size-5 text-primary" />
-              9. Contact &amp; Privacy Officer
+              8. Privacy Contact
             </h2>
-            <p>
-              If you have any questions about this Privacy Policy, your personal data, or our Meta WhatsApp Cloud API integration,
-              please reach out directly:
-            </p>
             <div className="rounded-xl border border-border bg-white p-4 space-y-1.5 text-sm">
-              <p>
-                <strong>Operator:</strong> {profile.publicName} ({profile.name})
-              </p>
-              <p>
-                <strong>Email:</strong>{" "}
-                <a href={`mailto:${profile.email}`} className="text-primary hover:underline">
-                  {profile.email}
-                </a>
-              </p>
-              <p>
-                <strong>WhatsApp:</strong>{" "}
-                <a href={profile.whatsappHref} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
-                  {profile.whatsapp}
-                </a>
-              </p>
-              <p>
-                <strong>Location:</strong> {profile.location}
-              </p>
+              <p><strong>Operator:</strong> {profile.publicName} ({profile.name}, independent freelance developer)</p>
+              <p><strong>Email:</strong> <a href={`mailto:${profile.email}`} className="text-primary hover:underline">{profile.email}</a></p>
+              <p><strong>WhatsApp:</strong> <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">{whatsapp}</a></p>
+              <p><strong>Location:</strong> {profile.location}</p>
             </div>
+          </section>
+
+          <section className="rounded-xl border border-amber-200 bg-amber-50/60 p-4 text-xs text-amber-950 flex gap-2.5">
+            <ShieldAlert className="size-4 shrink-0 mt-0.5 text-amber-700" />
+            <p>
+              <strong>Review Notice:</strong> This policy reflects the verified technical architecture of
+              janidudev.com and is prepared for owner and qualified legal review before final publication.
+            </p>
           </section>
         </div>
 
-        {/* Footer Navigation */}
         <div className="mt-12 pt-8 border-t border-border flex flex-wrap items-center justify-between gap-4 text-sm">
           <div className="flex flex-wrap items-center gap-4">
-            <Link href="/terms" className="font-medium text-primary hover:underline">
-              Terms of Service →
-            </Link>
-            <Link href="/data-deletion" className="font-medium text-muted-foreground hover:text-foreground hover:underline">
-              Data Deletion Instructions →
-            </Link>
+            <Link href="/terms" className="font-medium text-primary hover:underline">Terms of Service →</Link>
+            <Link href="/refund-policy" className="font-medium text-muted-foreground hover:text-foreground hover:underline">Refund Policy →</Link>
+            <Link href="/data-deletion" className="font-medium text-muted-foreground hover:text-foreground hover:underline">Data Deletion →</Link>
           </div>
-          <Link href="/#contact" className="text-muted-foreground hover:text-foreground">
-            Have a question? Contact us
-          </Link>
+          <Link href="/#contact" className="text-muted-foreground hover:text-foreground">Questions? Contact studio</Link>
         </div>
       </div>
     </article>

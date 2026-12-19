@@ -1,5 +1,6 @@
-import { revalidatePath } from "next/cache";
+﻿import { revalidatePath } from "next/cache";
 import { invalidateCacheTags, type CacheTag } from "@/lib/cache/redis";
+import { notifyIndexNow } from "@/lib/seo/indexnow";
 
 /**
  * Refreshes Redis + L1 caches AND Next.js ISR public website pages immediately
@@ -14,6 +15,7 @@ export async function revalidatePublicSite(
     "content",
     "services",
     "settings",
+    "faqs",
     "overview",
     "badges",
   ]
@@ -22,12 +24,20 @@ export async function revalidatePublicSite(
   try {
     revalidatePath("/", "layout");
     revalidatePath("/");
+    revalidatePath("/pricing");
+    revalidatePath("/services");
+    revalidatePath("/services/[slug]", "page");
+    revalidatePath("/industries/[slug]", "page");
+    revalidatePath("/categories/[slug]", "page");
+    revalidatePath("/projects/[slug]", "page");
     revalidatePath("/salon-concepts");
     revalidatePath("/reviews");
     revalidatePath("/sitemap.xml");
+    revalidatePath("/llms.txt");
     for (const p of extraPaths) {
       if (p) revalidatePath(p);
     }
+    void notifyIndexNow(["/", "/services", "/pricing", "/web-development-kandy", "/web-development-sri-lanka", ...extraPaths]);
   } catch {
     // Safe no-op outside Next.js request lifecycle (e.g., CLI scripts)
   }

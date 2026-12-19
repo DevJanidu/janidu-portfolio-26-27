@@ -1,16 +1,15 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, MessageSquare, Bot, FileText, CheckCircle2 } from "lucide-react";
-import { profile, siteUrl } from "@/lib/data";
+import { ArrowLeft, FileText, ShieldAlert } from "lucide-react";
+import { CURRENT_POLICY_DATE_LABEL, CURRENT_POLICY_VERSION, profile } from "@/lib/data";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Terms of Service",
   description:
-    "Standard freelance web design, development, and WhatsApp business communication Terms of Service for Janidu Dev (janidudev.com).",
-  alternates: { canonical: `${siteUrl}/terms` },
-};
-
-const LAST_UPDATED = "November 29, 2026";
+    "Commercial Terms of Service for JaniduDev Studio (janidudev.com), covering scope, 50/50 payments, revision limits, IP, 30-day warranty, and disputes.",
+  path: "/terms",
+});
 
 export default function TermsOfServicePage() {
   return (
@@ -25,247 +24,255 @@ export default function TermsOfServicePage() {
         </Link>
 
         <header className="border-b border-border pb-8">
-          <p className="section-label">Compliance &amp; Legal</p>
+          <p className="section-label">Commercial Terms</p>
           <h1 className="mt-2 text-3xl sm:text-4xl font-semibold tracking-tight text-foreground">
             Terms of Service
           </h1>
           <p className="mt-3 text-sm text-muted-foreground">
-            Last updated: {LAST_UPDATED} · Applies to {profile.publicName} (janidudev.com) &amp; client services
+            {CURRENT_POLICY_DATE_LABEL} · Version {CURRENT_POLICY_VERSION} · Applies to {profile.publicName} (janidudev.com)
           </p>
         </header>
 
         <div className="mt-10 space-y-8 text-[15px] leading-relaxed text-foreground/90">
-          {/* 1. Overview & Acceptance */}
           <section className="space-y-3">
             <h2 className="text-xl font-semibold text-foreground flex items-center gap-2">
               <FileText className="size-5 text-primary" />
-              1. Overview &amp; Acceptance
+              1. Who Operates This Website &amp; General Scope
             </h2>
             <p>
-              These Terms of Service govern your use of <strong>janidudev.com</strong>, our client onboarding channels,
-              and any freelance web design, web development, custom booking integrations, or maintenance services
-              provided by <strong>{profile.publicName}</strong> (based in Kandy, Sri Lanka, working with business clients
-              worldwide).
+              <strong>janidudev.com</strong> and services marketed under <strong>{profile.publicName}</strong>{" "}
+              are operated by <strong>{profile.name}</strong>, an independent solo freelance web developer
+              based in Kandy, Sri Lanka (not currently a registered company or multi-employee agency).
+              Services include Website Development, Business Software Solutions, Creative Services, and
+              separately quoted Hosting &amp; Maintenance.
             </p>
             <p>
-              By accessing this website, submitting an inquiry, messaging our official WhatsApp Business account, or commissioning
-              a project, you agree to be bound by these terms.
+              These public terms provide general information. Project-specific deliverables, milestones,
+              prices, currencies, and acceptance terms are confirmed in your individual written proposal
+              and service agreement. Explicit written acceptance of your proposal and applicable policies
+              is required before custom work begins.
             </p>
           </section>
 
-          {/* 2. WhatsApp Communication & Acceptable Use */}
-          <section className="space-y-3 rounded-2xl border border-blue-200/60 bg-blue-50/40 p-5 sm:p-6">
-            <h2 className="text-xl font-semibold text-foreground flex items-center gap-2">
-              <MessageSquare className="size-5 text-blue-600" />
-              2. WhatsApp Business &amp; Messaging Terms
+          <section className="space-y-3">
+            <h2 className="text-xl font-semibold text-foreground">
+              2. Proposals, Scope, Client Responsibilities &amp; Timelines
             </h2>
-            <p>
-              We provide customer support, project intake, and status notifications through our official{" "}
-              <strong>Meta WhatsApp Cloud API</strong> business channel ({profile.whatsapp}):
-            </p>
             <ul className="list-disc pl-5 space-y-2 text-muted-foreground">
               <li>
-                <strong>Opt-In &amp; Initiation:</strong> You initiate communication with us voluntarily by sending a WhatsApp
-                message, clicking our website WhatsApp button, or requesting WhatsApp updates in an inquiry form.
+                <strong>Agreed scope only:</strong> Work is delivered strictly according to the accepted
+                written proposal. No personalized free demos or custom speculative builds are produced
+                prior to written agreement and confirmed advance payment.
               </li>
               <li>
-                <strong>Acceptable Messaging Conduct:</strong> You agree to use our WhatsApp channel only for legitimate business
-                consultations, web project inquiries, and client support. Spamming, offensive language, abusive content, or automated
-                bulk messaging to our number is strictly prohibited and will result in immediate blocking.
+                <strong>Estimated timelines:</strong> Delivery dates are good-faith estimates dependent on
+                timely client content, branding, approvals, access, and milestone payments.
               </li>
               <li>
-                <strong>Opt-Out &amp; Data Deletion:</strong> You may opt out of WhatsApp communications at any time simply by
-                replying <em>"STOP"</em> or <em>"UNSUBSCRIBE"</em>. To have your chat history and number erased from our records,
-                see our{" "}
-                <Link href="/data-deletion" className="text-primary underline underline-offset-2">
-                  Data Deletion Instructions (/data-deletion)
-                </Link>
-                .
+                <strong>Client responsibilities:</strong> You are responsible for supplying accurate
+                business information and confirming you hold permission to use all logos, text, images,
+                and materials you provide.
               </li>
               <li>
-                <strong>Carrier Rates:</strong> Standard mobile data or messaging charges from your cellular carrier or internet
-                service provider may apply to your WhatsApp usage.
+                <strong>Out-of-scope changes:</strong> Extra pages, new integrations, additional modules,
+                or substantial design changes require a separate written quotation and explicit approval
+                before work begins.
+              </li>
+              <li>
+                <strong>No unrealistic guarantees:</strong> {profile.publicName} does not guarantee search
+                engine rankings, sales volume, uninterrupted third-party uptime, or features not listed in
+                your written agreement.
               </li>
             </ul>
           </section>
 
-          {/* 3. AI-Assisted Communication Disclosure */}
-          <section className="space-y-3 rounded-2xl border border-border bg-white p-5 sm:p-6">
-            <h2 className="text-xl font-semibold text-foreground flex items-center gap-2">
-              <Bot className="size-5 text-primary" />
-              3. AI-Assisted Inquiries &amp; Non-Binding Estimates
+          <section className="space-y-3">
+            <h2 className="text-xl font-semibold text-foreground">
+              3. Payments, Invoices, Receipts &amp; Third-Party Costs
             </h2>
-            <p>
-              We leverage AI-assisted tools to streamline project onboarding, clarify requirements, and answer common questions
-              promptly:
-            </p>
             <ul className="list-disc pl-5 space-y-2 text-muted-foreground">
               <li>
-                <strong>Informational Purposes:</strong> Initial automated responses and AI-generated messages are provided solely
-                for convenience, preliminary guidance, and project scoping.
+                <strong>50/50 payment structure:</strong> Standard development projects require a{" "}
+                <strong>50% advance payment</strong> before personalized design and development begin,
+                and the remaining <strong>50% balance</strong> before public launch and handover.
               </li>
               <li>
-                <strong>Non-Binding Estimates:</strong> AI-assisted conversations or automated estimates do not constitute a legally
-                binding contract or guaranteed pricing. All official quotes, timelines, and commitments are confirmed in a formal written
-                proposal prepared and approved personally by Janidu Dev.
+                <strong>Invoices vs. receipts:</strong> An invoice requests payment; a receipt confirms
+                payment once verified. Remaining balance invoices are due within <strong>7 calendar days</strong>{" "}
+                of issue unless a different date is mutually agreed in writing.
               </li>
               <li>
-                <strong>Human Escalation:</strong> You may request direct human assistance at any time during a conversation by
-                stating <em>"Human agent"</em> or emailing{" "}
-                <a href={`mailto:${profile.email}`} className="text-primary underline underline-offset-2">
-                  {profile.email}
-                </a>
-                .
+                <strong>Overdue balances (no late penalty):</strong> Under current policy, no late-payment
+                penalty fee is charged. Instead, active project work, launch, or handover may be paused
+                with clear communication until agreed payments are received.
+              </li>
+              <li>
+                <strong>Payment methods &amp; currency:</strong> Local payments in Sri Lanka are accepted
+                via bank transfer. International payment collection options (such as bank transfer or
+                verified international providers) are confirmed in writing only once verified for your
+                market. Invoices are payable in the agreed currency; any applicable bank transfer or
+                foreign-exchange fees are disclosed before payment and covered so the invoiced amount is
+                received, subject to applicable law.
+              </li>
+              <li>
+                <strong>Separate third-party expenses:</strong> Domain registration, cloud hosting,
+                business email, third-party software subscriptions, paid APIs, and ongoing maintenance
+                are disclosed and billed separately—never imposed as hidden fees.
               </li>
             </ul>
           </section>
 
-          {/* 4. Project Scope & Written Proposals */}
           <section className="space-y-3">
             <h2 className="text-xl font-semibold text-foreground">
-              4. Project Scope &amp; Written Proposals
-            </h2>
-            <p>
-              Every client project begins with a clear written scope outlining the exact deliverables, design milestones,
-              timeline, pricing, and included revisions. Work begins once both parties confirm the scope in writing and the initial
-              deposit is received. Any requested additions outside the agreed scope (such as extra templates, third-party API
-              integrations, or substantive redesigns) will be quoted and agreed upon in writing prior to execution.
-            </p>
-          </section>
-
-          {/* 5. Payments & Milestones */}
-          <section className="space-y-3">
-            <h2 className="text-xl font-semibold text-foreground">
-              5. Payments &amp; Invoicing
+              4. Revisions, Feedback Window &amp; Paused Projects
             </h2>
             <ul className="list-disc pl-5 space-y-2 text-muted-foreground">
               <li>
-                <strong>Standard 50/50 Milestone Structure:</strong> Projects typically require a <strong>50% upfront deposit</strong> to
-                reserve scheduled development time and commence work, and a <strong>50% final milestone payment</strong> upon approval
-                of the private staging preview before domain connection or final code handoff.
+                <strong>Included revision rounds:</strong> Single Page includes <strong>1 revision round</strong>;
+                Business Website includes <strong>2 revision rounds</strong>; Premium Website includes{" "}
+                <strong>3 revision rounds</strong>; Custom / Full Systems specify revision limits in the
+                written agreement.
               </li>
               <li>
-                <strong>Invoicing Currencies:</strong> Invoices are payable in USD, GBP, AUD, EUR, LKR, or other mutually agreed currencies
-                via bank transfer, credit card, or approved international payment gateways.
+                <strong>What counts as a round:</strong> One consolidated list of reasonable in-scope
+                refinements (not a complete redesign). You have <strong>7 calendar days</strong> to review
+                a private preview and provide consolidated feedback unless otherwise agreed.
               </li>
               <li>
-                <strong>Third-Party Subscriptions:</strong> Costs for custom domain registrations, paid hosting tiers, third-party booking
-                software, or paid APIs are paid directly by the client to the respective providers unless explicitly bundled in writing.
+                <strong>Defects excluded from limits:</strong> Fixing developer-caused bugs or missing
+                agreed deliverables never counts against your revision rounds.
+              </li>
+              <li>
+                <strong>14-day pause rule:</strong> If essential content, access, or feedback remains
+                missing for <strong>14 calendar days</strong>, we will notify you and pause the project.
+                When you resume, a revised schedule is confirmed based on current availability. Silence is
+                never treated as final approval, websites are not launched automatically without your
+                confirmation, and pausing a project never automatically forfeits your deposit.
               </li>
             </ul>
           </section>
 
-          {/* 6. Client Responsibilities & Timelines */}
           <section className="space-y-3">
             <h2 className="text-xl font-semibold text-foreground">
-              6. Client Responsibilities &amp; Materials
-            </h2>
-            <p>
-              Timely project completion requires cooperation and timely delivery of necessary business assets (such as logos,
-              service lists, pricing menus, photography, and domain DNS access). If a project is placed on hold by the client for
-              longer than 30 consecutive days without communication, delivery dates will be rescheduled based on subsequent availability.
-            </p>
-          </section>
-
-          {/* 7. Revisions & Approval */}
-          <section className="space-y-3">
-            <h2 className="text-xl font-semibold text-foreground">
-              7. Staging Previews &amp; Revisions
-            </h2>
-            <p>
-              Before any public launch, you receive a private, password-protected staging link to inspect and test the website
-              across desktop and mobile devices. Reasonable revisions within the agreed project scope are accommodated as specified
-              in your written agreement. Once final approval and balance payment are completed, the website is transferred or launched
-              live on your designated domain.
-            </p>
-          </section>
-
-          {/* 8. Intellectual Property & Ownership */}
-          <section className="space-y-3">
-            <h2 className="text-xl font-semibold text-foreground">
-              8. Intellectual Property &amp; Deliverables Ownership
+              5. Ownership, Intellectual Property &amp; Source-Code Handover
             </h2>
             <ul className="list-disc pl-5 space-y-2 text-muted-foreground">
               <li>
-                <strong>Client Assets:</strong> You retain complete ownership of all trademarks, business copy, photography, and brand
-                materials provided for the project.
+                <strong>Client-owned assets:</strong> Your business copy, trademarks, photography, domain
+                registration (arranged in your own control where feasible and agreed), and customer data
+                always remain yours. Client-owned domains or data are never withheld as leverage.
               </li>
               <li>
-                <strong>Custom Deliverables:</strong> Upon receipt of full and final payment, ownership of the bespoke website design
-                and custom code created specifically for your project transfers to you.
+                <strong>Rights upon full payment:</strong> Once the agreed fee is paid in full, you
+                receive the agreed rights to use the completed website or deliverables, subject to
+                applicable third-party open-source/commercial licenses and your written agreement.
               </li>
               <li>
-                <strong>Portfolio Showcase:</strong> {profile.publicName} reserves the right to include screenshots and links to the
-                publicly launched website within our portfolio and case studies, unless a non-disclosure agreement (NDA) is executed prior.
+                <strong>Source-code handover:</strong> Full source-code repository handover is{" "}
+                <strong>not included in standard packages</strong>. If source-code handover is required,
+                it must be expressly agreed in writing with a clear deliverable arrangement before the
+                project begins.
+              </li>
+              <li>
+                <strong>Reusable components &amp; third-party software:</strong> Pre-existing reusable
+                studio utilities, frameworks, and third-party libraries remain owned by their respective
+                rightsholders.
+              </li>
+              <li>
+                <strong>Portfolio permission:</strong> Real client business names, screenshots, and case
+                studies are published only with explicit client permission. Confidential credentials or
+                private business data are never shared publicly.
               </li>
             </ul>
           </section>
 
-          {/* 9. Demo Websites & Concepts */}
           <section className="space-y-3">
             <h2 className="text-xl font-semibold text-foreground">
-              9. Demonstration Concepts &amp; Interactive Previews
+              6. Thirty-Day Warranty, Optional Hosting &amp; Maintenance
             </h2>
-            <p>
-              Interactive concepts and salon templates showcased on <strong>janidudev.com</strong> (such as Lucia Atelier, Milan Marble,
-              or Swiss Classic) are created as design demonstrations to illustrate capabilities, layout aesthetics, and booking flows.
-              They do not represent real third-party businesses unless explicitly identified as an authentic client project.
+            <ul className="list-disc pl-5 space-y-2 text-muted-foreground">
+              <li>
+                <strong>30-day after-launch warranty:</strong> From public launch, you receive{" "}
+                <strong>30 calendar days</strong> of free bug fixes for studio-caused defects within the
+                agreed scope, plus small reasonable text or typo adjustments. Substantial new features,
+                extra pages, redesigns, or new integrations are quoted separately. This commercial warranty
+                never limits mandatory statutory rights.
+              </li>
+              <li>
+                <strong>Optional hosting &amp; maintenance:</strong> Ongoing hosting and maintenance are
+                separate optional services governed by written renewal terms.
+              </li>
+              <li>
+                <strong>Hosting renewal safeguards:</strong> Before any hosting renewal deadline, we send
+                an advance reminder, provide a <strong>14-day grace period</strong> where feasible under
+                provider terms, notify you prior to any suspension, and provide advance notice and a
+                reasonable opportunity to obtain a backup/export of your client-owned data before any site
+                data deletion (subject to provider terms and agreed migration assistance).
+              </li>
+            </ul>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="text-xl font-semibold text-foreground">
+              7. Cancellations, Refunds &amp; Portfolio Concepts
+            </h2>
+            <p className="text-muted-foreground">
+              Cancellations and refunds are governed by our dedicated{" "}
+              <Link href="/refund-policy" className="font-medium text-primary underline underline-offset-2">
+                Refund &amp; Cancellation Policy (/refund-policy)
+              </Link>
+              , which calculates any pre-completion refund fairly from verified payments minus evidenced
+              completed work. Any portfolio item labeled <em>&ldquo;Design Concept&rdquo;</em> on
+              janidudev.com is an original studio demonstration—not a third-party client commission.
             </p>
           </section>
 
-          {/* 10. Limitation of Liability */}
           <section className="space-y-3">
             <h2 className="text-xl font-semibold text-foreground">
-              10. Warranty &amp; Limitation of Liability
+              8. Confidentiality, Third-Party Services, Liability &amp; Disputes
             </h2>
-            <p>
-              Websites are rigorously tested on modern browsers prior to deployment. After public handoff, {profile.publicName} is
-              not liable for downtime caused by third-party hosting, DNS failures, unauthorized customer code modifications, or third-party
-              API changes. Total liability under any legal theory is strictly limited to the actual fees paid for the specific project milestone.
-            </p>
+            <ul className="list-disc pl-5 space-y-2 text-muted-foreground">
+              <li>
+                <strong>Confidentiality &amp; force majeure:</strong> Both parties treat non-public
+                project credentials and commercial information confidentially. Neither party is liable for
+                delays caused by events outside reasonable control (such as major network outages or
+                provider disruptions).
+              </li>
+              <li>
+                <strong>Proportionate liability:</strong> {profile.publicName} is not responsible for
+                outages or changes caused by independent third-party hosting, DNS, email, or API
+                providers, or unauthorized edits by third parties. Where permitted by applicable law,
+                liability for a project is proportionate to the fees paid for that project; nothing here
+                excludes liability where the law does not permit exclusion.
+              </li>
+              <li>
+                <strong>Complaints &amp; governing law:</strong> Please raise any complaint in writing at{" "}
+                <a href={`mailto:${profile.email}`} className="text-primary hover:underline">{profile.email}</a>.
+                We aim to discuss and pursue a fair written resolution within <strong>14 days</strong>. If
+                unresolved, parties may consider mutually agreed mediation or an appropriate lawful
+                process. Sri Lankan law is the intended starting point for commercial agreements, subject
+                to applicable mandatory consumer or local protections in your jurisdiction.
+              </li>
+            </ul>
           </section>
 
-          {/* 11. Contact */}
-          <section className="space-y-3">
-            <h2 className="text-xl font-semibold text-foreground">
-              11. Inquiries Regarding Terms
-            </h2>
+          <section className="rounded-xl border border-amber-200 bg-amber-50/60 p-4 text-xs text-amber-950 flex gap-2.5">
+            <ShieldAlert className="size-4 shrink-0 mt-0.5 text-amber-700" />
             <p>
-              For legal inquiries, contract clarifications, or bespoke commercial agreements, please contact:
+              <strong>Draft Notice:</strong> These terms are prepared as a plain-English commercial draft
+              for {profile.publicName} and remain subject to owner sign-off and review by a qualified Sri
+              Lankan lawyer and accountant prior to final legal publication.
             </p>
-            <div className="rounded-xl border border-border bg-white p-4 space-y-1.5 text-sm">
-              <p>
-                <strong>Operator:</strong> {profile.publicName} ({profile.name})
-              </p>
-              <p>
-                <strong>Email:</strong>{" "}
-                <a href={`mailto:${profile.email}`} className="text-primary hover:underline">
-                  {profile.email}
-                </a>
-              </p>
-              <p>
-                <strong>WhatsApp:</strong>{" "}
-                <a href={profile.whatsappHref} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
-                  {profile.whatsapp}
-                </a>
-              </p>
-            </div>
           </section>
         </div>
 
-        {/* Footer Navigation */}
         <div className="mt-12 pt-8 border-t border-border flex flex-wrap items-center justify-between gap-4 text-sm">
           <div className="flex flex-wrap items-center gap-4">
-            <Link href="/privacy-policy" className="font-medium text-primary hover:underline">
-              Privacy Policy →
-            </Link>
-            <Link href="/data-deletion" className="font-medium text-muted-foreground hover:text-foreground hover:underline">
-              Data Deletion Instructions →
-            </Link>
+            <Link href="/refund-policy" className="font-medium text-primary hover:underline">Refund Policy →</Link>
+            <Link href="/privacy-policy" className="font-medium text-muted-foreground hover:text-foreground hover:underline">Privacy Policy →</Link>
+            <Link href="/data-deletion" className="font-medium text-muted-foreground hover:text-foreground hover:underline">Data Deletion →</Link>
           </div>
-          <Link href="/#contact" className="text-muted-foreground hover:text-foreground">
-            Have a question? Contact us
-          </Link>
+          <Link href="/#contact" className="text-muted-foreground hover:text-foreground">Questions? Contact studio</Link>
         </div>
       </div>
     </article>

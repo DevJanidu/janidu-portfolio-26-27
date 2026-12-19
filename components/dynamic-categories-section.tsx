@@ -1,6 +1,7 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { ArrowRight, Check, Sparkles } from "lucide-react";
 import type { PublicCategory, PublicService } from "@/lib/cms/queries";
+import { SmartImage } from "@/components/smart-image";
 
 interface DynamicCategoriesSectionProps {
   categories: PublicCategory[];
@@ -14,17 +15,12 @@ interface DynamicCategoriesSectionProps {
   }>;
 }
 
-const DEFAULT_CORE_SLUGS = new Set(["featured-websites", "salon-concepts"]);
-
 export function DynamicCategoriesSection({
   categories,
   services,
   showServicesSection,
   customSections,
 }: DynamicCategoriesSectionProps) {
-  // Show newly created industry categories (e.g. Restaurants, Hotels, Cleaning Companies)
-  const extraCategories = categories.filter((c) => !DEFAULT_CORE_SLUGS.has(c.slug));
-
   const extraCustomSections = customSections.filter(
     (s) =>
       ![
@@ -41,32 +37,42 @@ export function DynamicCategoriesSection({
 
   return (
     <>
-      {extraCategories.length > 0 && (
+      {categories.length > 0 && (
         <section className="py-20 bg-[#FAF9F6] border-t border-border/60">
           <div className="container max-w-6xl">
-            <div className="max-w-2xl mb-10">
-              <p className="section-label">More Industries</p>
-              <h2 className="mt-2 text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
-                Explore Websites by Industry
-              </h2>
-              <p className="mt-2 text-body text-muted-foreground">
-                Browse additional website categories and live demos built for local businesses.
-              </p>
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end mb-10">
+              <div className="max-w-2xl">
+                <p className="section-label">Industries</p>
+                <h2 className="mt-2 text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
+                  Explore Websites by Industry
+                </h2>
+                <p className="mt-2 text-body text-muted-foreground">
+                  Browse published categories managed dynamically in the studio portfolio.
+                </p>
+              </div>
+              <Link
+                href="/services"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline shrink-0"
+              >
+                All services &amp; industries
+                <ArrowRight className="h-4 w-4" />
+              </Link>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {extraCategories.map((cat) => (
+              {categories.map((cat) => (
                 <Link
                   key={cat.id}
                   href={`/categories/${cat.slug}`}
                   className="group rounded-2xl border border-border bg-white overflow-hidden shadow-xs hover:shadow-md hover:border-foreground/20 transition-all flex flex-col"
                 >
                   {cat.coverUrl && (
-                    <div className="aspect-[16/9] bg-neutral-100 overflow-hidden">
-                      <img
+                    <div className="relative aspect-[16/9] bg-neutral-100 overflow-hidden">
+                      <SmartImage
                         src={cat.coverUrl}
                         alt={cat.name}
-                        className="h-full w-full object-cover group-hover:scale-103 transition-transform duration-500"
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                        className="object-cover group-hover:scale-103 transition-transform duration-500"
                       />
                     </div>
                   )}
@@ -88,7 +94,7 @@ export function DynamicCategoriesSection({
                     <div className="flex items-center justify-between text-xs font-medium text-foreground pt-2 border-t border-border/50">
                       <span>
                         {cat.projectCount}{" "}
-                        {cat.projectCount === 1 ? "project" : "projects"}
+                        {cat.projectCount === 1 ? "published project" : "published projects"}
                       </span>
                       <span className="inline-flex items-center gap-1 text-primary">
                         Explore

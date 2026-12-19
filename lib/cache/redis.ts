@@ -1,4 +1,4 @@
-import { Redis } from "@upstash/redis";
+﻿import { Redis } from "@upstash/redis";
 
 const CACHE_PREFIX = "jd:v1";
 
@@ -14,7 +14,9 @@ export type CacheTag =
   | "settings"
   | "overview"
   | "badges"
-  | "analytics";
+  | "analytics"
+  | "faqs"
+  | "privacy";
 
 interface MemoryEntry {
   value: unknown;
@@ -86,6 +88,7 @@ export interface CacheOptions {
   l1TtlSeconds?: number;
   /** Logical invalidation tags */
   tags?: CacheTag[];
+  skipCacheIfNull?: boolean;
 }
 
 /**
@@ -100,12 +103,15 @@ export async function cachedQuery<T>(
   const ttlSeconds = options.ttlSeconds ?? 120;
   const l1Seconds = Math.min(options.l1TtlSeconds ?? 15, ttlSeconds);
   const tags = options.tags ?? [];
+  const skipCacheIfNull = Boolean(options.skipCacheIfNull);
   const fKey = fullKey(key);
 
   // 1. Check L1 in-memory cache (< 0.1ms)
-  const l1 = getL1<T>(fKey);
-  if (l1.hit) {
-    return l1.value;
+  if (l1Seconds > 0) {
+    const l1 = getL1<T>(fKey);
+    if (l1.hit) {
+      return l1.value;
+    }
   }
 
   // 2. Deduplicate concurrent misses (single-flight)
@@ -122,19 +128,25 @@ export async function cachedQuery<T>(
       try {
         const raw = await redis.get<T>(fKey);
         if (raw !== null && raw !== undefined) {
-          setL1(fKey, raw, l1Seconds * 1000, tags);
+          if (l1Seconds > 0) setL1(fKey, raw, l1Seconds * 1000, tags);
           return raw;
         }
       } catch {
-        // Fail open — never break the request if Redis is temporarily unavailable
+        // Fail open â€” never break the request if Redis is temporarily unavailable
       }
     }
 
     // 4. Load fresh data from Neon Postgres
     const fresh = await loader();
 
-    // 5. Populate L1 immediately
-    setL1(fKey, fresh, l1Seconds * 1000, tags);
+    if (skipCacheIfNull && (fresh === null || fresh === undefined)) {
+      return fresh;
+    }
+
+    // 5. Populate L1 immediately (when enabled)
+    if (l1Seconds > 0) {
+      setL1(fKey, fresh, l1Seconds * 1000, tags);
+    }
 
     // 6. Populate L2 Upstash Redis + tag index asynchronously (non-blocking pipeline)
     if (redis) {
@@ -220,3 +232,4 @@ export async function invalidateCacheKeys(keys: string[]): Promise<void> {
     // Fail open
   }
 }
+

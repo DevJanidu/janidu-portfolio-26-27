@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -8,12 +8,14 @@ export const DESIGN_SELECT_EVENT = "janidu:select-design";
 
 export function EnquireDesignButton({
   conceptSlug,
+  conceptTitle,
   label = "Enquire about this design",
   variant = "default",
   size = "default",
   className,
 }: {
   conceptSlug: string;
+  conceptTitle?: string;
   label?: string;
   variant?: ButtonProps["variant"];
   size?: ButtonProps["size"];
@@ -28,7 +30,9 @@ export function EnquireDesignButton({
       const nextUrl = `/?design=${encodeURIComponent(conceptSlug)}#contact`;
       window.history.pushState(null, "", nextUrl);
       window.dispatchEvent(
-        new CustomEvent(DESIGN_SELECT_EVENT, { detail: { slug: conceptSlug } })
+        new CustomEvent(DESIGN_SELECT_EVENT, {
+          detail: { slug: conceptSlug, title: conceptTitle || conceptSlug },
+        })
       );
       const contactEl = document.getElementById("contact");
       if (contactEl) {

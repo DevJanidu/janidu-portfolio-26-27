@@ -1,4 +1,4 @@
-import { Sparkles } from "lucide-react";
+﻿import { Sparkles } from "lucide-react";
 import { mainBenefits, salonFinalCTA } from "@/lib/salon-data";
 import { SectionHeading } from "@/components/section-heading";
 import { GsapStagger, GsapReveal } from "@/components/salon/gsap-reveal";
@@ -35,7 +35,7 @@ export function SalonBenefits() {
 
       <section className="scroll-mt-20 py-20 sm:py-28">
         <SalonContainer>
-          {/* InquiryDialogProvider must stay outside GsapReveal — GSAP leaves
+          {/* InquiryDialogProvider must stay outside GsapReveal â€” GSAP leaves
               a transform on the animated element, which creates a CSS
               containing block that breaks the modal's position:fixed. */}
           <InquiryDialogProvider>
@@ -52,7 +52,7 @@ export function SalonBenefits() {
                   </div>
                   <InquiryTrigger
                     packageName="Salon ERP"
-                    cta="Book a Free Consultation"
+                    cta="Request a Custom Quotation"
                     className="w-auto px-8 text-base"
                   />
                 </CardContent>
@@ -64,3 +64,4 @@ export function SalonBenefits() {
     </>
   );
 }
+

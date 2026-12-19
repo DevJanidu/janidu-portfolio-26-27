@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import type { Metadata } from "next";
 import { Button } from "@/components/ui/button";
 
@@ -15,18 +15,17 @@ export default function NotFound() {
         Page not found
       </h1>
       <p className="mt-4 max-w-md text-body text-muted-foreground">
-        This page may have moved or the link may be out of date. You can view
-        recent projects or start an inquiry below.
+        This page may have moved, been unpublished, or the link may be out of date.
       </p>
       <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
         <Button asChild size="lg">
           <Link href="/">Back to home</Link>
         </Button>
         <Button asChild size="lg" variant="outline">
-          <Link href="/#work">View projects</Link>
+          <Link href="/#work">View portfolio</Link>
         </Button>
         <Button asChild size="lg" variant="outline">
-          <Link href="/salon-concepts">Salon concepts</Link>
+          <Link href="/services">Explore services</Link>
         </Button>
         <Button asChild size="lg" variant="ghost">
           <Link href="/#contact">Start a project</Link>

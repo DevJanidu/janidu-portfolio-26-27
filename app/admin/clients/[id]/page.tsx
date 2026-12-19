@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect, use } from "react";
 import Link from "next/link";
@@ -31,6 +31,10 @@ interface ClientProject {
   privatePreviewUrl: string | null;
   liveSiteUrl: string | null;
   portfolioProjectId: string | null;
+  policyVersion?: string | null;
+  agreementAcceptedAt?: string | null;
+  advanceInvoiceRef?: string | null;
+  finalInvoiceRef?: string | null;
   privateNotes: string;
   milestones: Milestone[];
 }
@@ -43,6 +47,10 @@ interface ClientDetail {
   phone: string | null;
   country: string;
   status: string;
+  policyVersion?: string | null;
+  agreementAcceptedAt?: string | null;
+  advanceInvoiceRef?: string | null;
+  finalInvoiceRef?: string | null;
   privateNotes: string;
   projects: ClientProject[];
 }
@@ -159,10 +167,10 @@ export default function ClientDetailPage({
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">{client.name}</h1>
             <p className="text-sm text-neutral-600 dark:text-neutral-400">
-              {client.businessName ? `${client.businessName} · ` : ""}
+              {client.businessName ? `${client.businessName} Â· ` : ""}
               {client.country}
-              {client.email ? ` · ${client.email}` : ""}
-              {client.phone ? ` · ${client.phone}` : ""}
+              {client.email ? ` Â· ${client.email}` : ""}
+              {client.phone ? ` Â· ${client.phone}` : ""}
             </p>
           </div>
         </div>
@@ -302,6 +310,38 @@ export default function ClientDetailPage({
               </div>
             </div>
 
+            {/* Agreement, Policy Version & Invoice/Receipt References */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 pt-3 border-t border-neutral-100 dark:border-neutral-800">
+              <input
+                type="text"
+                defaultValue={proj.policyVersion || ""}
+                onBlur={(e) => updateProject(proj.id, { policyVersion: e.target.value })}
+                placeholder="Policy version (e.g. 2026-12-19)"
+                className="rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-950 px-3 py-1.5 text-xs"
+              />
+              <input
+                type="date"
+                defaultValue={proj.agreementAcceptedAt ? proj.agreementAcceptedAt.slice(0, 10) : ""}
+                onBlur={(e) => updateProject(proj.id, { agreementAcceptedAt: e.target.value ? new Date(e.target.value).toISOString() : null })}
+                title="Client written agreement acceptance date"
+                className="rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-950 px-3 py-1.5 text-xs"
+              />
+              <input
+                type="text"
+                defaultValue={proj.advanceInvoiceRef || ""}
+                onBlur={(e) => updateProject(proj.id, { advanceInvoiceRef: e.target.value })}
+                placeholder="Advance invoice / receipt ref"
+                className="rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-950 px-3 py-1.5 text-xs"
+              />
+              <input
+                type="text"
+                defaultValue={proj.finalInvoiceRef || ""}
+                onBlur={(e) => updateProject(proj.id, { finalInvoiceRef: e.target.value })}
+                placeholder="Final invoice / receipt ref"
+                className="rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-950 px-3 py-1.5 text-xs"
+              />
+            </div>
+
             {/* Milestones Checklist */}
             <div className="space-y-2 pt-2 border-t border-neutral-100 dark:border-neutral-800">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
@@ -340,3 +380,4 @@ export default function ClientDetailPage({
     </div>
   );
 }
+

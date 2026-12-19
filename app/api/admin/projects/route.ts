@@ -1,59 +1,14 @@
-import crypto from "crypto";
+﻿import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { asc, desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
-import { z } from "zod";
 import { requireAdminApi, logActivity } from "@/lib/auth-guard";
 import { getDb, schema } from "@/lib/db";
 import { revalidatePublicSite, slugify } from "@/lib/cms/revalidate";
 import { cachedQuery } from "@/lib/cache/redis";
+import { projectCreateSchema } from "@/lib/validation/project";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-const projectPayloadSchema = z.object({
-  title: z.string().min(2, "Please enter a project name.").max(120),
-  slug: z.string().optional(),
-  categoryId: z.string().optional().nullable(),
-  classification: z
-    .enum(["client_work", "demo", "design_concept", "personal"])
-    .default("demo"),
-  projectType: z.string().max(120).optional().default(""),
-  shortDescription: z.string().max(500).optional().default(""),
-  fullDescription: z.string().max(5000).optional().default(""),
-  briefText: z.string().max(2000).optional().default(""),
-  whatIBuiltJson: z.array(z.string()).optional().default([]),
-  verifiedOutcomesJson: z.array(z.string()).optional().default([]),
-  palette: z.string().max(80).optional().nullable(),
-  clientName: z.string().max(120).optional().nullable(),
-  country: z.string().max(80).optional().nullable(),
-  completedAt: z.string().optional().nullable(),
-  liveUrl: z.string().max(500).optional().nullable(),
-  demoUrl: z.string().max(500).optional().nullable(),
-  customLinksJson: z
-    .array(z.object({ label: z.string(), url: z.string() }))
-    .optional()
-    .default([]),
-  coverMediaId: z.string().optional().nullable(),
-  videoMediaId: z.string().optional().nullable(),
-  showInLiveShowcase: z.boolean().optional().default(false),
-  isFeatured: z.boolean().optional().default(false),
-  showOnHomepage: z.boolean().optional().default(false),
-  status: z.enum(["draft", "published"]).optional().default("draft"),
-  isVisible: z.boolean().optional().default(true),
-  seoTitle: z.string().max(120).optional().nullable(),
-  seoDescription: z.string().max(300).optional().nullable(),
-  galleryMediaIds: z
-    .array(
-      z.object({
-        mediaId: z.string(),
-        deviceType: z.enum(["desktop", "mobile", "gallery"]).default("desktop"),
-        title: z.string().optional().default(""),
-        caption: z.string().optional().default(""),
-        altText: z.string().optional().default(""),
-      })
-    )
-    .optional(),
-});
 
 export async function GET(request: Request) {
   const auth = await requireAdminApi();
@@ -73,18 +28,28 @@ export async function GET(request: Request) {
             .from(schema.projects)
             .where(trashed ? isNotNull(schema.projects.deletedAt) : isNull(schema.projects.deletedAt))
             .orderBy(asc(schema.projects.displayOrder), desc(schema.projects.createdAt)),
-          db.select({ id: schema.projectCategories.id, name: schema.projectCategories.name }).from(schema.projectCategories),
-          db.select({ id: schema.mediaAssets.id, url: schema.mediaAssets.url }).from(schema.mediaAssets),
+          db
+            .select({ id: schema.projectCategories.id, name: schema.projectCategories.name })
+            .from(schema.projectCategories),
+          db
+            .select({ id: schema.mediaAssets.id, url: schema.mediaAssets.url })
+            .from(schema.mediaAssets),
         ]);
 
         const catMap = new Map(cats.map((c) => [c.id, c.name]));
         const mediaMap = new Map(media.map((m) => [m.id, m.url]));
 
-        return rows.map((p) => ({
-          ...p,
-          categoryName: p.categoryId ? catMap.get(p.categoryId) ?? "Uncategorized" : "Uncategorized",
-          coverUrl: p.coverMediaId ? mediaMap.get(p.coverMediaId) ?? null : null,
-        }));
+        return rows.map((p) => {
+          const coverUrl = p.coverMediaId ? mediaMap.get(p.coverMediaId) ?? null : null;
+          const thumbnailUrl =
+            (p.thumbnailMediaId ? mediaMap.get(p.thumbnailMediaId) ?? null : null) || coverUrl;
+          return {
+            ...p,
+            categoryName: p.categoryId ? catMap.get(p.categoryId) ?? "Uncategorized" : "Uncategorized",
+            coverUrl,
+            thumbnailUrl,
+          };
+        });
       },
       { ttlSeconds: 180, l1TtlSeconds: 20, tags: ["projects", "categories", "media"] }
     );
@@ -108,20 +73,29 @@ export async function POST(request: Request) {
   try {
     const raw = await request.json();
 
-    // Handle reorder
+    // Handle atomic reorder
     if (Array.isArray(raw.reorderIds)) {
+      const ids = raw.reorderIds.map((x: unknown) => String(x || "").trim()).filter(Boolean);
+      if (ids.length === 0) {
+        return NextResponse.json({ error: "No project IDs supplied." }, { status: 400 });
+      }
       const db = getDb();
-      for (let i = 0; i < raw.reorderIds.length; i++) {
+      for (let i = 0; i < ids.length; i++) {
         await db
           .update(schema.projects)
           .set({ displayOrder: i + 1, updatedAt: new Date() })
-          .where(eq(schema.projects.id, String(raw.reorderIds[i])));
+          .where(eq(schema.projects.id, ids[i]));
       }
-      revalidatePublicSite();
+      await revalidatePublicSite();
+      await logActivity({
+        actorUserId: auth.session.user.id,
+        action: `Reordered ${ids.length} portfolio projects`,
+        entityType: "project",
+      });
       return NextResponse.json({ reordered: true });
     }
 
-    const parsed = projectPayloadSchema.safeParse(raw);
+    const parsed = projectCreateSchema.safeParse(raw);
     if (!parsed.success) {
       return NextResponse.json(
         { error: parsed.error.issues[0]?.message || "Please check your project details." },
@@ -131,12 +105,21 @@ export async function POST(request: Request) {
 
     const d = parsed.data;
     const db = getDb();
-    const baseSlug = slugify(d.slug || d.title) || `project-${Date.now()}`;
+    const requestedSlug = d.slug ? slugify(d.slug) : "";
+    const baseSlug = requestedSlug || slugify(d.title) || `project-${Date.now()}`;
+
     const existingSlug = await db
       .select({ id: schema.projects.id })
       .from(schema.projects)
       .where(eq(schema.projects.slug, baseSlug))
       .limit(1);
+
+    if (existingSlug.length > 0 && requestedSlug) {
+      return NextResponse.json(
+        { error: `The URL slug "${baseSlug}" is already in use. Please choose a unique slug.` },
+        { status: 409 }
+      );
+    }
 
     const finalSlug =
       existingSlug.length > 0 ? `${baseSlug}-${Date.now().toString().slice(-4)}` : baseSlug;
@@ -151,32 +134,36 @@ export async function POST(request: Request) {
       .values({
         id: projectId,
         categoryId: d.categoryId || null,
-        title: d.title.trim(),
+        serviceCategory: d.serviceCategory || null,
+        title: d.title,
         slug: finalSlug,
         classification: d.classification,
-        projectType: d.projectType.trim(),
-        shortDescription: d.shortDescription.trim(),
-        fullDescription: d.fullDescription.trim(),
-        briefText: d.briefText.trim(),
+        projectType: d.projectType,
+        shortDescription: d.shortDescription,
+        fullDescription: d.fullDescription,
+        briefText: d.briefText,
         whatIBuiltJson: d.whatIBuiltJson.filter(Boolean),
         verifiedOutcomesJson: d.verifiedOutcomesJson.filter(Boolean),
-        palette: d.palette?.trim() || null,
-        clientName: d.clientName?.trim() || null,
-        country: d.country?.trim() || null,
+        palette: d.palette || null,
+        clientName: d.clientName || null,
+        clientPermissionConfirmed: Boolean(d.clientPermissionConfirmed),
+        country: d.country || null,
         completedAt: d.completedAt || null,
-        liveUrl: d.liveUrl?.trim() || null,
-        demoUrl: d.demoUrl?.trim() || null,
+        liveUrl: d.liveUrl || null,
+        demoUrl: d.demoUrl || null,
         customLinksJson: d.customLinksJson.filter((l) => l.label && l.url),
+        thumbnailMediaId: d.thumbnailMediaId || null,
         coverMediaId: d.coverMediaId || null,
         videoMediaId: d.videoMediaId || null,
         showInLiveShowcase: d.showInLiveShowcase,
         isFeatured: d.isFeatured,
         showOnHomepage: d.showOnHomepage,
         displayOrder: (maxOrderRes[0]?.max ?? 0) + 1,
+        lifecycleStatus: d.lifecycleStatus,
         status: d.status,
-        isVisible: d.isVisible,
-        seoTitle: d.seoTitle?.trim() || null,
-        seoDescription: d.seoDescription?.trim() || null,
+        isVisible: d.status === "archived" ? false : d.isVisible,
+        seoTitle: d.seoTitle || null,
+        seoDescription: d.seoDescription || null,
       })
       .returning();
 
@@ -196,10 +183,16 @@ export async function POST(request: Request) {
       }
     }
 
-    revalidatePublicSite([`/projects/${created.slug}`]);
+    await revalidatePublicSite([`/projects/${created.slug}`], [
+      "projects",
+      "categories",
+      "media",
+      "overview",
+      "badges",
+    ]);
     await logActivity({
       actorUserId: auth.session.user.id,
-      action: `Created project "${created.title}" (${created.status})`,
+      action: `Created project "${created.title}" (${created.status} / ${created.lifecycleStatus})`,
       entityType: "project",
       entityId: created.id,
     });

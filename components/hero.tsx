@@ -1,7 +1,9 @@
-import Image from "next/image";
+﻿import Image from "next/image";
 import { heroContent, profile } from "@/lib/data";
 
-export function Hero() {
+export function Hero({ hasLiveShowcase = false }: { hasLiveShowcase?: boolean }) {
+  const primaryHref = hasLiveShowcase ? "#live-showcase" : "#work";
+
   return (
     <section
       id="top"
@@ -14,11 +16,10 @@ export function Hero() {
             "linear-gradient(160deg, #071535 0%, #0E2B63 32%, #1C55B5 64%, #56AED8 87%, #B8E4DF 100%)",
         }}
       >
-        {/* Transparent logo + brand name lockup (no white box) */}
         <div className="inline-flex items-center gap-3.5">
           <Image
             src="/logo-ribbon.png"
-            alt="JaniduDev logo"
+            alt="JaniduDev Studio logo"
             width={78}
             height={56}
             priority
@@ -29,20 +30,17 @@ export function Hero() {
           </span>
         </div>
 
-        {/* Simple centered headline */}
         <h1 className="mt-7 max-w-4xl text-4xl font-semibold leading-[1.08] tracking-tight text-white sm:text-6xl lg:text-[4rem]">
           {heroContent.headline}
         </h1>
 
-        {/* Short centered description */}
         <p className="mt-6 max-w-2xl text-body text-white/90 sm:text-xl sm:leading-relaxed">
           {heroContent.subheadline}
         </p>
 
-        {/* Two clean centered actions */}
         <div className="mt-10 flex w-full max-w-sm flex-col items-center justify-center gap-3.5 sm:max-w-none sm:flex-row">
           <a
-            href="#live-showcase"
+            href={primaryHref}
             className="inline-flex h-12 w-full items-center justify-center rounded-lg bg-white px-7 text-[15px] font-semibold text-foreground shadow-sm transition-colors hover:bg-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#1C55B5] sm:w-auto"
           >
             {heroContent.primaryAction.label}

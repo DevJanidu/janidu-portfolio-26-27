@@ -1,8 +1,9 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect } from "react";
 import { Plus, Save, Trash2, Eye, EyeOff, Loader2, Image as ImageIcon } from "lucide-react";
 import { MediaPickerModal } from "@/components/admin/media-picker-modal";
+import { FaqManager } from "@/components/admin/faq-manager";
 
 interface SectionItem {
   id: string;
@@ -424,6 +425,10 @@ export default function WebsiteContentPage() {
         </div>
       )}
 
+      <div className="pt-8 border-t border-neutral-200 dark:border-neutral-800">
+        <FaqManager />
+      </div>
+
       <MediaPickerModal
         open={pickerOpen}
         onClose={() => setPickerOpen(false)}
@@ -434,3 +439,4 @@ export default function WebsiteContentPage() {
     </div>
   );
 }
+

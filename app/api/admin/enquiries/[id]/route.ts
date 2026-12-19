@@ -1,4 +1,4 @@
-import crypto from "crypto";
+﻿import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { requireAdminApi, logActivity } from "@/lib/auth-guard";
@@ -91,6 +91,10 @@ export async function PATCH(
     if (typeof body.isRead === "boolean") updates.isRead = body.isRead;
     if (typeof body.status === "string") updates.status = body.status;
     if (typeof body.privateNotes === "string") updates.privateNotes = body.privateNotes;
+    if (typeof body.isSpam === "boolean") updates.isSpam = body.isSpam;
+    if (typeof body.legalHold === "boolean") updates.legalHold = body.legalHold;
+    if (typeof body.retentionExemptReason === "string") updates.retentionExemptReason = body.retentionExemptReason.trim() || null;
+    if (body.status === "contacted" || body.status === "discussing" || body.touchLastContacted === true) { updates.lastContactedAt = new Date(); }
 
     const [updated] = await db
       .update(schema.inquiries)
@@ -135,3 +139,4 @@ export async function DELETE(
     );
   }
 }
+

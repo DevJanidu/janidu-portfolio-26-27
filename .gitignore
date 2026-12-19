@@ -11,3 +11,6 @@ npm-debug.log*
 next-env.d.ts
 /data/*.private.json
 /data/*.tmp
+
+/backups/
+

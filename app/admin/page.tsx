@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { desc } from "drizzle-orm";
 import {
   FolderKanban,
@@ -31,10 +31,10 @@ export default async function AdminOverviewPage() {
         sql`
           SELECT
             (SELECT count(*)::int FROM projects WHERE deleted_at IS NULL) AS total_projects,
-            (SELECT count(*)::int FROM projects WHERE status = 'published' AND deleted_at IS NULL) AS published_projects,
+            (SELECT count(*)::int FROM projects WHERE status = 'published' AND is_visible = true AND deleted_at IS NULL) AS published_projects,
             (SELECT count(*)::int FROM projects WHERE status = 'draft' AND deleted_at IS NULL) AS draft_projects,
             (SELECT count(*)::int FROM project_categories WHERE deleted_at IS NULL) AS categories,
-            (SELECT count(*)::int FROM reviews WHERE status = 'published' AND deleted_at IS NULL) AS published_reviews,
+            (SELECT count(*)::int FROM reviews WHERE approved = TRUE AND display_permission = TRUE AND deleted_at IS NULL) AS published_reviews,
             (SELECT count(*)::int FROM reviews WHERE status = 'pending' AND deleted_at IS NULL) AS pending_reviews,
             (SELECT count(*)::int FROM inquiries WHERE status = 'new' AND deleted_at IS NULL) AS new_enquiries,
             (SELECT count(*)::int FROM client_projects WHERE deleted_at IS NULL) AS active_client_projects
@@ -153,7 +153,7 @@ export default async function AdminOverviewPage() {
                 </div>
               </div>
               <span className="text-xs font-semibold text-blue-700 dark:text-blue-300">
-                Open →
+                Open â†’
               </span>
             </Link>
           )}
@@ -176,7 +176,7 @@ export default async function AdminOverviewPage() {
                 </div>
               </div>
               <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-                Review →
+                Review â†’
               </span>
             </Link>
           )}
@@ -190,7 +190,7 @@ export default async function AdminOverviewPage() {
           icon={FolderKanban}
           label="Portfolio Projects"
           value={stats.totalProjects}
-          sub={`${stats.publishedProjects} published · ${stats.draftProjects} drafts`}
+          sub={`${stats.publishedProjects} published Â· ${stats.draftProjects} drafts`}
         />
         <MetricCard
           href="/admin/categories"
@@ -315,3 +315,4 @@ function MetricCard({
     </Link>
   );
 }
+

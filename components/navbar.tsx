@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -8,9 +8,13 @@ import { navLinks, profile } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-export function Navbar() {
+export function Navbar({ showReviewsNav = false }: { showReviewsNav?: boolean }) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+
+  const visibleLinks = navLinks.filter(
+    (link) => !link.requiresPublishedReviews || showReviewsNav
+  );
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -63,9 +67,8 @@ export function Navbar() {
           <span>{profile.publicName}</span>
         </Link>
 
-        {/* Desktop navigation */}
         <ul className="hidden items-center gap-1 md:flex">
-          {navLinks.map((link) => (
+          {visibleLinks.map((link) => (
             <li key={link.href}>
               <Link
                 href={link.href}
@@ -83,7 +86,6 @@ export function Navbar() {
           </Button>
         </div>
 
-        {/* Mobile menu button */}
         <button
           type="button"
           onClick={() => setOpen((prev) => !prev)}
@@ -97,12 +99,9 @@ export function Navbar() {
       </nav>
 
       {open ? (
-        <div
-          id="mobile-menu"
-          className="border-t border-border bg-background md:hidden"
-        >
+        <div id="mobile-menu" className="border-t border-border bg-background md:hidden">
           <ul className="container flex flex-col gap-1 py-4">
-            {navLinks.map((link) => (
+            {visibleLinks.map((link) => (
               <li key={link.href}>
                 <Link
                   href={link.href}

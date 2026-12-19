@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { profile, siteUrl } from "@/lib/data";
 import { JsonLd } from "@/components/json-ld";
+import { ENTITY_IDS } from "@/lib/seo/schema";
 import { SalonHero } from "@/components/salon/salon-hero";
 import { SalonPackages } from "@/components/salon/salon-packages";
 import { SalonModules } from "@/components/salon/salon-modules";
@@ -44,11 +45,7 @@ const serviceJsonLd = {
   name: "Salon Website & Cloud ERP Management System",
   description,
   url,
-  provider: {
-    "@type": "Person",
-    name: profile.name,
-    url: `${siteUrl}/`,
-  },
+  provider: { "@id": ENTITY_IDS.organization },
   areaServed: "LK",
   serviceType: "Salon management software",
 };

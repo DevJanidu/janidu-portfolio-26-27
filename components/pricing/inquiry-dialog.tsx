@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import {
   createContext,
@@ -12,6 +12,7 @@ import { CheckCircle2, Mail, MessageSquare, Send, X } from "lucide-react";
 import { profile } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useSiteContact } from "@/components/site-contact-context";
 
 const inputClass =
   "w-full rounded-md border border-input bg-white px-3.5 py-2.5 text-[15px] text-foreground placeholder:text-muted-foreground/70 transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring";
@@ -79,6 +80,7 @@ function InquiryModal({
   packageName: string;
   onClose: () => void;
 }) {
+  const { whatsapp, whatsappHref } = useSiteContact();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [businessName, setBusinessName] = useState("");
@@ -202,7 +204,7 @@ function InquiryModal({
                 {profile.email}
               </a>
               <a
-                href={profile.whatsappHref}
+                href={whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 hover:text-foreground"
@@ -211,7 +213,7 @@ function InquiryModal({
                   className="size-4 text-primary"
                   aria-hidden="true"
                 />
-                {profile.whatsapp}
+                {whatsapp}
               </a>
             </div>
 
@@ -305,6 +307,7 @@ function InquiryModal({
                 </p>
               ) : null}
 
+              <p className="text-[11px] leading-relaxed text-muted-foreground">Used only to prepare your written proposal. See our <a href="/privacy-policy" className="underline">Privacy Policy</a>, <a href="/terms" className="underline">Terms</a>, and <a href="/refund-policy" className="underline">Refund Policy</a>.</p>
               <Button type="submit" className="w-full" disabled={loading}>
                 {loading ? "Sending..." : "Send inquiry"}
                 <Send className="size-4" aria-hidden="true" />
@@ -316,3 +319,4 @@ function InquiryModal({
     </div>
   );
 }
+

@@ -1,4 +1,4 @@
-import crypto from "crypto";
+﻿import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { asc, eq, isNull } from "drizzle-orm";
 import { requireAdminApi, logActivity } from "@/lib/auth-guard";
@@ -65,7 +65,7 @@ export async function POST(request: Request) {
           updatedAt: new Date(),
         })
         .where(eq(schema.siteSettings.id, "default"));
-      revalidatePublicSite();
+      await revalidatePublicSite();
       await logActivity({
         actorUserId: auth.session.user.id,
         action: body.toggleShowServicesSection
@@ -84,7 +84,10 @@ export async function POST(request: Request) {
       );
     }
 
+    const allowedPillars = new Set(["website_development", "business_software", "creative_services"]);
+    const pillar = allowedPillars.has(String(body.servicePillar || "")) ? String(body.servicePillar) : "website_development";
     const payload = {
+      servicePillar: pillar,
       name,
       description: String(body.description || "").trim(),
       featuresJson: Array.isArray(body.featuresJson)
@@ -105,7 +108,7 @@ export async function POST(request: Request) {
         .set(payload)
         .where(eq(schema.services.id, String(body.id)))
         .returning();
-      revalidatePublicSite();
+      await revalidatePublicSite();
       return NextResponse.json({ item: updated });
     }
 
@@ -117,7 +120,7 @@ export async function POST(request: Request) {
       })
       .returning();
 
-    revalidatePublicSite();
+    await revalidatePublicSite();
     await logActivity({
       actorUserId: auth.session.user.id,
       action: `Added service "${created.name}"`,
@@ -147,7 +150,7 @@ export async function DELETE(request: Request) {
       .update(schema.services)
       .set({ deletedAt: new Date(), isVisible: false })
       .where(eq(schema.services.id, id));
-    revalidatePublicSite();
+    await revalidatePublicSite();
     return NextResponse.json({ deleted: true });
   } catch {
     return NextResponse.json(
@@ -156,3 +159,4 @@ export async function DELETE(request: Request) {
     );
   }
 }
+

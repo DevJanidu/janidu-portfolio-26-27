@@ -1,3 +1,4 @@
+﻿import type { RegionalPricingConfig } from "@/lib/regional-pricing";
 import {
   pgTable,
   text,
@@ -141,12 +142,18 @@ export const projectCategories = pgTable(
     sectionTitle: text("section_title").notNull(),
     sectionSubtitle: text("section_subtitle"),
     description: text("description").notNull().default(""),
+    thumbnailMediaId: text("thumbnail_media_id").references(() => mediaAssets.id, {
+      onDelete: "set null",
+    }),
     coverMediaId: text("cover_media_id").references(() => mediaAssets.id, {
       onDelete: "set null",
     }),
     iconName: text("icon_name"),
     displayOrder: integer("display_order").notNull().default(0),
-    status: text("status").notNull().default("draft"), // 'draft' | 'published'
+    lifecycleStatus: text("lifecycle_status").notNull().default("completed"), // 'in_progress' | 'completed'
+    serviceCategory: text("service_category"), // 'website_development' | 'business_software' | 'creative_services'
+    clientPermissionConfirmed: boolean("client_permission_confirmed").notNull().default(false),
+    status: text("status").notNull().default("draft"), // 'draft' | 'published' | 'archived'
     isVisible: boolean("is_visible").notNull().default(true),
     seoTitle: text("seo_title"),
     seoDescription: text("seo_description"),
@@ -186,6 +193,9 @@ export const projects = pgTable(
       .$type<Array<{ label: string; url: string }>>()
       .notNull()
       .default([]),
+    thumbnailMediaId: text("thumbnail_media_id").references(() => mediaAssets.id, {
+      onDelete: "set null",
+    }),
     coverMediaId: text("cover_media_id").references(() => mediaAssets.id, {
       onDelete: "set null",
     }),
@@ -196,7 +206,10 @@ export const projects = pgTable(
     isFeatured: boolean("is_featured").notNull().default(false),
     showOnHomepage: boolean("show_on_homepage").notNull().default(false),
     displayOrder: integer("display_order").notNull().default(0),
-    status: text("status").notNull().default("draft"), // 'draft' | 'published'
+    lifecycleStatus: text("lifecycle_status").notNull().default("completed"), // 'in_progress' | 'completed'
+    serviceCategory: text("service_category"), // 'website_development' | 'business_software' | 'creative_services'
+    clientPermissionConfirmed: boolean("client_permission_confirmed").notNull().default(false),
+    status: text("status").notNull().default("draft"), // 'draft' | 'published' | 'archived'
     isVisible: boolean("is_visible").notNull().default(true),
     seoTitle: text("seo_title"),
     seoDescription: text("seo_description"),
@@ -312,6 +325,12 @@ export const inquiries = pgTable(
     budget: text("budget"),
     isRead: boolean("is_read").notNull().default(false),
     privateNotes: text("private_notes").notNull().default(""),
+    isSpam: boolean("is_spam").notNull().default(false),
+    legalHold: boolean("legal_hold").notNull().default(false),
+    retentionExemptReason: text("retention_exempt_reason"),
+    lastContactedAt: timestamp("last_contacted_at", { withTimezone: true }),
+    policyVersion: text("policy_version"),
+    policyAcceptedAt: timestamp("policy_accepted_at", { withTimezone: true }),
     convertedClientId: text("converted_client_id").references(() => clients.id, {
       onDelete: "set null",
     }),
@@ -344,6 +363,10 @@ export const clientProjects = pgTable(
     launchedAt: date("launched_at"),
     privatePreviewUrl: text("private_preview_url"),
     liveSiteUrl: text("live_site_url"),
+    policyVersion: text("policy_version"),
+    agreementAcceptedAt: timestamp("agreement_accepted_at", { withTimezone: true }),
+    advanceInvoiceRef: text("advance_invoice_ref"),
+    finalInvoiceRef: text("final_invoice_ref"),
     portfolioProjectId: text("portfolio_project_id").references(
       () => projects.id,
       { onDelete: "set null" }
@@ -406,6 +429,7 @@ export const services = pgTable(
   {
     id: text("id").primaryKey(),
     name: text("name").notNull(),
+    servicePillar: text("service_pillar").notNull().default("website_development"),
     description: text("description").notNull().default(""),
     iconName: text("icon_name"),
     mediaId: text("media_id").references(() => mediaAssets.id, {
@@ -465,6 +489,8 @@ export const siteSettings = pgTable("site_settings", {
   notifyNewEnquiry: boolean("notify_new_enquiry").notNull().default(true),
   notifyNewReview: boolean("notify_new_review").notNull().default(true),
   notifySecurityAlerts: boolean("notify_security_alerts").notNull().default(true),
+  regionalPricingJson: jsonb("regional_pricing_json").$type<RegionalPricingConfig | null>(),
+  legalMetaJson: jsonb("legal_meta_json").$type<{ effectiveDate?: string; policyVersion?: string } | null>(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -524,4 +550,41 @@ export const analyticsEvents = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("idx_analytics_type_created").on(t.eventType, t.createdAt)]
+);
+
+// ---------------------------------------------------------------------------
+// 7. Dashboard-Managed FAQs & Privacy Requests Audit Log
+// ---------------------------------------------------------------------------
+
+export const faqs = pgTable(
+  "faqs",
+  {
+    id: text("id").primaryKey(),
+    question: text("question").notNull(),
+    answer: text("answer").notNull(),
+    category: text("category").notNull().default("general"),
+    displayOrder: integer("display_order").notNull().default(0),
+    isVisible: boolean("is_visible").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+  },
+  (t) => [index("idx_faqs_order").on(t.displayOrder, t.isVisible)]
+);
+
+export const privacyRequests = pgTable(
+  "privacy_requests",
+  {
+    id: text("id").primaryKey(),
+    requestType: text("request_type").notNull(),
+    requesterEmailHash: text("requester_email_hash").notNull(),
+    requesterContactHint: text("requester_contact_hint").notNull(),
+    status: text("status").notNull().default("received"),
+    verificationMethod: text("verification_method"),
+    notes: text("notes").notNull().default(""),
+    policyVersion: text("policy_version"),
+    receivedAt: timestamp("received_at", { withTimezone: true }).notNull().defaultNow(),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+  },
+  (t) => [index("idx_privacy_requests_status").on(t.status, t.receivedAt)]
 );

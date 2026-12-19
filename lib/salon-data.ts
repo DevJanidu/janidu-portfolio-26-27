@@ -1,5 +1,5 @@
-// ---------------------------------------------------------------------------
-// Content for /salon-details — Salon Website & Cloud ERP packages.
+﻿// ---------------------------------------------------------------------------
+// Content for /salon-details â€” Salon Website & Cloud ERP packages.
 // Sourced from pricing.md. Edit here; the page and its section components
 // just render this data.
 // ---------------------------------------------------------------------------
@@ -92,7 +92,7 @@ export const salonWebPro = {
       "Email and WhatsApp notification management",
     ],
   },
-  cta: "Request a Free Demo",
+  cta: "Request a Written Proposal",
 };
 
 // --- Package 3: Full Cloud Salon ERP -----------------------------------------
@@ -103,7 +103,7 @@ export const salonERP = {
     "A complete cloud-based salon management platform for handling appointments, customers, services, products, billing, inventory, staff, expenses, reports, loyalty programs, and memberships from one system.",
   accessNote:
     "The system can be accessed securely from computers, tablets, and mobile devices.",
-  cta: "Book a Free Consultation",
+  cta: "Request a Custom Quotation",
 };
 
 export type ModuleGroup = {
@@ -672,5 +672,6 @@ export const mainBenefits: string[] = [
 export const salonFinalCTA = {
   title: "Ready to Digitize Your Salon?",
   description:
-    "Tell us about your salon: the services you offer, how many staff you have, and how you currently manage bookings and billing. We'll recommend the right package and walk you through a live demo.",
+    "Tell us about your salon: the services you offer, how many staff you have, and how you currently manage bookings and billing. We'll recommend the right package and share relevant examples and a clear written proposal.",
 };
+

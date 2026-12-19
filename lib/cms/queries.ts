@@ -1,6 +1,11 @@
-import { and, asc, desc, eq, isNull } from "drizzle-orm";
+﻿import { and, asc, desc, eq, isNull, ne } from "drizzle-orm";
 import { getDb, isDatabaseConfigured, schema } from "@/lib/db";
 import { cachedQuery } from "@/lib/cache/redis";
+import {
+  DEFAULT_REGIONAL_PRICING,
+  sanitizeRegionalPricingConfig,
+  type RegionalPricingConfig,
+} from "@/lib/regional-pricing";
 
 export interface PublicCategory {
   id: string;
@@ -22,7 +27,10 @@ export interface PublicProject {
   categoryId: string | null;
   categorySlug: string | null;
   categoryName: string | null;
+  serviceCategory: string | null;
   classification: string;
+  lifecycleStatus: string;
+  status: string;
   projectType: string;
   shortDescription: string;
   fullDescription: string;
@@ -31,17 +39,21 @@ export interface PublicProject {
   verifiedOutcomes: string[];
   palette: string | null;
   clientName: string | null;
+  clientPermissionConfirmed: boolean;
   country: string | null;
   completedAt: string | null;
   liveUrl: string | null;
   demoUrl: string | null;
   customLinks: Array<{ label: string; url: string }>;
+  thumbnailUrl: string | null;
   coverUrl: string | null;
   isFeatured: boolean;
   showOnHomepage: boolean;
   showInLiveShowcase: boolean;
+  displayOrder: number;
   seoTitle: string | null;
   seoDescription: string | null;
+  updatedAt: string;
   gallery: Array<{
     id: string;
     url: string;
@@ -55,6 +67,7 @@ export interface PublicProject {
 export interface PublicService {
   id: string;
   name: string;
+  servicePillar: string;
   description: string;
   features: string[];
   startingPrice: string | null;
@@ -62,6 +75,22 @@ export interface PublicService {
   deliveryEstimate: string | null;
   ctaLabel: string;
   ctaHref: string;
+}
+
+export interface PublicFaqItem {
+  id: string;
+  question: string;
+  answer: string;
+  category: string;
+  displayOrder: number;
+}
+
+export interface PublicPortfolioStats {
+  totalPublishedProjects: number;
+  caseStudyCount: number;
+  designConceptCount: number;
+  publishedCategoryCount: number;
+  liveShowcaseCount: number;
 }
 
 export async function getPublicSiteSettings() {
@@ -82,6 +111,14 @@ export async function getPublicSiteSettings() {
   } catch {
     return null;
   }
+}
+
+export async function getPublicRegionalPricing(): Promise<RegionalPricingConfig> {
+  const settings = await getPublicSiteSettings();
+  if (!settings?.regionalPricingJson) {
+    return DEFAULT_REGIONAL_PRICING;
+  }
+  return sanitizeRegionalPricingConfig(settings.regionalPricingJson);
 }
 
 export async function getPublicCategories(): Promise<PublicCategory[]> {
@@ -113,7 +150,10 @@ export async function getPublicCategories(): Promise<PublicCategory[]> {
                 isNull(schema.projects.deletedAt)
               )
             ),
-          db.select({ id: schema.mediaAssets.id, url: schema.mediaAssets.url }).from(schema.mediaAssets),
+          db
+            .select({ id: schema.mediaAssets.id, url: schema.mediaAssets.url })
+            .from(schema.mediaAssets)
+            .where(isNull(schema.mediaAssets.deletedAt)),
         ]);
 
         const mediaMap = new Map(media.map((m) => [m.id, m.url]));
@@ -142,6 +182,113 @@ export async function getPublicCategories(): Promise<PublicCategory[]> {
   } catch {
     return [];
   }
+}
+
+export async function getPublicProjects(): Promise<PublicProject[]> {
+  if (!isDatabaseConfigured()) return [];
+  try {
+    return await cachedQuery(
+      "pub:projects:all",
+      async () => {
+        const db = getDb();
+        const [projRows, catRows, mediaRows] = await Promise.all([
+          db
+            .select()
+            .from(schema.projects)
+            .where(
+              and(
+                eq(schema.projects.status, "published"),
+                eq(schema.projects.isVisible, true),
+                isNull(schema.projects.deletedAt)
+              )
+            )
+            .orderBy(asc(schema.projects.displayOrder), desc(schema.projects.createdAt)),
+          db
+            .select({
+              id: schema.projectCategories.id,
+              slug: schema.projectCategories.slug,
+              name: schema.projectCategories.name,
+            })
+            .from(schema.projectCategories)
+            .where(isNull(schema.projectCategories.deletedAt)),
+          db
+            .select({ id: schema.mediaAssets.id, url: schema.mediaAssets.url })
+            .from(schema.mediaAssets)
+            .where(isNull(schema.mediaAssets.deletedAt)),
+        ]);
+
+        const catMap = new Map(catRows.map((c) => [c.id, c]));
+        const mediaMap = new Map(mediaRows.map((m) => [m.id, m.url]));
+
+        return projRows.map((p) => {
+          const cat = p.categoryId ? catMap.get(p.categoryId) : undefined;
+          const coverUrl = p.coverMediaId ? mediaMap.get(p.coverMediaId) ?? null : null;
+          const thumbnailUrl =
+            (p.thumbnailMediaId ? mediaMap.get(p.thumbnailMediaId) ?? null : null) || coverUrl;
+
+          return {
+            id: p.id,
+            slug: p.slug,
+            title: p.title,
+            categoryId: p.categoryId,
+            categorySlug: cat?.slug ?? null,
+            categoryName: cat?.name ?? null,
+            serviceCategory: p.serviceCategory ?? null,
+            classification: p.classification,
+            lifecycleStatus: p.lifecycleStatus || "completed",
+            status: p.status,
+            projectType: p.projectType,
+            shortDescription: p.shortDescription,
+            fullDescription: p.fullDescription,
+            briefText: p.briefText,
+            whatIBuilt: Array.isArray(p.whatIBuiltJson) ? p.whatIBuiltJson : [],
+            verifiedOutcomes: Array.isArray(p.verifiedOutcomesJson) ? p.verifiedOutcomesJson : [],
+            palette: p.palette,
+            clientName: p.clientName,
+            clientPermissionConfirmed: Boolean(p.clientPermissionConfirmed),
+            country: p.country,
+            completedAt: p.completedAt,
+            liveUrl: p.liveUrl,
+            demoUrl: p.demoUrl,
+            customLinks: Array.isArray(p.customLinksJson) ? p.customLinksJson : [],
+            thumbnailUrl,
+            coverUrl,
+            isFeatured: p.isFeatured,
+            showOnHomepage: p.showOnHomepage,
+            showInLiveShowcase: p.showInLiveShowcase,
+            displayOrder: p.displayOrder,
+            seoTitle: p.seoTitle,
+            seoDescription: p.seoDescription,
+            updatedAt:
+              p.updatedAt instanceof Date ? p.updatedAt.toISOString() : String(p.updatedAt),
+            gallery: [],
+          };
+        });
+      },
+      { ttlSeconds: 300, l1TtlSeconds: 30, tags: ["projects", "categories", "media"] }
+    );
+  } catch {
+    return [];
+  }
+}
+
+export async function getPublicPortfolioStats(): Promise<PublicPortfolioStats> {
+  const [projects, categories] = await Promise.all([
+    getPublicProjects(),
+    getPublicCategories(),
+  ]);
+  const caseStudyCount = projects.filter((p) => p.classification === "client_work").length;
+  const designConceptCount = projects.length - caseStudyCount;
+  const liveShowcaseCount = projects.filter(
+    (p) => p.showInLiveShowcase && Boolean(p.liveUrl || p.demoUrl)
+  ).length;
+  return {
+    totalPublishedProjects: projects.length,
+    caseStudyCount,
+    designConceptCount,
+    publishedCategoryCount: categories.length,
+    liveShowcaseCount,
+  };
 }
 
 export async function getPublicCategoryBySlug(slug: string): Promise<{
@@ -180,40 +327,56 @@ export async function getPublicCategoryBySlug(slug: string): Promise<{
           )
         )
         .orderBy(asc(schema.projects.displayOrder), desc(schema.projects.createdAt)),
-      db.select({ id: schema.mediaAssets.id, url: schema.mediaAssets.url }).from(schema.mediaAssets),
+      db
+        .select({ id: schema.mediaAssets.id, url: schema.mediaAssets.url })
+        .from(schema.mediaAssets)
+        .where(isNull(schema.mediaAssets.deletedAt)),
     ]);
 
     const mediaMap = new Map(media.map((m) => [m.id, m.url]));
 
-    const mappedProjects: PublicProject[] = projRows.map((p) => ({
-      id: p.id,
-      slug: p.slug,
-      title: p.title,
-      categoryId: p.categoryId,
-      categorySlug: cat.slug,
-      categoryName: cat.name,
-      classification: p.classification,
-      projectType: p.projectType,
-      shortDescription: p.shortDescription,
-      fullDescription: p.fullDescription,
-      briefText: p.briefText,
-      whatIBuilt: Array.isArray(p.whatIBuiltJson) ? p.whatIBuiltJson : [],
-      verifiedOutcomes: Array.isArray(p.verifiedOutcomesJson) ? p.verifiedOutcomesJson : [],
-      palette: p.palette,
-      clientName: p.clientName,
-      country: p.country,
-      completedAt: p.completedAt,
-      liveUrl: p.liveUrl,
-      demoUrl: p.demoUrl,
-      customLinks: Array.isArray(p.customLinksJson) ? p.customLinksJson : [],
-      coverUrl: p.coverMediaId ? mediaMap.get(p.coverMediaId) ?? null : null,
-      isFeatured: p.isFeatured,
-      showOnHomepage: p.showOnHomepage,
-      showInLiveShowcase: p.showInLiveShowcase,
-      seoTitle: p.seoTitle,
-      seoDescription: p.seoDescription,
-      gallery: [],
-    }));
+    const mappedProjects: PublicProject[] = projRows.map((p) => {
+      const coverUrl = p.coverMediaId ? mediaMap.get(p.coverMediaId) ?? null : null;
+      const thumbnailUrl =
+        (p.thumbnailMediaId ? mediaMap.get(p.thumbnailMediaId) ?? null : null) || coverUrl;
+      return {
+        id: p.id,
+        slug: p.slug,
+        title: p.title,
+        categoryId: p.categoryId,
+        categorySlug: cat.slug,
+        categoryName: cat.name,
+        serviceCategory: p.serviceCategory ?? null,
+        classification: p.classification,
+        lifecycleStatus: p.lifecycleStatus || "completed",
+        status: p.status,
+        projectType: p.projectType,
+        shortDescription: p.shortDescription,
+        fullDescription: p.fullDescription,
+        briefText: p.briefText,
+        whatIBuilt: Array.isArray(p.whatIBuiltJson) ? p.whatIBuiltJson : [],
+        verifiedOutcomes: Array.isArray(p.verifiedOutcomesJson) ? p.verifiedOutcomesJson : [],
+        palette: p.palette,
+        clientName: p.clientName,
+        clientPermissionConfirmed: Boolean(p.clientPermissionConfirmed),
+        country: p.country,
+        completedAt: p.completedAt,
+        liveUrl: p.liveUrl,
+        demoUrl: p.demoUrl,
+        customLinks: Array.isArray(p.customLinksJson) ? p.customLinksJson : [],
+        thumbnailUrl,
+        coverUrl,
+        isFeatured: p.isFeatured,
+        showOnHomepage: p.showOnHomepage,
+        showInLiveShowcase: p.showInLiveShowcase,
+        displayOrder: p.displayOrder,
+        seoTitle: p.seoTitle,
+        seoDescription: p.seoDescription,
+        updatedAt:
+          p.updatedAt instanceof Date ? p.updatedAt.toISOString() : String(p.updatedAt),
+        gallery: [],
+      };
+    });
 
     return {
       category: {
@@ -235,21 +398,34 @@ export async function getPublicCategoryBySlug(slug: string): Promise<{
   }
 }
 
-export async function getPublicProjectBySlug(slug: string): Promise<PublicProject | null> {
+/**
+ * Loads a project by slug.
+ * - Public mode (allowPreview = false): strictly requires status='published' AND isVisible=true AND deletedAt IS NULL.
+ * - Preview mode (allowPreview = true): caller MUST have verified an authenticated admin session first!
+ *   Preview queries NEVER write to shared caches.
+ */
+export async function getPublicProjectBySlug(
+  slug: string,
+  options: { allowPreview?: boolean } = {}
+): Promise<PublicProject | null> {
   if (!isDatabaseConfigured()) return null;
-  try {
+  const allowPreview = Boolean(options.allowPreview);
+
+  const loadFromDb = async (): Promise<PublicProject | null> => {
     const db = getDb();
-    const rows = await db
-      .select()
-      .from(schema.projects)
-      .where(
-        and(
+    const whereClause = allowPreview
+      ? and(eq(schema.projects.slug, slug), isNull(schema.projects.deletedAt))
+      : and(
           eq(schema.projects.slug, slug),
           eq(schema.projects.status, "published"),
           eq(schema.projects.isVisible, true),
           isNull(schema.projects.deletedAt)
-        )
-      )
+        );
+
+    const rows = await db
+      .select()
+      .from(schema.projects)
+      .where(whereClause)
       .limit(1);
 
     const p = rows[0];
@@ -268,11 +444,17 @@ export async function getPublicProjectBySlug(slug: string): Promise<PublicProjec
         .from(schema.projectMedia)
         .where(eq(schema.projectMedia.projectId, p.id))
         .orderBy(asc(schema.projectMedia.displayOrder)),
-      db.select({ id: schema.mediaAssets.id, url: schema.mediaAssets.url }).from(schema.mediaAssets),
+      db
+        .select({ id: schema.mediaAssets.id, url: schema.mediaAssets.url })
+        .from(schema.mediaAssets)
+        .where(isNull(schema.mediaAssets.deletedAt)),
     ]);
 
     const mediaMap = new Map(mediaRows.map((m) => [m.id, m.url]));
     const cat = catRows[0];
+    const coverUrl = p.coverMediaId ? mediaMap.get(p.coverMediaId) ?? null : null;
+    const thumbnailUrl =
+      (p.thumbnailMediaId ? mediaMap.get(p.thumbnailMediaId) ?? null : null) || coverUrl;
 
     return {
       id: p.id,
@@ -281,7 +463,10 @@ export async function getPublicProjectBySlug(slug: string): Promise<PublicProjec
       categoryId: p.categoryId,
       categorySlug: cat?.slug ?? null,
       categoryName: cat?.name ?? null,
+      serviceCategory: p.serviceCategory ?? null,
       classification: p.classification,
+      lifecycleStatus: p.lifecycleStatus || "completed",
+      status: p.status,
       projectType: p.projectType,
       shortDescription: p.shortDescription,
       fullDescription: p.fullDescription,
@@ -290,17 +475,22 @@ export async function getPublicProjectBySlug(slug: string): Promise<PublicProjec
       verifiedOutcomes: Array.isArray(p.verifiedOutcomesJson) ? p.verifiedOutcomesJson : [],
       palette: p.palette,
       clientName: p.clientName,
+      clientPermissionConfirmed: Boolean(p.clientPermissionConfirmed),
       country: p.country,
       completedAt: p.completedAt,
       liveUrl: p.liveUrl,
       demoUrl: p.demoUrl,
       customLinks: Array.isArray(p.customLinksJson) ? p.customLinksJson : [],
-      coverUrl: p.coverMediaId ? mediaMap.get(p.coverMediaId) ?? null : null,
+      thumbnailUrl,
+      coverUrl,
       isFeatured: p.isFeatured,
       showOnHomepage: p.showOnHomepage,
       showInLiveShowcase: p.showInLiveShowcase,
+      displayOrder: p.displayOrder,
       seoTitle: p.seoTitle,
       seoDescription: p.seoDescription,
+      updatedAt:
+        p.updatedAt instanceof Date ? p.updatedAt.toISOString() : String(p.updatedAt),
       gallery: galleryRows
         .map((g) => ({
           id: g.id,
@@ -312,9 +502,32 @@ export async function getPublicProjectBySlug(slug: string): Promise<PublicProjec
         }))
         .filter((g) => Boolean(g.url)),
     };
+  };
+
+  try {
+    if (allowPreview) {
+      // NEVER cache authenticated preview responses in shared Redis or L1 caches!
+      return await loadFromDb();
+    }
+    // Never cache null responses (prevents stale 404 after publishing) and avoid per-instance L1 staleness
+    const cached = await cachedQuery(`pub:project:${slug}`, loadFromDb, {
+      ttlSeconds: 300,
+      l1TtlSeconds: 0,
+      tags: ["projects", "categories", "media"],
+      skipCacheIfNull: true,
+    });
+    return cached;
   } catch {
     return null;
   }
+}
+
+export async function getRelatedPublicProjects(
+  excludeSlug: string,
+  limit = 4
+): Promise<PublicProject[]> {
+  const all = await getPublicProjects();
+  return all.filter((p) => p.slug !== excludeSlug).slice(0, limit);
 }
 
 export async function getPublicServices(): Promise<PublicService[]> {
@@ -332,6 +545,7 @@ export async function getPublicServices(): Promise<PublicService[]> {
         return rows.map((s) => ({
           id: s.id,
           name: s.name,
+          servicePillar: s.servicePillar || "website_development",
           description: s.description,
           features: Array.isArray(s.featuresJson) ? s.featuresJson : [],
           startingPrice: s.startingPrice,
@@ -342,6 +556,33 @@ export async function getPublicServices(): Promise<PublicService[]> {
         }));
       },
       { ttlSeconds: 300, l1TtlSeconds: 30, tags: ["services"] }
+    );
+  } catch {
+    return [];
+  }
+}
+
+export async function getPublicFaqs(): Promise<PublicFaqItem[]> {
+  if (!isDatabaseConfigured()) return [];
+  try {
+    return await cachedQuery(
+      "pub:faqs",
+      async () => {
+        const rows = await getDb()
+          .select()
+          .from(schema.faqs)
+          .where(and(eq(schema.faqs.isVisible, true), isNull(schema.faqs.deletedAt)))
+          .orderBy(asc(schema.faqs.displayOrder), asc(schema.faqs.createdAt));
+
+        return rows.map((f) => ({
+          id: f.id,
+          question: f.question,
+          answer: f.answer,
+          category: f.category,
+          displayOrder: f.displayOrder,
+        }));
+      },
+      { ttlSeconds: 300, l1TtlSeconds: 30, tags: ["faqs"] }
     );
   } catch {
     return [];
@@ -370,4 +611,13 @@ export async function getPublicCustomSections() {
   } catch {
     return [];
   }
+}
+
+export async function getPublicProjectByIdExcluding(slug: string, excludeId: string) {
+  const rows = await getDb()
+    .select({ id: schema.projects.id })
+    .from(schema.projects)
+    .where(and(eq(schema.projects.slug, slug), ne(schema.projects.id, excludeId)))
+    .limit(1);
+  return rows[0] ?? null;
 }

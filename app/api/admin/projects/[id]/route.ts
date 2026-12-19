@@ -1,9 +1,10 @@
-import crypto from "crypto";
+﻿import crypto from "crypto";
 import { NextResponse } from "next/server";
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq, ne } from "drizzle-orm";
 import { requireAdminApi, logActivity } from "@/lib/auth-guard";
 import { getDb, schema } from "@/lib/db";
 import { revalidatePublicSite, slugify } from "@/lib/cms/revalidate";
+import { projectPatchSchema } from "@/lib/validation/project";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -30,25 +31,31 @@ export async function GET(
       return NextResponse.json({ error: "Project not found." }, { status: 404 });
     }
 
-    const gallery = await db
-      .select()
-      .from(schema.projectMedia)
-      .where(eq(schema.projectMedia.projectId, id))
-      .orderBy(asc(schema.projectMedia.displayOrder));
+    const [gallery, media] = await Promise.all([
+      db
+        .select()
+        .from(schema.projectMedia)
+        .where(eq(schema.projectMedia.projectId, id))
+        .orderBy(asc(schema.projectMedia.displayOrder)),
+      db.select({ id: schema.mediaAssets.id, url: schema.mediaAssets.url }).from(schema.mediaAssets),
+    ]);
 
-    const media = await db.select().from(schema.mediaAssets);
     const mediaMap = new Map(media.map((m) => [m.id, m.url]));
 
-    return NextResponse.json({
-      item: {
-        ...project,
-        coverUrl: project.coverMediaId ? mediaMap.get(project.coverMediaId) ?? null : null,
-        gallery: gallery.map((g) => ({
-          ...g,
-          url: mediaMap.get(g.mediaId) ?? null,
-        })),
+    return NextResponse.json(
+      {
+        item: {
+          ...project,
+          thumbnailUrl: project.thumbnailMediaId ? mediaMap.get(project.thumbnailMediaId) ?? null : null,
+          coverUrl: project.coverMediaId ? mediaMap.get(project.coverMediaId) ?? null : null,
+          gallery: gallery.map((g) => ({
+            ...g,
+            url: mediaMap.get(g.mediaId) ?? null,
+          })),
+        },
       },
-    });
+      { headers: { "Cache-Control": "private, no-store" } }
+    );
   } catch {
     return NextResponse.json(
       { error: "Could not load project details." },
@@ -70,54 +77,105 @@ export async function PATCH(
   try {
     const body = await request.json();
 
-    // Handle restore from trash
+    const existingRows = await db
+      .select()
+      .from(schema.projects)
+      .where(eq(schema.projects.id, id))
+      .limit(1);
+    const existing = existingRows[0];
+    if (!existing) {
+      return NextResponse.json({ error: "Project not found." }, { status: 404 });
+    }
+
+    // Handle quick actions
     if (body.action === "restore") {
       const [restored] = await db
         .update(schema.projects)
-        .set({ deletedAt: null, updatedAt: new Date() })
+        .set({ deletedAt: null, status: "draft", isVisible: false, updatedAt: new Date() })
         .where(eq(schema.projects.id, id))
         .returning();
-      if (!restored) return NextResponse.json({ error: "Project not found." }, { status: 404 });
-      revalidatePublicSite([`/projects/${restored.slug}`]);
+      await revalidatePublicSite([`/projects/${restored.slug}`], ["projects", "categories", "media", "overview"]);
       await logActivity({
         actorUserId: auth.session.user.id,
-        action: `Restored project "${restored.title}" from Trash`,
+        action: `Restored project "${restored.title}" from Trash (as Draft)`,
         entityType: "project",
         entityId: id,
       });
       return NextResponse.json({ item: restored });
     }
 
-    // Handle duplicate
-    if (body.action === "duplicate") {
-      const rows = await db
-        .select()
-        .from(schema.projects)
+    if (body.action === "publish") {
+      const [published] = await db
+        .update(schema.projects)
+        .set({ status: "published", isVisible: true, updatedAt: new Date() })
         .where(eq(schema.projects.id, id))
-        .limit(1);
-      const src = rows[0];
-      if (!src) return NextResponse.json({ error: "Project not found." }, { status: 404 });
+        .returning();
+      await revalidatePublicSite([`/projects/${published.slug}`], ["projects", "categories", "media", "overview"]);
+      await logActivity({
+        actorUserId: auth.session.user.id,
+        action: `Published project "${published.title}"`,
+        entityType: "project",
+        entityId: id,
+      });
+      return NextResponse.json({ item: published });
+    }
 
+    if (body.action === "unpublish") {
+      const [unpublished] = await db
+        .update(schema.projects)
+        .set({ status: "draft", isVisible: false, updatedAt: new Date() })
+        .where(eq(schema.projects.id, id))
+        .returning();
+      await revalidatePublicSite([`/projects/${unpublished.slug}`], ["projects", "categories", "media", "overview"]);
+      await logActivity({
+        actorUserId: auth.session.user.id,
+        action: `Unpublished project "${unpublished.title}" to Draft`,
+        entityType: "project",
+        entityId: id,
+      });
+      return NextResponse.json({ item: unpublished });
+    }
+
+    if (body.action === "archive") {
+      const [archived] = await db
+        .update(schema.projects)
+        .set({ status: "archived", isVisible: false, isFeatured: false, showInLiveShowcase: false, updatedAt: new Date() })
+        .where(eq(schema.projects.id, id))
+        .returning();
+      await revalidatePublicSite([`/projects/${archived.slug}`], ["projects", "categories", "media", "overview"]);
+      await logActivity({
+        actorUserId: auth.session.user.id,
+        action: `Archived project "${archived.title}"`,
+        entityType: "project",
+        entityId: id,
+      });
+      return NextResponse.json({ item: archived });
+    }
+
+    if (body.action === "duplicate") {
       const newId = crypto.randomUUID();
       const [copy] = await db
         .insert(schema.projects)
         .values({
-          ...src,
+          ...existing,
           id: newId,
-          title: `${src.title} (Copy)`,
-          slug: `${src.slug}-copy-${Date.now().toString().slice(-4)}`,
+          title: `${existing.title} (Copy)`,
+          slug: `${existing.slug}-copy-${Date.now().toString().slice(-4)}`,
           status: "draft",
+          isVisible: false,
           isFeatured: false,
           showOnHomepage: false,
+          showInLiveShowcase: false,
           createdAt: new Date(),
           updatedAt: new Date(),
           deletedAt: null,
         })
         .returning();
 
+      await revalidatePublicSite([], ["projects", "overview"]);
       await logActivity({
         actorUserId: auth.session.user.id,
-        action: `Duplicated project "${src.title}"`,
+        action: `Duplicated project "${existing.title}" as Draft`,
         entityType: "project",
         entityId: copy.id,
       });
@@ -125,45 +183,77 @@ export async function PATCH(
       return NextResponse.json({ item: copy }, { status: 201 });
     }
 
-    // Standard update
+    // Standard Zod-validated update
+    const parsed = projectPatchSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0]?.message || "Please check your project details." },
+        { status: 400 }
+      );
+    }
+
+    const d = parsed.data;
     const updates: Partial<typeof schema.projects.$inferInsert> = {
       updatedAt: new Date(),
     };
-    const fields = [
-      "title",
-      "categoryId",
-      "classification",
-      "projectType",
-      "shortDescription",
-      "fullDescription",
-      "briefText",
-      "whatIBuiltJson",
-      "verifiedOutcomesJson",
-      "palette",
-      "clientName",
-      "country",
-      "completedAt",
-      "liveUrl",
-      "demoUrl",
-      "customLinksJson",
-      "coverMediaId",
-      "videoMediaId",
-      "showInLiveShowcase",
-      "isFeatured",
-      "showOnHomepage",
-      "status",
-      "isVisible",
-      "seoTitle",
-      "seoDescription",
-    ] as const;
 
-    for (const f of fields) {
-      if (body[f] !== undefined) {
-        (updates as Record<string, unknown>)[f] = body[f] === "" ? null : body[f];
+    if (d.title !== undefined) updates.title = d.title;
+    if (d.categoryId !== undefined) updates.categoryId = d.categoryId || null;
+    if (d.serviceCategory !== undefined) updates.serviceCategory = d.serviceCategory || null;
+    if (d.classification !== undefined) updates.classification = d.classification;
+    if (d.projectType !== undefined) updates.projectType = d.projectType;
+    if (d.shortDescription !== undefined) updates.shortDescription = d.shortDescription;
+    if (d.fullDescription !== undefined) updates.fullDescription = d.fullDescription;
+    if (d.briefText !== undefined) updates.briefText = d.briefText;
+    if (d.whatIBuiltJson !== undefined) updates.whatIBuiltJson = d.whatIBuiltJson.filter(Boolean);
+    if (d.verifiedOutcomesJson !== undefined) updates.verifiedOutcomesJson = d.verifiedOutcomesJson.filter(Boolean);
+    if (d.palette !== undefined) updates.palette = d.palette || null;
+    if (d.clientName !== undefined) updates.clientName = d.clientName || null;
+    if (d.clientPermissionConfirmed !== undefined) updates.clientPermissionConfirmed = d.clientPermissionConfirmed;
+    if (d.country !== undefined) updates.country = d.country || null;
+    if (d.completedAt !== undefined) updates.completedAt = d.completedAt || null;
+    if (d.liveUrl !== undefined) updates.liveUrl = d.liveUrl || null;
+    if (d.demoUrl !== undefined) updates.demoUrl = d.demoUrl || null;
+    if (d.customLinksJson !== undefined) updates.customLinksJson = d.customLinksJson.filter((l) => l.label && l.url);
+    if (d.thumbnailMediaId !== undefined) updates.thumbnailMediaId = d.thumbnailMediaId || null;
+    if (d.coverMediaId !== undefined) updates.coverMediaId = d.coverMediaId || null;
+    if (d.videoMediaId !== undefined) updates.videoMediaId = d.videoMediaId || null;
+    if (d.showInLiveShowcase !== undefined) updates.showInLiveShowcase = d.showInLiveShowcase;
+    if (d.isFeatured !== undefined) updates.isFeatured = d.isFeatured;
+    if (d.showOnHomepage !== undefined) updates.showOnHomepage = d.showOnHomepage;
+    if (d.lifecycleStatus !== undefined) {
+      // Separation rule: changing lifecycleStatus NEVER automatically changes publication status!
+      updates.lifecycleStatus = d.lifecycleStatus;
+    }
+    if (d.status !== undefined) {
+      updates.status = d.status;
+      if (d.status === "archived") {
+        updates.isVisible = false;
       }
     }
-    if (typeof body.slug === "string" && body.slug.trim()) {
-      updates.slug = slugify(body.slug);
+    if (d.isVisible !== undefined && updates.status !== "archived") {
+      updates.isVisible = d.isVisible;
+    }
+    if (d.seoTitle !== undefined) updates.seoTitle = d.seoTitle || null;
+    if (d.seoDescription !== undefined) updates.seoDescription = d.seoDescription || null;
+
+    if (typeof d.slug === "string" && d.slug.trim()) {
+      const nextSlug = slugify(d.slug);
+      if (!nextSlug) {
+        return NextResponse.json({ error: "Please provide a valid URL slug." }, { status: 400 });
+      }
+      const conflict = await db
+        .select({ id: schema.projects.id })
+        .from(schema.projects)
+        .where(and(eq(schema.projects.slug, nextSlug), ne(schema.projects.id, id)))
+        .limit(1);
+      if (conflict.length > 0) {
+        return NextResponse.json(
+          { error: `The URL slug "${nextSlug}" is already taken by another project.` },
+          { status: 409 }
+        );
+      }
+      updates.slug = nextSlug;
     }
 
     const [updated] = await db
@@ -172,15 +262,10 @@ export async function PATCH(
       .where(eq(schema.projects.id, id))
       .returning();
 
-    if (!updated) {
-      return NextResponse.json({ error: "Project not found." }, { status: 404 });
-    }
-
-    if (Array.isArray(body.galleryMediaIds)) {
+    if (Array.isArray(d.galleryMediaIds)) {
       await db.delete(schema.projectMedia).where(eq(schema.projectMedia.projectId, id));
-      for (let i = 0; i < body.galleryMediaIds.length; i++) {
-        const g = body.galleryMediaIds[i];
-        if (!g?.mediaId) continue;
+      for (let i = 0; i < d.galleryMediaIds.length; i++) {
+        const g = d.galleryMediaIds[i];
         await db.insert(schema.projectMedia).values({
           id: crypto.randomUUID(),
           projectId: id,
@@ -194,10 +279,21 @@ export async function PATCH(
       }
     }
 
-    revalidatePublicSite([`/projects/${updated.slug}`]);
+    const pathsToRevalidate = [`/projects/${existing.slug}`];
+    if (updated.slug !== existing.slug) {
+      pathsToRevalidate.push(`/projects/${updated.slug}`);
+    }
+
+    await revalidatePublicSite(pathsToRevalidate, [
+      "projects",
+      "categories",
+      "media",
+      "overview",
+      "badges",
+    ]);
     await logActivity({
       actorUserId: auth.session.user.id,
-      action: `Updated project "${updated.title}"`,
+      action: `Updated project "${updated.title}" (${updated.status} / ${updated.lifecycleStatus})`,
       entityType: "project",
       entityId: updated.id,
     });
@@ -246,7 +342,7 @@ export async function DELETE(
     } else {
       await db
         .update(schema.projects)
-        .set({ deletedAt: new Date(), isVisible: false, status: "draft" })
+        .set({ deletedAt: new Date(), isVisible: false, status: "draft", updatedAt: new Date() })
         .where(eq(schema.projects.id, id));
       await logActivity({
         actorUserId: auth.session.user.id,
@@ -256,7 +352,13 @@ export async function DELETE(
       });
     }
 
-    revalidatePublicSite([`/projects/${existing.slug}`]);
+    await revalidatePublicSite([`/projects/${existing.slug}`], [
+      "projects",
+      "categories",
+      "media",
+      "overview",
+      "badges",
+    ]);
     return NextResponse.json({ deleted: true });
   } catch {
     return NextResponse.json(

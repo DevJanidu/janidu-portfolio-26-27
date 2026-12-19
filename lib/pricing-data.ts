@@ -1,12 +1,12 @@
-// ---------------------------------------------------------------------------
-// Content for /pricing — Business Website & Cloud Management Packages.
+﻿// ---------------------------------------------------------------------------
+// Content for /pricing â€” Business Website & Cloud Management Packages.
 // Sourced from generic-business-pricing-page.md. Edit here; the page and
 // its section components just render this data.
 // ---------------------------------------------------------------------------
 
-const WEB_LITE_PRICE = "LKR 69,000 One-Time Payment";
-const WEB_PRO_PRICE = "LKR 89,000 One-Time Payment";
-const CLOUD_ERP_PRICE = "LKR 150,000 One-Time Payment";
+const WEB_LITE_PRICE = "Request a quote";
+const WEB_PRO_PRICE = "Request a quote";
+const CLOUD_ERP_PRICE = "Request a quote";
 
 export const pricingHero = {
   eyebrow: "./pricing --packages",
@@ -59,7 +59,7 @@ export const webLite = {
     "Salons, spas, barbers, and beauty professionals",
     "Gyms, trainers, coaches, and wellness businesses",
     "Lawyers, consultants, accountants, and professional services",
-    "Restaurants, cafés, bakers, and catering businesses",
+    "Restaurants, cafÃ©s, bakers, and catering businesses",
     "Clinics, therapists, and healthcare service providers",
     "Construction companies, engineers, architects, and interior designers",
     "Photographers, videographers, event planners, and creatives",
@@ -224,7 +224,7 @@ export const webPro = {
   aiNote:
     "AI platform usage, API charges, advanced training, and third-party service fees may be quoted separately.",
   startingPrice: WEB_PRO_PRICE,
-  cta: "Request a Demo",
+  cta: "Request a Proposal",
 };
 
 // --- Cloud ERP ----------------------------------------------------------
@@ -494,7 +494,7 @@ export const cloudERP = {
     "Ongoing support requirements",
   ],
   startingPrice: CLOUD_ERP_PRICE,
-  cta: "Book a Free Consultation",
+  cta: "Request a Custom Quote",
   importantInfo: [
     "Cloud ERP is a standalone business management system.",
     "A public business website is not included unless Web Lite or Web Pro is purchased separately.",
@@ -532,7 +532,7 @@ export const comparisonRows: {
   { feature: "Custom roles and permissions", webLite: "No", webPro: "Basic", cloudERP: "Advanced" },
   { feature: "Custom business workflows", webLite: "No", webPro: "Limited", cloudERP: "Yes" },
   { feature: "AI chatbot", webLite: "Optional", webPro: "Optional", cloudERP: "Optional" },
-  { feature: "Free lifetime bug fixes", webLite: "Yes", webPro: "Yes", cloudERP: "Yes" },
+  { feature: "30-day after-launch warranty", webLite: "Yes", webPro: "Yes", cloudERP: "Yes" },
 ];
 
 // --- Add-ons ----------------------------------------------------------------
@@ -560,10 +560,10 @@ export const addOns: string[] = [
   "Managed hosting and maintenance",
 ];
 
-// --- Free lifetime bug fixes -------------------------------------------------
+// --- 30-day after-launch warranty -------------------------------------------------
 export const bugFixes = {
   description:
-    "Free lifetime bug fixes are included for verified technical errors in features developed and delivered by our team.",
+    "30-day after-launch warranty are included for verified technical errors in features developed and delivered by our team.",
   included: [
     "Fixing coding errors in delivered features",
     "Repairing broken functions included in the approved project scope",
@@ -602,7 +602,7 @@ export const chargesNote = "Unless specifically stated in the final quotation:";
 
 // --- Project process ----------------------------------------------------
 export const process: { title: string; description: string }[] = [
-  { title: "Free Consultation", description: "We learn about your business, customers, workflow, and goals." },
+  { title: "Discovery & Scope Review", description: "We learn about your business, customers, workflow, and goals." },
   { title: "Package and Feature Selection", description: "We recommend Web Lite, Web Pro, Cloud ERP, or a combined solution." },
   { title: "Requirement Confirmation", description: "Pages, modules, workflows, integrations, and responsibilities are documented." },
   { title: "Quotation and Agreement", description: "You receive a final price, delivery estimate, payment plan, and approved project scope." },
@@ -615,8 +615,8 @@ export const process: { title: string; description: string }[] = [
 // --- Payment terms ------------------------------------------------------
 export const paymentTerms: { split: string; label: string }[] = [
   { split: "50%", label: "Advance payment to begin the project" },
-  { split: "30%", label: "After design or major feature approval" },
-  { split: "20%", label: "Before final deployment and handover" },
+  
+  { split: "50%", label: "Before public launch and handover" },
 ];
 export const paymentTermsNote =
   "The payment schedule may be adjusted depending on project size and duration. Work begins after the advance payment, approved requirements, and required business content have been received.";
@@ -710,6 +710,7 @@ export const finalCTA = {
   title: "Not Sure Which Package Fits Your Business?",
   description:
     "Tell us how your business currently works, what problems you want to solve, and what your customers need to do online. We will recommend the most suitable solution and provide a clear quotation.",
-  primaryCta: "Get a Free Consultation",
-  secondaryCta: "Request a Demo",
+  primaryCta: "Request a Written Proposal",
+  secondaryCta: "Message on WhatsApp",
 };
+

@@ -1,4 +1,4 @@
-import crypto from "crypto";
+﻿import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { requireAdminApi, logActivity } from "@/lib/auth-guard";
@@ -118,9 +118,15 @@ export async function PATCH(
       "targetLaunchDate",
       "privatePreviewUrl",
       "liveSiteUrl",
+      "policyVersion",
+      "advanceInvoiceRef",
+      "finalInvoiceRef",
       "privateNotes",
     ] as const;
 
+    if (body.agreementAcceptedAt !== undefined) {
+      updates.agreementAcceptedAt = body.agreementAcceptedAt ? new Date(String(body.agreementAcceptedAt)) : null;
+    }
     for (const f of fields) {
       if (body[f] !== undefined) {
         (updates as Record<string, unknown>)[f] = body[f] === "" ? null : body[f];
@@ -166,3 +172,4 @@ export async function DELETE(
     );
   }
 }
+
