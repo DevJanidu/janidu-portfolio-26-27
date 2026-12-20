@@ -68,7 +68,7 @@ export default async function RefundPolicyPage() {
             <p>
               If you choose to cancel an ongoing project before completion, any refund of the
               development fee is calculated strictly from verified development payments received and
-              the evidenced value of objectively completed agreed milestones—never from an arbitrary
+              the evidenced value of objectively completed agreed milestones, never from an arbitrary
               percentage of your deposit or elapsed calendar time alone.
             </p>
             <div className="rounded-xl border border-blue-200 bg-white p-4 font-mono text-xs sm:text-sm space-y-1 text-foreground">
@@ -96,7 +96,7 @@ export default async function RefundPolicyPage() {
               <li>
                 <strong>Separately approved third-party costs:</strong> Pre-approved third-party expenses
                 (such as domain registrations or paid third-party licenses purchased specifically on your
-                written instruction) are accounted for separately under agreed terms and applicable law—never
+                written instruction) are accounted for separately under agreed terms and applicable law and never
                 double-counted and never disguised as a non-refundable booking fee.
               </li>
             </ul>
@@ -149,7 +149,7 @@ export default async function RefundPolicyPage() {
               </li>
               <li>
                 <strong>Material non-delivery or studio-initiated cancellation:</strong> If {profile.publicName}
-                cannot deliver agreed work or cancels a project, we will discuss a fair remedy—including a
+                cannot deliver agreed work or cancels a project, we will discuss a fair remedy, including a
                 refund of unearned payments or any remedy required by applicable law.
               </li>
               <li>
@@ -178,8 +178,8 @@ export default async function RefundPolicyPage() {
                 verified payment receipts, then share a clear written calculation and breakdown.
               </li>
               <li>
-                Once approved, refunds are processed via the appropriate verified payment method—targeting{" "}
-                <strong>7–14 business days</strong>, subject to banking/transfer timelines and any shorter
+                Once approved, refunds are processed via the appropriate verified payment method, targeting{" "}
+                <strong>7 to 14 business days</strong>, subject to banking/transfer timelines and any shorter
                 mandatory legal deadline that applies. No arbitrary refund processing fee is charged by{" "}
                 {profile.publicName}.
               </li>

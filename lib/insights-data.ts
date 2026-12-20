@@ -33,11 +33,11 @@ export const INSIGHTS_ARTICLES: InsightArticle[] = [
     slug: "website-development-cost-sri-lanka",
     title: "How Much Does a Website Cost in Sri Lanka? (Practical Breakdown)",
     description:
-      "Realistic website development cost ranges in Sri Lanka across single-page sites, business websites, e-commerce, and custom booking or management software—plus separate domain and hosting costs.",
+      "Realistic website development cost ranges in Sri Lanka across single-page sites, business websites, e-commerce, and custom booking or management software, plus separate domain and hosting costs.",
     category: "Pricing & Scoping",
     searchIntent: "Commercial & pricing research (Sri Lanka)",
     directAnswer:
-      "In Sri Lanka, a single-page business website typically starts around LKR 25,000–80,000, a multi-page small business website ranges from LKR 60,000–250,000+, e-commerce stores generally fall between LKR 180,000–500,000+, and custom booking or business management software starts from LKR 300,000+ depending on workflow complexity. Domain registration (.com or .lk), cloud hosting, and ongoing maintenance are separate recurring costs.",
+      "In Sri Lanka, a single-page business website typically starts around LKR 25,000 to 80,000, a multi-page small business website ranges from LKR 60,000 to 250,000+, e-commerce stores generally fall between LKR 180,000 to 500,000+, and custom booking or business management software starts from LKR 300,000+ depending on workflow complexity. Domain registration (.com or .lk), cloud hosting, and ongoing maintenance are separate recurring costs.",
     publishedAt: "2026-12-20",
     updatedAt: "2026-12-20",
     readingTime: "6 min read",
@@ -60,25 +60,25 @@ export const INSIGHTS_ARTICLES: InsightArticle[] = [
           rows: [
             [
               "Single-Page / Landing Page",
-              "LKR 25,000 – 80,000",
+              "LKR 25,000 to 80,000",
               "Local professionals, new ventures, campaigns",
               "Custom UI vs template, WhatsApp/form integration, copy readiness",
             ],
             [
               "Multi-Page Business Website",
-              "LKR 60,000 – 250,000+",
+              "LKR 60,000 to 250,000+",
               "Salons, clinics, law firms, tour operators, SMEs",
               "Number of pages, bilingual support, CMS controls, speed/SEO",
             ],
             [
               "E-Commerce Store",
-              "LKR 180,000 – 500,000+",
+              "LKR 180,000 to 500,000+",
               "Retail brands selling online",
               "PayHere/WebXPay/Stripe checkout, shipping rules, stock sync",
             ],
             [
               "Custom Booking / Business System",
-              "LKR 300,000 – 1,000,000+",
+              "LKR 300,000 to 1,000,000+",
               "Appointment businesses, multi-staff ops, portals",
               "Database design, role-based dashboards, POS/CRM workflows",
             ],
@@ -92,7 +92,7 @@ export const INSIGHTS_ARTICLES: InsightArticle[] = [
           "One of the most common surprises for small business owners is discovering in year two that domain renewal and hosting were bundled quietly into an annual lock-in fee. Transparent developers itemize recurring infrastructure separately.",
         ],
         bullets: [
-          "Domain name registration: .com domains typically renew around LKR 4,000–7,000/year; .lk domains through LK Domain Registry have their own registration schedule.",
+          "Domain name registration: .com domains typically renew around LKR 4,000 to 7,000/year; .lk domains through LK Domain Registry have their own registration schedule.",
           "Hosting: Modern edge platforms (such as Vercel + managed PostgreSQL like Neon) or VPS/shared servers vary by traffic and database needs.",
           "Business email: Google Workspace or Microsoft 365 accounts are billed per mailbox by the provider.",
           "Paid third-party APIs: Automated SMS gateways, WhatsApp Business API messaging fees, or paid translation/AI APIs are billed by usage.",
@@ -115,7 +115,7 @@ export const INSIGHTS_ARTICLES: InsightArticle[] = [
       {
         question: "Are domain and hosting included in JaniduDev Studio packages?",
         answer:
-          "No—domain registration, hosting, business email, and third-party APIs are disclosed and itemized separately so you retain clear ownership and never face hidden renewal markups.",
+          "No. Domain registration, hosting, business email, and third-party APIs are disclosed and itemized separately so you retain clear ownership and never face hidden renewal markups.",
       },
     ],
     relatedLinks: [
@@ -152,7 +152,7 @@ export const INSIGHTS_ARTICLES: InsightArticle[] = [
     sections: [
       {
         id: "verify-real-work",
-        heading: "1. Test real work on mobile—not just static screenshots",
+        heading: "1. Test real work on mobile, not just static screenshots",
         paragraphs: [
           "Screenshots can look sharp while hiding slow pages, broken mobile menus, or unoptimized 5 MB images. Always open the developer's portfolio or design concepts on a 4G mobile connection and test navigation, contact forms, and readability.",
           "Also check whether the developer clearly labels real client work versus original design concepts. Honest labeling is a strong signal of professional integrity.",
@@ -175,7 +175,7 @@ export const INSIGHTS_ARTICLES: InsightArticle[] = [
         id: "local-kandy-collaboration",
         heading: "3. Direct communication in Kandy without agency middlemen",
         paragraphs: [
-          "Working directly with an independent developer based in Kandy means the person designing your layout, configuring your WhatsApp/enquiry workflow, and deploying your site is the same person answering your messages—whether you meet locally in the Kandy area or collaborate online across Central Province.",
+          "Working directly with an independent developer based in Kandy means the person designing your layout, configuring your WhatsApp/enquiry workflow, and deploying your site is the same person answering your messages, whether you meet locally in the Kandy area or collaborate online across Central Province.",
         ],
       },
     ],
@@ -203,7 +203,7 @@ export const INSIGHTS_ARTICLES: InsightArticle[] = [
     slug: "freelancer-vs-web-development-company-sri-lanka",
     title: "Freelance Developer vs. Web Development Company in Sri Lanka",
     description:
-      "An objective comparison between hiring an independent freelance developer and a multi-person web development company in Sri Lanka—covering cost, communication, speed, and software complexity.",
+      "An objective comparison between hiring an independent freelance developer and a multi-person web development company in Sri Lanka, covering cost, communication, speed, and software complexity.",
     category: "Comparison",
     searchIntent: "Commercial investigation",
     directAnswer:
@@ -221,7 +221,7 @@ export const INSIGHTS_ARTICLES: InsightArticle[] = [
         id: "side-by-side-comparison",
         heading: "Side-by-side comparison for Sri Lankan businesses",
         paragraphs: [
-          "Neither option is universally better—the right choice depends on your budget, timeline, and whether you prefer talking directly to the builder or working through account managers.",
+          "Neither option is universally better. The right choice depends on your budget, timeline, and whether you prefer talking directly to the builder or working through account managers.",
         ],
         table: {
           caption: "Independent Freelance Studio vs. Traditional Agency in Sri Lanka",
@@ -245,7 +245,7 @@ export const INSIGHTS_ARTICLES: InsightArticle[] = [
             [
               "Best Project Fit",
               "Business websites, booking systems, focused CRM/ERP portals, SaaS MVPs",
-              "Large multi-team enterprise programs requiring 5–10+ concurrent staff",
+              "Large multi-team enterprise programs requiring 5 to 10+ concurrent staff",
             ],
           ],
         },
@@ -262,7 +262,7 @@ export const INSIGHTS_ARTICLES: InsightArticle[] = [
       {
         question: "Can a solo developer build custom business software, not just marketing websites?",
         answer:
-          "Yes—experienced full-stack software engineers using Next.js, TypeScript, and PostgreSQL regularly build complete booking systems, client portals, CRM workflows, and inventory/billing dashboards. Complex multi-branch or hardware-heavy integrations should simply be scoped carefully in writing first.",
+          "Yes. Experienced full-stack software engineers using Next.js, TypeScript, and PostgreSQL regularly build complete booking systems, client portals, CRM workflows, and inventory/billing dashboards. Complex multi-branch or hardware-heavy integrations should simply be scoped carefully in writing first.",
       },
     ],
     relatedLinks: [
@@ -282,7 +282,7 @@ export const INSIGHTS_ARTICLES: InsightArticle[] = [
     slug: "nextjs-vs-wordpress-sri-lanka-businesses",
     title: "Next.js vs. WordPress for Business Websites & Booking Systems in Sri Lanka",
     description:
-      "Technical and practical comparison of Next.js (React) and WordPress for Sri Lankan businesses—covering mobile speed, security, SEO, plugin maintenance, and custom booking workflows.",
+      "Technical and practical comparison of Next.js (React) and WordPress for Sri Lankan businesses, covering mobile speed, security, SEO, plugin maintenance, and custom booking workflows.",
     category: "Architecture",
     searchIntent: "Technology selection",
     directAnswer:
@@ -301,7 +301,7 @@ export const INSIGHTS_ARTICLES: InsightArticle[] = [
         id: "performance-and-security",
         heading: "Mobile speed, security, and ongoing maintenance",
         paragraphs: [
-          "Many Sri Lankan small-business WordPress sites accumulate 15–25 plugins for forms, SEO, page builders, caching, and booking calendars. Each plugin adds CSS/JS weight on mobile networks and requires ongoing security patching.",
+          "Many Sri Lankan small-business WordPress sites accumulate 15 to 25 plugins for forms, SEO, page builders, caching, and booking calendars. Each plugin adds CSS/JS weight on mobile networks and requires ongoing security patching.",
           "With Next.js, React Server Components ship minimal JavaScript, images auto-convert to WebP/AVIF, pages pre-render cleanly at the edge, and there are zero vulnerable third-party PHP plugins to patch every month.",
         ],
         table: {
@@ -335,7 +335,7 @@ export const INSIGHTS_ARTICLES: InsightArticle[] = [
         id: "when-wordpress-still-makes-sense",
         heading: "When WordPress is still a practical choice",
         paragraphs: [
-          "If a business wants a rapid, lower-budget informational site with an in-house marketing editor who already knows WordPress and needs zero bespoke software logic, WordPress remains viable—provided hosting is reliable and plugins are kept minimal.",
+          "If a business wants a rapid, lower-budget informational site with an in-house marketing editor who already knows WordPress and needs zero bespoke software logic, WordPress remains viable, provided hosting is reliable and plugins are kept minimal.",
           "However, as soon as you need custom client portals, appointment logic, multi-currency regional views, or fast international performance from Sri Lanka to Australia, the UK, and the US, a custom Next.js architecture pays off quickly.",
         ],
       },

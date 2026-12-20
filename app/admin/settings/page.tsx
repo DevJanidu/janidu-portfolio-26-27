@@ -549,7 +549,7 @@ export default function AdminSettingsPage() {
             <p className="text-sm font-semibold">Two-Step Verification</p>
             <p className="text-xs text-neutral-500">
               {userInfo?.twoFactorEnabled
-                ? "Protected — your account requires a 6-digit code on new devices."
+                ? "Protected: your account requires a 6-digit code on new devices."
                 : "Not turned on yet. Add an authenticator app for extra safety."}
             </p>
           </div>

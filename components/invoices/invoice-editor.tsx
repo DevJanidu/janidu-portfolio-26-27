@@ -340,7 +340,7 @@ export function InvoiceEditor({
     const warnings: string[] = [];
     if (switched.hasCustomItems) {
       warnings.push(
-        `Switched currency to ${INVOICE_REGIONS[nextRegion].currency}. Check your rates — custom items kept their previous numbers.`
+        `Switched currency to ${INVOICE_REGIONS[nextRegion].currency}. Check your rates: custom items kept their previous numbers.`
       );
     }
     if (switched.clearedPresetCount > 0) {
@@ -664,8 +664,8 @@ export function InvoiceEditor({
             </div>
             <p className="text-xs text-neutral-500 dark:text-neutral-400">
               {isDraft
-                ? "Draft mode — live preview updates as you type."
-                : "Locked document — amounts and items are immutable after leaving Draft."}
+                ? "Draft mode: live preview updates as you type."
+                : "Locked document: amounts and items are immutable after leaving Draft."}
             </p>
           </div>
         </div>
@@ -1032,7 +1032,7 @@ export function InvoiceEditor({
                 <option value="">Select client...</option>
                 {clients.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.businessName ? `${c.businessName} — ${c.name}` : c.name} ({c.country})
+                    {c.businessName ? `${c.businessName} (${c.name})` : c.name} ({c.country})
                   </option>
                 ))}
               </select>
@@ -1313,7 +1313,7 @@ export function InvoiceEditor({
           )}
         </div>
 
-        {/* RIGHT COLUMN — LIVE A4 PREVIEW */}
+        {/* RIGHT COLUMN: LIVE A4 PREVIEW */}
         <div className="rounded-2xl border border-neutral-200 bg-neutral-100 p-4 sm:p-6 dark:border-neutral-800 dark:bg-neutral-950">
           <div className="mb-3 flex items-center justify-between text-xs text-neutral-500">
             <span>

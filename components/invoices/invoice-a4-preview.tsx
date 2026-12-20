@@ -39,12 +39,12 @@ export function InvoiceA4Preview({ data }: { data: InvoiceDocumentData }) {
     .join("\n");
 
   const detailRows: Array<[string, string]> = [
-    ["Issued", formatInvoiceDateDisplay(data.issueDate, data.region) || "—"],
+    ["Issued", formatInvoiceDateDisplay(data.issueDate, data.region) || "Not set"],
     [
       isPaid ? "Paid" : "Due",
       isPaid
         ? formatInvoiceDateDisplay(data.paidAt || data.issueDate, data.region)
-        : formatInvoiceDateDisplay(data.dueDate, data.region) || "—",
+        : formatInvoiceDateDisplay(data.dueDate, data.region) || "Not set",
     ],
     ["Currency", regionMeta.currency],
   ];
@@ -160,7 +160,7 @@ export function InvoiceA4Preview({ data }: { data: InvoiceDocumentData }) {
           <div>
             <span className="text-[12px] text-[#475569]">Project</span>
             <div className="text-[15px] font-semibold text-[#0B1733]">
-              {data.projectName || "—"}
+              {data.projectName || "Not set"}
             </div>
           </div>
           <span

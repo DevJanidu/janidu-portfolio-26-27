@@ -806,7 +806,7 @@ export function ProjectWizard({ projectId }: ProjectWizardProps) {
                   maxLength={300}
                   value={seoDescription}
                   onChange={(e) => setSeoDescription(e.target.value)}
-                  placeholder={shortDescription || "Concise summary for search engines (recommended 120–160 characters)"}
+                  placeholder={shortDescription || "Concise summary for search engines (recommended 120 to 160 characters)"}
                   className="w-full rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-950 px-3.5 py-2 text-sm"
                 />
               </div>
@@ -882,7 +882,7 @@ export function ProjectWizard({ projectId }: ProjectWizardProps) {
               <h3 className="text-sm font-semibold">Homepage &amp; Placement Controls</h3>
               <label className="flex items-center gap-3 text-sm cursor-pointer">
                 <input type="checkbox" checked={isFeatured} onChange={(e) => setIsFeatured(e.target.checked)} className="h-4 w-4 rounded" />
-                <span><strong>Featured Work</strong> — highlight near the top of the portfolio section</span>
+                <span><strong>Featured Work:</strong> highlight near the top of the portfolio section</span>
               </label>
               <label className="flex items-center gap-3 text-sm cursor-pointer">
                 <input type="checkbox" checked={showOnHomepage} onChange={(e) => setShowOnHomepage(e.target.checked)} className="h-4 w-4 rounded" />
@@ -890,7 +890,7 @@ export function ProjectWizard({ projectId }: ProjectWizardProps) {
               </label>
               <label className="flex items-center gap-3 text-sm cursor-pointer">
                 <input type="checkbox" checked={showInLiveShowcase} onChange={(e) => setShowInLiveShowcase(e.target.checked)} className="h-4 w-4 rounded" />
-                <span><strong>Interactive Live Preview</strong> — include in desktop live website showcase (requires Live or Demo URL)</span>
+                <span><strong>Interactive Live Preview:</strong> include in desktop live website showcase (requires Live or Demo URL)</span>
               </label>
               <label className="flex items-center gap-3 text-sm cursor-pointer">
                 <input type="checkbox" checked={isVisible} onChange={(e) => setIsVisible(e.target.checked)} className="h-4 w-4 rounded" />

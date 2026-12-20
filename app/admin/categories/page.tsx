@@ -208,7 +208,7 @@ export default function CategoriesPage() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Project Categories</h1>
           <p className="text-sm text-neutral-600 dark:text-neutral-400">
-            Create new industry showcases (like Restaurants, Hotels, Salons, or Law Firms) anytime — no coding needed.
+            Create new industry showcases (like Restaurants, Hotels, Salons, or Law Firms) anytime, with no coding needed.
           </p>
         </div>
         <button

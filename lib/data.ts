@@ -75,7 +75,7 @@ export const navLinks: NavLinkItem[] = [
 export const heroContent = {
   headline: "Freelance Web Development & Custom Software in Kandy",
   subheadline:
-    "JaniduDev Studio is an independent web and software development studio founded by Janidu Dhakshitha Yapa in Kandy, Sri Lanka—building custom websites, web applications, booking systems, and business management solutions for Sri Lankan and international businesses.",
+    "JaniduDev Studio is an independent web and software development studio founded by Janidu Dhakshitha Yapa in Kandy, Sri Lanka, building custom websites, web applications, booking systems, and business management solutions for Sri Lankan and international businesses.",
   primaryAction: {
     label: "View portfolio",
     href: "#work",
@@ -167,7 +167,7 @@ export const defaultFaqs: Array<{ id: string; question: string; answer: string; 
     category: "pricing",
     question: "How do payments, invoices, and receipts work?",
     answer:
-      "Standard projects follow a 50/50 split: 50% advance after signing the written agreement before custom development begins, and the remaining 50% due within 7 calendar days of the final invoice prior to public launch and handover. Invoices request payment; receipts confirm verified payment. There are no late-payment penalties—work or launch is simply paused until agreed payments clear.",
+      "Standard projects follow a 50/50 split: 50% advance after signing the written agreement before custom development begins, and the remaining 50% due within 7 calendar days of the final invoice prior to public launch and handover. Invoices request payment; receipts confirm verified payment. There are no late-payment penalties; work or launch is simply paused until agreed payments clear.",
   },
   {
     id: "faq-revisions",
@@ -188,7 +188,7 @@ export const defaultFaqs: Array<{ id: string; question: string; answer: string; 
     category: "ownership",
     question: "Are domain, hosting, and ongoing maintenance included in the website price?",
     answer:
-      "No—domain registration, hosting, business email, paid third-party APIs, and ongoing maintenance are separate costs disclosed clearly before you commit. Where feasible, your domain stays registered in your own control. Optional hosting/maintenance plans follow advance renewal reminders, a 14-day grace period where feasible, and notice with backup/export opportunity before any data removal.",
+      "No. Domain registration, hosting, business email, paid third-party APIs, and ongoing maintenance are separate costs disclosed clearly before you commit. Where feasible, your domain stays registered in your own control. Optional hosting/maintenance plans follow advance renewal reminders, a 14-day grace period where feasible, and notice with backup/export opportunity before any data removal.",
   },
   {
     id: "faq-source-code",
@@ -236,7 +236,7 @@ export const SERVICE_PILLARS: ServicePillarDef[] = [
     tagline: "Fast, mobile-first websites structured around how your customers browse services and send enquiries.",
     pricingNote: "Available across Single Page, Business Website, and Premium Website scopes.",
     description:
-      "Custom-built websites for local and international businesses—designed around clear service menus, visual trust, mobile performance, foundational SEO, and frictionless WhatsApp or enquiry form conversion.",
+      "Custom-built websites for local and international businesses, designed around clear service menus, visual trust, mobile performance, foundational SEO, and frictionless WhatsApp or enquiry form conversion.",
     capabilities: [
       "Mobile-first responsive layout tailored to your brand and audience",
       "Structured service menus, galleries, hours, maps, and contact flows",
@@ -319,9 +319,9 @@ export const SERVICE_PILLARS: ServicePillarDef[] = [
     label: "Core Service · 03",
     title: "Creative Services",
     tagline: "Motion graphics, promotional reels, video ads, posters, and social media visuals for businesses.",
-    pricingNote: "Custom quotation only — no fixed package pricing.",
+    pricingNote: "Custom quotation only (no fixed package pricing).",
     description:
-      "Visual assets designed to support your brand launch, seasonal campaigns, and social media presence—delivered with consistent typography and art direction alongside your website.",
+      "Visual assets designed to support your brand launch, seasonal campaigns, and social media presence, delivered with consistent typography and art direction alongside your website.",
     capabilities: [
       "Short-form promotional reels and product/service video ads",
       "Clean motion graphics for announcements, intros, and digital screens",

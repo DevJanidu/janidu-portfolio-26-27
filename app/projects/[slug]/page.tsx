@@ -156,7 +156,7 @@ export default async function ProjectDetailPage({
             <div className="flex items-center gap-2">
               <EyeOff className="size-4 shrink-0" />
               <span>
-                <strong>Private Admin Preview</strong> — Publication status:{" "}
+                <strong>Private Admin Preview:</strong> Publication status:{" "}
                 <span className="capitalize font-semibold">{project.status}</span> (Lifecycle:{" "}
                 {project.lifecycleStatus === "in_progress" ? "In Progress" : "Completed"}). Public visitors receive 404.
               </span>
@@ -219,7 +219,7 @@ export default async function ProjectDetailPage({
             </p>
           ) : !isCaseStudy ? (
             <p className="mt-3 text-xs text-muted-foreground">
-              This is an original design concept created by {profile.publicName} to demonstrate layout and functionality—not a commissioned third-party business website.
+              This is an original design concept created by {profile.publicName} to demonstrate layout and functionality, not a commissioned third-party business website.
             </p>
           ) : null}
 

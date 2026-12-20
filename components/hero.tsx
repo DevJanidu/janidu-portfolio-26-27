@@ -1,4 +1,4 @@
-﻿import Image from "next/image";
+import Image from "next/image";
 import { heroContent, profile } from "@/lib/data";
 
 export function Hero({
@@ -15,17 +15,17 @@ export function Hero({
   return (
     <section
       id="top"
-      className="bg-background px-4 pb-6 pt-3 sm:px-6 md:pb-8 md:pt-5 lg:px-8"
+      className="bg-background px-4 pb-6 pt-3 sm:px-6 md:p-0"
     >
       <div
         id="hero-snow-host"
-        className="relative mx-auto flex min-h-[min(600px,calc(100svh-80px))] max-w-[1200px] flex-col justify-center overflow-hidden rounded-2xl px-5 py-8 text-left shadow-frame sm:px-10 sm:py-14 md:min-h-[min(680px,calc(100svh-104px))] md:items-center md:rounded-[24px] md:px-12 md:py-16 md:text-center"
+        className="relative mx-auto flex min-h-[min(600px,calc(100svh-80px))] max-w-[1200px] flex-col justify-center overflow-hidden rounded-2xl px-5 py-8 text-left shadow-frame sm:px-10 sm:py-14 md:min-h-[100svh] md:max-w-none md:w-full md:items-center md:rounded-none md:px-10 md:pt-28 md:pb-16 md:text-center md:shadow-none lg:px-12"
         style={{
           background:
             "linear-gradient(160deg, #071535 0%, #0E2B63 32%, #1C55B5 64%, #56AED8 87%, #B8E4DF 100%)",
         }}
       >
-        <div className="relative z-[2] flex w-full flex-col items-start md:items-center">
+        <div className="relative z-[2] mx-auto flex w-full max-w-[1160px] flex-col items-start md:items-center">
           <div className="hidden items-center gap-3 md:inline-flex">
             <Image
               src="/logo-ribbon.png"

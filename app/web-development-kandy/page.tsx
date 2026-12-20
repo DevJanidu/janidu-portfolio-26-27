@@ -19,7 +19,7 @@ export const revalidate = 60;
 export const metadata: Metadata = buildPageMetadata({
   title: "Web Developer in Kandy, Sri Lanka | Custom Websites & Software",
   description:
-    "Work directly with Janidu Dhakshitha Yapa at JaniduDev Studio in Kandy, Central Province—custom business websites, Next.js web apps, online booking systems, and business software.",
+    "Work directly with Janidu Dhakshitha Yapa at JaniduDev Studio in Kandy, Central Province for custom business websites, Next.js web apps, online booking systems, and business software.",
   path: "/web-development-kandy",
 });
 
@@ -107,7 +107,7 @@ export default async function WebDevelopmentKandyPage() {
             Freelance Web Developer &amp; Custom Software in Kandy
           </h1>
           <p className="mt-4 text-body text-muted-foreground sm:text-body-lg">
-            JaniduDev Studio is founded and operated by {profile.name} in Kandy, Sri Lanka. I design and engineer fast business websites, e-commerce catalogs, online booking systems, and custom management software—working directly with Kandy businesses without agency handoffs.
+            JaniduDev Studio is founded and operated by {profile.name} in Kandy, Sri Lanka. I design and engineer fast business websites, e-commerce catalogs, online booking systems, and custom management software, working directly with Kandy businesses without agency handoffs.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Button asChild size="lg">
@@ -159,7 +159,7 @@ export default async function WebDevelopmentKandyPage() {
                   <Link href="/services/website-development" className="font-medium text-primary hover:underline">
                     Business Websites &amp; Landing Pages
                   </Link>{" "}
-                  — Single-page, multi-page, and editorial company websites
+                  : Single-page, multi-page, and editorial company websites
                 </span>
               </li>
               <li className="flex items-start gap-2">
@@ -168,7 +168,7 @@ export default async function WebDevelopmentKandyPage() {
                   <Link href="/services/business-software" className="font-medium text-primary hover:underline">
                     Custom Software, Booking &amp; Management Systems
                   </Link>{" "}
-                  — Appointment scheduling, CRM, POS/invoicing, and client intake portals
+                  : Appointment scheduling, CRM, POS/invoicing, and client intake portals
                 </span>
               </li>
               <li className="flex items-start gap-2">
@@ -177,7 +177,7 @@ export default async function WebDevelopmentKandyPage() {
                   <Link href="/industries/e-commerce" className="font-medium text-primary hover:underline">
                     E-Commerce &amp; Product Catalogs
                   </Link>{" "}
-                  — Organized product browsing and scoped online order workflows
+                  : Organized product browsing and scoped online order workflows
                 </span>
               </li>
               <li className="flex items-start gap-2">
@@ -186,7 +186,7 @@ export default async function WebDevelopmentKandyPage() {
                   <Link href="/services/creative-services" className="font-medium text-primary hover:underline">
                     Website Redesigns &amp; Creative Assets
                   </Link>{" "}
-                  — Modernizing outdated sites plus promotional reels and digital graphics
+                  : Modernizing outdated sites plus promotional reels and digital graphics
                 </span>
               </li>
             </ul>

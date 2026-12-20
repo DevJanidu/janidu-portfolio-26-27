@@ -83,7 +83,7 @@ export function AnnouncementBanner({ announcement }: AnnouncementBannerProps) {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -20, scale: 0.96 }}
           transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-x-0 top-[76px] sm:top-[82px] z-40 px-4 pointer-events-none flex flex-col items-center"
+          className="fixed inset-x-0 top-[68px] md:top-[90px] z-40 px-4 pointer-events-none flex flex-col items-center"
         >
           <div className="pointer-events-auto relative w-full max-w-2xl">
             {/* Luminous Blue Outer Aura */}

@@ -433,12 +433,12 @@ function InvoicePdfDocument({ data }: { data: InvoiceDocumentData }) {
     .filter(Boolean);
 
   const detailRows: Array<[string, string]> = [
-    ["Issued", formatInvoiceDateDisplay(data.issueDate, data.region) || "—"],
+    ["Issued", formatInvoiceDateDisplay(data.issueDate, data.region) || "Not set"],
     [
       isPaid ? "Paid" : "Due",
       isPaid
         ? formatInvoiceDateDisplay(data.paidAt || data.issueDate, data.region)
-        : formatInvoiceDateDisplay(data.dueDate, data.region) || "—",
+        : formatInvoiceDateDisplay(data.dueDate, data.region) || "Not set",
     ],
     ["Currency", regionMeta.currency],
   ];
@@ -542,7 +542,7 @@ function InvoicePdfDocument({ data }: { data: InvoiceDocumentData }) {
           <View style={styles.projectRow}>
             <View style={{ flex: 1 }}>
               <Text style={styles.projectLabel}>Project</Text>
-              <Text style={styles.projectName}>{data.projectName || "—"}</Text>
+              <Text style={styles.projectName}>{data.projectName || "Not set"}</Text>
             </View>
             <View style={isPaid ? styles.chipPaid : styles.chipOutline}>
               <Text style={isPaid ? styles.chipPaidText : styles.chipOutlineText}>

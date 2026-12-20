@@ -83,7 +83,7 @@ export async function GET(request: Request) {
     lines.push("", "## Dynamic Studio Services");
     for (const s of dbServices) {
       const offer = resolveServiceRegionalOffer(s, regionalPricing, priceRegion);
-      const priceStr = offer.priceDisplay ? ` — ${offer.priceDisplay}` : "";
+      const priceStr = offer.priceDisplay ? `: ${offer.priceDisplay}` : "";
       const estStr = s.deliveryEstimate ? ` (${s.deliveryEstimate})` : "";
       lines.push(`- ${s.name}${priceStr}${estStr}: ${s.description || s.servicePillar}`);
     }

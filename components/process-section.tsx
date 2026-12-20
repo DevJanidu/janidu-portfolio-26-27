@@ -17,7 +17,7 @@ export function ProcessSection() {
         <SectionHeading
           label="How we work"
           title="A clear 10-step process from discovery to launch"
-          description="Every step is agreed in writing—with clear milestones, itemized invoices before payment, a live preview link, and 30 days of launch support."
+          description="Every step is agreed in writing, with clear milestones, itemized invoices before payment, a live preview link, and 30 days of launch support."
         />
 
         <div className="mt-8 grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-start lg:gap-12">
@@ -81,7 +81,7 @@ export function ProcessSection() {
             </div>
 
             <p className="type-body prose-width mt-4 text-slate-700">
-              Every proposal lists exact pages, revision rounds (1–3 depending on tier), timeline, and currency. Domain and hosting stay itemized separately.
+              Every proposal lists exact pages, revision rounds (1 to 3 depending on tier), timeline, and currency. Domain and hosting stay itemized separately.
             </p>
 
             <div className="mt-5 flex flex-wrap gap-2">

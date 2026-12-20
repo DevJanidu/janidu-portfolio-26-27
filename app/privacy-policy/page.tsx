@@ -66,7 +66,7 @@ export default async function PrivacyPolicyPage() {
             <ul className="list-disc pl-5 space-y-2 text-muted-foreground">
               <li>
                 <strong>Project Enquiries:</strong> Name, email address, business name, country,
-                selected design/package reference, project message, and policy version timestamp—used
+                selected design/package reference, project message, and policy version timestamp, used
                 solely to reply to your enquiry, prepare written quotations, and manage prospective or
                 active client projects. Submitting an enquiry does <strong>not</strong> subscribe you to
                 marketing emails.
@@ -142,7 +142,7 @@ export default async function PrivacyPolicyPage() {
               </li>
               <li>
                 <strong>Google Translate (on user click only):</strong> If you manually click the{" "}
-                <em>Translate</em> button on a non-English client review, that review text is sent to
+                &ldquo;Translate&rdquo; button on a non-English client review, that review text is sent to
                 Google&apos;s translation endpoint to return an English translation.
               </li>
               <li>

@@ -290,7 +290,7 @@ export function Projects({
         <SectionHeading
           label="Portfolio"
           title="Selected work & live builds"
-          description="Websites, web applications, and management systems crafted by JaniduDev Studio—explore any build or open the live site."
+          description="Websites, web applications, and management systems crafted by JaniduDev Studio. Explore any build or open the live site."
         />
 
         {filterChips.length > 2 ? (

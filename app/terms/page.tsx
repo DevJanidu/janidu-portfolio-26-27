@@ -117,7 +117,7 @@ export default function TermsOfServicePage() {
               <li>
                 <strong>Separate third-party expenses:</strong> Domain registration, cloud hosting,
                 business email, third-party software subscriptions, paid APIs, and ongoing maintenance
-                are disclosed and billed separately—never imposed as hidden fees.
+                are disclosed and billed separately and never imposed as hidden fees.
               </li>
             </ul>
           </section>
@@ -222,8 +222,8 @@ export default function TermsOfServicePage() {
                 Refund &amp; Cancellation Policy (/refund-policy)
               </Link>
               , which calculates any pre-completion refund fairly from verified payments minus evidenced
-              completed work. Any portfolio item labeled <em>&ldquo;Design Concept&rdquo;</em> on
-              janidudev.com is an original studio demonstration—not a third-party client commission.
+              completed work. Any portfolio item labeled &ldquo;Design Concept&rdquo; on
+              janidudev.com is an original studio demonstration, not a third-party client commission.
             </p>
           </section>
 

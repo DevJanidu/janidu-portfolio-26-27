@@ -92,7 +92,7 @@ export default function DataDeletionPage() {
                 <strong>Automatic retention rules:</strong> Spam/invalid enquiries are scheduled for
                 removal after <strong>30 days</strong>, and genuine dormant enquiries that never become a
                 project are scheduled for removal after <strong>90 days</strong> from last meaningful
-                contact—always excluding active clients, ongoing/paused projects, invoices, agreements,
+                contact, always excluding active clients, ongoing/paused projects, invoices, agreements,
                 and legal holds.
               </li>
               <li>

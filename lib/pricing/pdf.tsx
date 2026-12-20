@@ -117,9 +117,11 @@ function PageFooter({
 }
 
 function splitFeature(line: string): [string, string] {
-  const idx = line.indexOf("—");
-  if (idx > 0) {
-    return [line.slice(0, idx).trim(), line.slice(idx + 1).trim()];
+  for (const sep of ["—", ":"]) {
+    const idx = line.indexOf(sep);
+    if (idx > 0) {
+      return [line.slice(0, idx).trim(), line.slice(idx + 1).trim()];
+    }
   }
   return [line, ""];
 }
@@ -129,7 +131,7 @@ function renderMatrixCellText(val: string) {
     return <Text style={s.cellCheck}>✓</Text>;
   }
   if (val === "—" || val === "-") {
-    return <Text style={s.cellMuted}>—</Text>;
+    return <Text style={s.cellMuted}>No</Text>;
   }
   return <Text style={s.cellText}>{val}</Text>;
 }
@@ -418,7 +420,7 @@ function WebsitePackagesDocument({ input }: { input: WebsitePackagesPdfInput }) 
 
       {/* PAGE 2: PACKAGES 01-02 */}
       <Page size="A4" style={s.page}>
-        <TopBar rightLabel="PACKAGES 01–02" logoBuffer={logoBuffer} />
+        <TopBar rightLabel="PACKAGES 01 & 02" logoBuffer={logoBuffer} />
         <Text style={s.sectionEyebrow}>SHOWCASE OR COLLECT ENQUIRIES</Text>
         <Text style={s.sectionHeading}>A professional website, without the admin.</Text>
         <Text style={s.sectionLead}>
@@ -441,7 +443,7 @@ function WebsitePackagesDocument({ input }: { input: WebsitePackagesPdfInput }) 
 
       {/* PAGE 3: PACKAGES 03-04 */}
       <Page size="A4" style={s.page}>
-        <TopBar rightLabel="PACKAGES 03–04" logoBuffer={logoBuffer} />
+        <TopBar rightLabel="PACKAGES 03 & 04" logoBuffer={logoBuffer} />
         <PackageDetailCard
           pkg={premium}
           priceDisplay={pPrem}
@@ -463,7 +465,7 @@ function WebsitePackagesDocument({ input }: { input: WebsitePackagesPdfInput }) 
         <Text style={s.sectionEyebrow}>HOW A PROJECT RUNS</Text>
         <Text style={s.sectionHeading}>From written quote to launch.</Text>
         <Text style={s.sectionLead}>
-          The development fee is a one-time charge. Your written quote sets out the work, the timeline and any recurring costs — before you pay anything.
+          The development fee is a one-time charge. Your written quote sets out the work, the timeline and any recurring costs, before you pay anything.
         </Text>
 
         <View style={s.stepGrid}>
@@ -522,7 +524,7 @@ function WebsitePackagesDocument({ input }: { input: WebsitePackagesPdfInput }) 
           </View>
           <View style={s.featGrid}>
             {[
-              ["✓ One person, start to finish", "You work directly with me from first draft to launch — no agency handoffs."],
+              ["✓ One person, start to finish", "You work directly with me from first draft to launch, with no agency handoffs."],
               ["✓ Qualified engineer", "BEng (Hons) Software Engineering, London Metropolitan University."],
               ["✓ Real booking experience", "Commercial work on booking platforms, client intake portals and business software."],
               ["✓ No surprises", "Price, pages and timeline fixed in a written quote before any deposit."],

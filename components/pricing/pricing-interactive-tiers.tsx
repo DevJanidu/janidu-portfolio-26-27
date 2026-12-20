@@ -326,7 +326,7 @@ export function PricingInteractiveTiers({
                       <dd className="shrink-0 font-semibold text-foreground">
                         {row.values[p.key] === "Yes" || row.values[p.key] === "✓"
                           ? "Included ✓"
-                          : row.values[p.key] || "—"}
+                          : row.values[p.key] === "—" || !row.values[p.key] ? "Not included" : row.values[p.key]}
                       </dd>
                     </div>
                   ))}
@@ -358,7 +358,8 @@ export function PricingInteractiveTiers({
                       {row.label}
                     </td>
                     {packages.map((p) => {
-                      const val = row.values[p.key] || "—";
+                      const rawVal = row.values[p.key];
+                      const val = !rawVal || rawVal === "—" || rawVal === "-" ? "No" : rawVal;
                       return (
                         <td
                           key={p.key}

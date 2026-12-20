@@ -54,7 +54,7 @@ export function PrivacyRequestForm() {
             <p className="font-semibold text-foreground">Request received</p>
             <p className="text-muted-foreground">
               If any matching records are held, we will contact you at <strong>{email}</strong> to
-              proportionately verify your identity and confirm the outcome—aiming to complete
+              proportionately verify your identity and confirm the outcome, aiming to complete
               verified requests within 30 days.
             </p>
           </div>

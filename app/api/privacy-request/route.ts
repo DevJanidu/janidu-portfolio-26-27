@@ -81,7 +81,7 @@ export async function POST(request: Request) {
       await sendTransactionalEmail({
         to: adminInbox,
         replyTo: email,
-        subject: `Privacy Request (${requestType}) — ${contactHint}`,
+        subject: `Privacy Request (${requestType}): ${contactHint}`,
         text: [
           `Privacy Rights Request received via /data-deletion`,
           `Reference ID: ${id}`,

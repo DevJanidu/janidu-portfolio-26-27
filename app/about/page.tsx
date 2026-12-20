@@ -24,7 +24,7 @@ export const revalidate = 60;
 export const metadata: Metadata = buildPageMetadata({
   title: `About ${profile.name} | Independent Web Developer in Kandy`,
   description:
-    "Meet Janidu Dhakshitha Yapa, BEng (Hons) Software Engineering graduate and founder of JaniduDev Studio in Kandy, Sri Lanka—building custom websites, booking systems, and business software.",
+    "Meet Janidu Dhakshitha Yapa, BEng (Hons) Software Engineering graduate and founder of JaniduDev Studio in Kandy, Sri Lanka, building custom websites, booking systems, and business software.",
   path: "/about",
   ogType: "profile",
 });
@@ -153,7 +153,7 @@ export default async function AboutPage() {
                 Based in {profile.location}
               </h2>
               <p className="type-body prose-width mt-2 text-slate-700">
-                Collaborating directly with businesses in Kandy, Colombo, and across Sri Lanka—as well as remote clients in Australia, the United States, and the United Kingdom.
+                Collaborating directly with businesses in Kandy, Colombo, and across Sri Lanka, as well as remote clients in Australia, the United States, and the United Kingdom.
               </p>
               <div className="mt-5 flex flex-wrap gap-2.5">
                 <a
@@ -218,7 +218,7 @@ export default async function AboutPage() {
             <ul className="mt-4 grid gap-3 text-base text-slate-700 md:grid-cols-3 md:gap-6">
               <li className="flex items-start gap-2.5">
                 <Check className="mt-1 size-4 shrink-0 text-primary" aria-hidden="true" />
-                <span>No sales handoffs or junior outsourcing—one software engineer owns discovery, UI, backend, and launch.</span>
+                <span>No sales handoffs or junior outsourcing: one software engineer owns discovery, UI, backend, and launch.</span>
               </li>
               <li className="flex items-start gap-2.5">
                 <Check className="mt-1 size-4 shrink-0 text-primary" aria-hidden="true" />
@@ -272,7 +272,7 @@ export default async function AboutPage() {
                 Have a website or custom software project in mind?
               </h2>
               <p className="type-body prose-width mt-2 text-slate-200">
-                Send your goals for a clear written scope and timeline—no obligation.
+                Send your goals for a clear written scope and timeline, with no obligation.
               </p>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row lg:shrink-0">

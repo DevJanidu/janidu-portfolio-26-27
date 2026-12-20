@@ -64,7 +64,7 @@ export default async function SalonConceptsPage() {
           </h1>
           <p className="mt-4 text-body text-muted-foreground sm:text-body-lg">
             {concepts.length > 0
-              ? `Browse ${concepts.length} published design ${concepts.length === 1 ? "concept" : "concepts"} created by ${profile.publicName} to illustrate layout, service menus, and booking flows. These are original concepts—not third-party client commissions.`
+              ? `Browse ${concepts.length} published design ${concepts.length === 1 ? "concept" : "concepts"} created by ${profile.publicName} to illustrate layout, service menus, and booking flows. These are original concepts, not third-party client commissions.`
               : `Original design concepts created by ${profile.publicName} are curated dynamically through the studio portfolio.`}
           </p>
         </header>

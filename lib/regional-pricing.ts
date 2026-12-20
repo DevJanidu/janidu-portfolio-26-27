@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// Regional Pricing System (Public Display Only — DB-Seeded Owner-Controlled Prices)
+// Regional Pricing System (Public Display Only: DB-Seeded Owner-Controlled Prices)
 // NEVER hardcodes prices in runtime code and NEVER converts currencies automatically.
 // Blank/missing values render "Request a quote".
 // ---------------------------------------------------------------------------
@@ -128,12 +128,12 @@ export const PACKAGE_DEFINITIONS: PackageDefinition[] = [
     includedRevisions: "1 revision round",
     estimatedTimeline: "One-time fee",
     features: [
-      "WhatsApp chat button — Opens WhatsApp with a ready-made message",
-      "Click-to-call & email — One tap to call or email you from a phone",
-      "Google Maps & directions — Your location with a 'Get directions' button",
-      "Service & price list — A clear menu of your services with prices",
-      "Show your work — Photos, reviews, FAQs and social media links",
-      "Search & launch — Basic SEO, HTTPS and one revision round",
+      "WhatsApp chat button: Opens WhatsApp with a ready-made message",
+      "Click-to-call & email: One tap to call or email you from a phone",
+      "Google Maps & directions: Your location with a 'Get directions' button",
+      "Service & price list: A clear menu of your services with prices",
+      "Show your work: Photos, reviews, FAQs and social media links",
+      "Search & launch: Basic SEO, HTTPS and one revision round",
     ],
     exclusions: [
       "Not included: website enquiry form, enquiry storage or admin dashboard.",
@@ -149,11 +149,11 @@ export const PACKAGE_DEFINITIONS: PackageDefinition[] = [
     includedRevisions: "2 revision rounds",
     estimatedTimeline: "Up to 20 pages",
     features: [
-      "Up to 20 pages — Five main pages plus up to 15 service or offering pages",
-      "Enquiry form — Collect contact details and service-specific information",
-      "Private enquiry dashboard — View new, in-progress and closed requests",
-      "Search and speed — Page titles, descriptions, sitemap and image optimisation",
-      "Launch scope — Two revision rounds and a reusable service-page layout",
+      "Up to 20 pages: Five main pages plus up to 15 service or offering pages",
+      "Enquiry form: Collect contact details and service-specific information",
+      "Private enquiry dashboard: View new, in-progress and closed requests",
+      "Search and speed: Page titles, descriptions, sitemap and image optimisation",
+      "Launch scope: Two revision rounds and a reusable service-page layout",
     ],
     exclusions: [
       "Not included: content editing, enquiry emails, booking calendar or customer management.",
@@ -170,11 +170,11 @@ export const PACKAGE_DEFINITIONS: PackageDefinition[] = [
     includedRevisions: "3 revision rounds",
     estimatedTimeline: "Up to 48 pages",
     features: [
-      "Up to 48 pages — Eight main pages plus up to 40 service or offering pages",
-      "Enquiry emails — Confirm receipt to the customer and notify the owner",
-      "Content and discovery — Service filters where relevant, articles and content editing",
-      "Analytics & revisions — See how visitors find you, plus three revision rounds",
-      "SEO + AEO + GEO — Google Search, Google AI answers, and ChatGPT & Gemini discovery",
+      "Up to 48 pages: Eight main pages plus up to 40 service or offering pages",
+      "Enquiry emails: Confirm receipt to the customer and notify the owner",
+      "Content and discovery: Service filters where relevant, articles and content editing",
+      "Analytics & revisions: See how visitors find you, plus three revision rounds",
+      "SEO + AEO + GEO: Google Search, Google AI answers, and ChatGPT & Gemini discovery",
     ],
     exclusions: [
       "Not included: booking calendar, separate customer records, finance tools or online payments.",
@@ -191,10 +191,10 @@ export const PACKAGE_DEFINITIONS: PackageDefinition[] = [
     estimatedTimeline: "Scope agreed first",
     alwaysCustomQuote: true,
     features: [
-      "Bookings and calendar — Confirm and reschedule bookings, track availability and assign staff",
-      "Customers and quotes — Manage customer records, quotations and follow-ups",
-      "Payments and reports — Track deposits, balances, income and expenses",
-      "Full website controls — Manage website content and photos with agreed staff access",
+      "Bookings and calendar: Confirm and reschedule bookings, track availability and assign staff",
+      "Customers and quotes: Manage customer records, quotations and follow-ups",
+      "Payments and reports: Track deposits, balances, income and expenses",
+      "Full website controls: Manage website content and photos with agreed staff access",
     ],
     exclusions: [
       "By agreement: online payments, automated reminders, integrations and reporting.",
@@ -308,10 +308,10 @@ function sanitizeComparisonRows(raw: unknown): ComparisonMatrixRow[] | undefined
     rows.push({
       label: row.label.trim(),
       values: {
-        single_page: String(vals.single_page ?? "—"),
-        business_website: String(vals.business_website ?? "—"),
-        premium_website: String(vals.premium_website ?? "—"),
-        custom_system: String(vals.custom_system ?? "—"),
+        single_page: String(vals.single_page ?? "No"),
+        business_website: String(vals.business_website ?? "No"),
+        premium_website: String(vals.premium_website ?? "No"),
+        custom_system: String(vals.custom_system ?? "No"),
       },
     });
   }

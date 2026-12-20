@@ -276,7 +276,7 @@ export default async function ServicesOverviewPage() {
               Tailored websites by industry
             </h2>
             <p className="type-lead prose-width mt-2 text-slate-700">
-              Explore what is included for your sector—plus relevant published builds and workflow architecture.
+              Explore what is included for your sector, plus relevant published builds and workflow architecture.
             </p>
           </div>
 

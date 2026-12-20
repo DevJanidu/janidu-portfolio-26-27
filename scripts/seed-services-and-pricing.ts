@@ -33,12 +33,12 @@ const SEEDED_REGIONAL_PRICING: RegionalPricingConfig = sanitizeRegionalPricingCo
       includedRevisions: "1 revision round",
       estimatedTimeline: "One-time fee · 1 page",
       features: [
-        "WhatsApp chat button — Opens WhatsApp with a ready-made message.",
-        "Click-to-call & email — One tap to call or email you from a phone.",
-        "Google Maps & directions — Your location with a \"Get directions\" button.",
-        "Service & price list — A clear menu of your services with prices.",
-        "Show your work — Photos, reviews, FAQs and social media links.",
-        "Search & launch — Basic SEO, HTTPS and one revision round.",
+        "WhatsApp chat button: Opens WhatsApp with a ready-made message.",
+        "Click-to-call & email: One tap to call or email you from a phone.",
+        "Google Maps & directions: Your location with a \"Get directions\" button.",
+        "Service & price list: A clear menu of your services with prices.",
+        "Show your work: Photos, reviews, FAQs and social media links.",
+        "Search & launch: Basic SEO, HTTPS and one revision round.",
       ],
       exclusions: [
         "Not included: website enquiry form, enquiry storage or admin dashboard.",
@@ -53,11 +53,11 @@ const SEEDED_REGIONAL_PRICING: RegionalPricingConfig = sanitizeRegionalPricingCo
       includedRevisions: "2 revision rounds",
       estimatedTimeline: "Up to 20 pages",
       features: [
-        "Up to 20 pages — Five main pages plus up to 15 service or offering pages.",
-        "Enquiry form — Collect contact details and service-specific information.",
-        "Private enquiry dashboard — View new, in-progress and closed requests.",
-        "Search and speed — Page titles, descriptions, sitemap and image optimisation.",
-        "Launch scope — Two revision rounds and a reusable service-page layout.",
+        "Up to 20 pages: Five main pages plus up to 15 service or offering pages.",
+        "Enquiry form: Collect contact details and service-specific information.",
+        "Private enquiry dashboard: View new, in-progress and closed requests.",
+        "Search and speed: Page titles, descriptions, sitemap and image optimisation.",
+        "Launch scope: Two revision rounds and a reusable service-page layout.",
       ],
       exclusions: [
         "Not included: content editing, enquiry emails, booking calendar or customer management.",
@@ -73,11 +73,11 @@ const SEEDED_REGIONAL_PRICING: RegionalPricingConfig = sanitizeRegionalPricingCo
       includedRevisions: "3 revision rounds",
       estimatedTimeline: "Up to 48 pages",
       features: [
-        "Up to 48 pages — Eight main pages plus up to 40 service or offering pages.",
-        "Enquiry emails — Confirm receipt to the customer and notify the owner.",
-        "Content and discovery — Service filters where relevant, articles and content editing.",
-        "Analytics & revisions — See how visitors find you, plus three revision rounds.",
-        "SEO + AEO + GEO — Google Search, Google AI answers, and ChatGPT & Gemini discovery.",
+        "Up to 48 pages: Eight main pages plus up to 40 service or offering pages.",
+        "Enquiry emails: Confirm receipt to the customer and notify the owner.",
+        "Content and discovery: Service filters where relevant, articles and content editing.",
+        "Analytics & revisions: See how visitors find you, plus three revision rounds.",
+        "SEO + AEO + GEO: Google Search, Google AI answers, and ChatGPT & Gemini discovery.",
       ],
       exclusions: [
         "Not included: booking calendar, separate customer records, finance tools or online payments.",
@@ -93,10 +93,10 @@ const SEEDED_REGIONAL_PRICING: RegionalPricingConfig = sanitizeRegionalPricingCo
       estimatedTimeline: "Scope agreed first",
       alwaysCustomQuote: true,
       features: [
-        "Bookings and calendar — Confirm and reschedule bookings, track availability and assign staff.",
-        "Customers and quotes — Manage customer records, quotations and follow-ups.",
-        "Payments and reports — Track deposits, balances, income and expenses.",
-        "Full website controls — Manage website content and photos with agreed staff access.",
+        "Bookings and calendar: Confirm and reschedule bookings, track availability and assign staff.",
+        "Customers and quotes: Manage customer records, quotations and follow-ups.",
+        "Payments and reports: Track deposits, balances, income and expenses.",
+        "Full website controls: Manage website content and photos with agreed staff access.",
       ],
       exclusions: [
         "By agreement: online payments, automated reminders, integrations and reporting.",
@@ -122,23 +122,23 @@ const SEEDED_REGIONAL_PRICING: RegionalPricingConfig = sanitizeRegionalPricingCo
     },
     {
       label: "Website enquiry form",
-      values: { single_page: "—", business_website: "Yes", premium_website: "Yes", custom_system: "Yes" },
+      values: { single_page: "No", business_website: "Yes", premium_website: "Yes", custom_system: "Yes" },
     },
     {
       label: "Private enquiry dashboard",
-      values: { single_page: "—", business_website: "Yes", premium_website: "Yes", custom_system: "Yes" },
+      values: { single_page: "No", business_website: "Yes", premium_website: "Yes", custom_system: "Yes" },
     },
     {
       label: "Enquiry emails: client + owner",
-      values: { single_page: "—", business_website: "—", premium_website: "Yes", custom_system: "By scope" },
+      values: { single_page: "No", business_website: "No", premium_website: "Yes", custom_system: "By scope" },
     },
     {
       label: "Edit website content yourself",
-      values: { single_page: "—", business_website: "—", premium_website: "Yes", custom_system: "Yes" },
+      values: { single_page: "No", business_website: "No", premium_website: "Yes", custom_system: "Yes" },
     },
     {
       label: "Customer records & calendar",
-      values: { single_page: "—", business_website: "—", premium_website: "—", custom_system: "By scope" },
+      values: { single_page: "No", business_website: "No", premium_website: "No", custom_system: "By scope" },
     },
     {
       label: "Main website pages",
@@ -146,7 +146,7 @@ const SEEDED_REGIONAL_PRICING: RegionalPricingConfig = sanitizeRegionalPricingCo
     },
     {
       label: "Extra service / offering pages",
-      values: { single_page: "—", business_website: "Up to 15", premium_website: "Up to 40", custom_system: "By scope" },
+      values: { single_page: "No", business_website: "Up to 15", premium_website: "Up to 40", custom_system: "By scope" },
     },
     {
       label: "SEO: Google Search setup",
@@ -154,11 +154,11 @@ const SEEDED_REGIONAL_PRICING: RegionalPricingConfig = sanitizeRegionalPricingCo
     },
     {
       label: "AEO + GEO: ChatGPT & Gemini",
-      values: { single_page: "—", business_website: "—", premium_website: "Yes", custom_system: "By scope" },
+      values: { single_page: "No", business_website: "No", premium_website: "Yes", custom_system: "By scope" },
     },
     {
       label: "Analytics setup",
-      values: { single_page: "—", business_website: "—", premium_website: "Yes", custom_system: "By scope" },
+      values: { single_page: "No", business_website: "No", premium_website: "Yes", custom_system: "By scope" },
     },
     {
       label: "Design revision rounds",
