@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+﻿import { NextResponse } from "next/server";
 import { and, desc, eq, ne } from "drizzle-orm";
 import { requireAdminApi, logActivity } from "@/lib/auth-guard";
 import { getDb, schema } from "@/lib/db";
@@ -101,7 +101,6 @@ export async function PATCH(request: Request) {
       "defaultSeoTitle",
       "defaultSeoDescription",
       "showServicesSection",
-      "snowfallThemeEnabled",
       "notifyNewEnquiry",
       "notifyNewReview",
       "notifySecurityAlerts",

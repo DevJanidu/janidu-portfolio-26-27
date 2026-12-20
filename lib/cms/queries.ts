@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, isNull, ne } from "drizzle-orm";
+﻿import { and, asc, desc, eq, isNull, ne } from "drizzle-orm";
 import { getDb, isDatabaseConfigured, schema } from "@/lib/db";
 import { cachedQuery } from "@/lib/cache/redis";
 import {
@@ -106,7 +106,7 @@ export async function getPublicSiteSettings() {
           .limit(1);
         return rows[0] ?? null;
       },
-      { ttlSeconds: 300, l1TtlSeconds: 2, tags: ["settings"] }
+      { ttlSeconds: 300, l1TtlSeconds: 30, tags: ["settings"] }
     );
   } catch {
     return null;

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { ShieldCheck, Save, LogOut, Loader2, Laptop, Globe, Plus, Trash2, Snowflake } from "lucide-react";
+import { ShieldCheck, Save, LogOut, Loader2, Laptop, Globe, Plus, Trash2 } from "lucide-react";
 import {
   DEFAULT_REGIONAL_PRICING,
   MARKET_LIST,
@@ -23,7 +23,6 @@ interface SettingsData {
   otherSocialsJson: Array<{ label: string; url: string }>;
   defaultSeoTitle: string;
   defaultSeoDescription: string;
-  snowfallThemeEnabled: boolean;
   notifyNewEnquiry: boolean;
   notifyNewReview: boolean;
   notifySecurityAlerts: boolean;
@@ -49,7 +48,6 @@ export default function AdminSettingsPage() {
   const [currentSessionId, setCurrentSessionId] = useState<string>("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [togglingSnowfall, setTogglingSnowfall] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -129,36 +127,6 @@ export default function AdminSettingsPage() {
     });
   }
 
-  async function handleToggleSnowfall() {
-    if (!settings || togglingSnowfall) return;
-    const nextVal = !settings.snowfallThemeEnabled;
-    setTogglingSnowfall(true);
-    setNotice(null);
-    setError(null);
-    try {
-      const res = await fetch("/api/admin/settings", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ snowfallThemeEnabled: nextVal }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok) {
-        setSettings((prev) =>
-          prev ? { ...prev, snowfallThemeEnabled: nextVal } : prev
-        );
-        setNotice(
-          nextVal
-            ? "Snowfall theme turned ON across your public website."
-            : "Snowfall theme turned OFF — standard website theme restored."
-        );
-      } else {
-        setError(data.error || "Could not update Snowfall theme toggle.");
-      }
-    } finally {
-      setTogglingSnowfall(false);
-    }
-  }
-
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
     if (!settings) return;
@@ -223,45 +191,6 @@ export default function AdminSettingsPage() {
       )}
 
       <form onSubmit={handleSave} className="space-y-6">
-        {/* Seasonal Snowfall Theme Toggle */}
-        <div className="rounded-2xl border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-6 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <div className="mt-0.5 rounded-xl bg-[#0b1a33] p-2.5 text-white">
-              <Snowflake className="h-5 w-5" />
-            </div>
-            <div>
-              <h2 className="text-base font-semibold">Seasonal Snowfall Theme</h2>
-              <p className="text-xs text-neutral-500 mt-0.5 max-w-xl">
-                Applies the deep navy winter gradient (#0b1a33 → #1d3557 → #2a4a73), holiday red CTA highlights (#e63946), falling snow crystals, and visitor ❄ button across your public pages. Turn this off anytime to return to your standard light theme.
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            role="switch"
-            aria-checked={settings.snowfallThemeEnabled}
-            disabled={togglingSnowfall}
-            onClick={handleToggleSnowfall}
-            className={`inline-flex items-center gap-2.5 rounded-full px-4 py-2 text-xs font-semibold transition-colors disabled:opacity-60 ${
-              settings.snowfallThemeEnabled
-                ? "bg-[#0b1a33] text-white hover:bg-[#1d3557]"
-                : "bg-neutral-200 text-neutral-800 hover:bg-neutral-300 dark:bg-neutral-800 dark:text-neutral-200"
-            }`}
-          >
-            {togglingSnowfall ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <span
-                className={`h-2.5 w-2.5 rounded-full ${
-                  settings.snowfallThemeEnabled ? "bg-[#e63946]" : "bg-neutral-400"
-                }`}
-              />
-            )}
-            {settings.snowfallThemeEnabled ? "Snowfall Theme: ON (Click to turn off)" : "Snowfall Theme: OFF (Click to turn on)"}
-          </button>
-        </div>
-
         {/* Website & Business Details */}
         <div className="rounded-2xl border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-6 space-y-5">
           <h2 className="text-base font-semibold border-b border-neutral-100 dark:border-neutral-800 pb-3">

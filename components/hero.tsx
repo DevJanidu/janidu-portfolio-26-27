@@ -1,4 +1,4 @@
-import Image from "next/image";
+﻿import Image from "next/image";
 import { heroContent, profile } from "@/lib/data";
 
 export function Hero({ hasLiveShowcase = false }: { hasLiveShowcase?: boolean }) {
@@ -10,7 +10,7 @@ export function Hero({ hasLiveShowcase = false }: { hasLiveShowcase?: boolean })
       className="flex min-h-[100svh] flex-col px-3 pb-4 pt-20 sm:px-5 sm:pb-6 sm:pt-[84px]"
     >
       <div
-        className="snowfall-hero-card relative flex flex-1 flex-col items-center justify-center overflow-hidden rounded-[26px] px-6 py-16 text-center sm:px-12 sm:py-24"
+        className="relative flex flex-1 flex-col items-center justify-center overflow-hidden rounded-[26px] px-6 py-16 text-center sm:px-12 sm:py-24"
         style={{
           background:
             "linear-gradient(160deg, #071535 0%, #0E2B63 32%, #1C55B5 64%, #56AED8 87%, #B8E4DF 100%)",
@@ -41,7 +41,7 @@ export function Hero({ hasLiveShowcase = false }: { hasLiveShowcase?: boolean })
         <div className="mt-10 flex w-full max-w-sm flex-col items-center justify-center gap-3.5 sm:max-w-none sm:flex-row">
           <a
             href={primaryHref}
-            className="snowfall-primary-cta inline-flex h-12 w-full items-center justify-center rounded-lg bg-white px-7 text-[15px] font-semibold text-foreground shadow-sm transition-colors hover:bg-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#1C55B5] sm:w-auto"
+            className="inline-flex h-12 w-full items-center justify-center rounded-lg bg-white px-7 text-[15px] font-semibold text-foreground shadow-sm transition-colors hover:bg-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#1C55B5] sm:w-auto"
           >
             {heroContent.primaryAction.label}
           </a>
