@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 import { useSiteContact } from "@/components/site-contact-context";
 
 const inputClass =
-  "w-full rounded-md border border-input bg-white px-3.5 py-2.5 text-[15px] text-foreground placeholder:text-muted-foreground/70 transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring";
+  "min-h-[48px] w-full rounded-xl border border-input bg-white px-4 py-3 text-[16px] text-foreground placeholder:text-slate-500 transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring";
 
 const InquiryDialogContext = createContext<
   ((packageName: string) => void) | null
@@ -66,7 +66,7 @@ export function InquiryTrigger({
       size="lg"
       variant={featured ? "default" : "outline"}
       onClick={() => openDialog(packageName)}
-      className={cn("w-full sm:w-auto", className)}
+      className={cn("h-12 w-full rounded-xl text-base font-semibold sm:w-auto", className)}
     >
       {cta}
     </Button>
@@ -162,12 +162,12 @@ function InquiryModal({
         className="absolute inset-0 bg-foreground/40"
       />
 
-      <div className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-lg border border-border bg-surface p-6 shadow-elevated sm:p-8">
+      <div className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-border bg-surface p-5 shadow-elevated sm:p-8">
         <button
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="absolute right-4 top-4 inline-flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+          className="absolute right-3 top-3 inline-flex size-11 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-secondary hover:text-foreground"
         >
           <X className="size-5" />
         </button>

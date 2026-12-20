@@ -1,10 +1,11 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, BookOpen, ChevronRight } from "lucide-react";
+import { BookOpen, ChevronRight } from "lucide-react";
 import { profile } from "@/lib/data";
 import { INSIGHTS_ARTICLES } from "@/lib/insights-data";
-import { Badge } from "@/components/ui/badge";
+import { InsightsExplorer } from "@/components/insights/insights-explorer";
 import { JsonLd } from "@/components/json-ld";
+import { Button } from "@/components/ui/button";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { buildBreadcrumbJsonLd, buildWebPageJsonLd } from "@/lib/seo/schema";
 
@@ -29,71 +30,73 @@ export default function InsightsIndexPage() {
   });
 
   return (
-    <div className="pb-24 pt-24 sm:pt-32">
-      <div className="container max-w-5xl">
-        <JsonLd data={breadcrumbJsonLd} />
-        <JsonLd data={collectionJsonLd} />
+    <div>
+      <JsonLd data={breadcrumbJsonLd} />
+      <JsonLd data={collectionJsonLd} />
 
-        <nav aria-label="Breadcrumb">
-          <ol className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
-            <li className="flex items-center gap-1.5">
-              <Link href="/" className="transition-colors hover:text-foreground">Home</Link>
-              <ChevronRight className="size-3.5" aria-hidden="true" />
-            </li>
-            <li aria-current="page" className="font-medium text-foreground">Insights</li>
-          </ol>
-        </nav>
-
-        <header className="mt-8 max-w-3xl">
-          <p className="section-label inline-flex items-center gap-1.5">
-            <BookOpen className="size-3.5" aria-hidden="true" />
-            <span>Guides &amp; Architecture Notes</span>
-          </p>
-          <h1 className="mt-2.5 text-3xl font-semibold tracking-tight text-foreground sm:text-5xl">
-            Practical guides for websites &amp; business software in Sri Lanka
-          </h1>
-          <p className="mt-4 text-body text-muted-foreground sm:text-body-lg">
-            Straightforward pricing breakdowns, hiring checklists, and technical comparisons written from first-hand engineering experience by{" "}
-            <Link href="/about" className="font-medium text-primary hover:underline">
-              {profile.name}
-            </Link>
-            .
-          </p>
-        </header>
-
-        <section className="mt-12 grid gap-6 md:grid-cols-2" aria-label="Published articles">
-          {INSIGHTS_ARTICLES.map((article) => (
-            <article
-              key={article.slug}
-              className="flex flex-col justify-between rounded-2xl border border-border bg-surface p-6 shadow-card transition-colors hover:border-primary/40 sm:p-7"
-            >
-              <div>
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-                  <Badge variant="outline">{article.category}</Badge>
-                  <span>{article.readingTime} · Updated {article.updatedAt}</span>
-                </div>
-                <h2 className="mt-3 text-xl font-semibold tracking-tight text-foreground">
-                  <Link href={`/insights/${article.slug}`} className="hover:text-primary transition-colors">
-                    {article.title}
-                  </Link>
-                </h2>
-                <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
-                  {article.description}
-                </p>
-              </div>
-
-              <div className="mt-6 pt-4 border-t border-border">
-                <Link
-                  href={`/insights/${article.slug}`}
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
-                >
-                  Read guide <ArrowRight className="size-4" aria-hidden="true" />
+      <section className="border-b border-slate-200/70 bg-[#F2F6FC] pb-8 pt-6 md:pb-12 md:pt-10">
+        <div className="container">
+          <nav aria-label="Breadcrumb">
+            <ol className="flex flex-wrap items-center gap-1.5 text-sm text-slate-600">
+              <li className="flex items-center gap-1.5">
+                <Link href="/" className="inline-flex min-h-[36px] items-center hover:text-foreground">
+                  Home
                 </Link>
-              </div>
-            </article>
-          ))}
-        </section>
-      </div>
+                <ChevronRight className="size-3.5" aria-hidden="true" />
+              </li>
+              <li aria-current="page" className="font-semibold text-foreground">
+                Insights
+              </li>
+            </ol>
+          </nav>
+
+          <header className="mt-4 max-w-3xl">
+            <p className="section-label inline-flex items-center gap-1.5">
+              <BookOpen className="size-3.5" aria-hidden="true" />
+              <span>Guides &amp; Architecture Notes</span>
+            </p>
+            <h1 className="type-display mt-2 text-foreground">
+              Practical guides for websites &amp; business software in Sri Lanka
+            </h1>
+            <p className="type-lead prose-width mt-3 text-slate-700">
+              Straightforward pricing breakdowns, hiring checklists, and technical comparisons written from first-hand engineering experience by{" "}
+              <Link href="/about" className="font-semibold text-primary hover:underline">
+                {profile.name}
+              </Link>
+              .
+            </p>
+          </header>
+        </div>
+      </section>
+
+      <section className="section-pad bg-background" aria-label="Published guides">
+        <div className="container">
+          <InsightsExplorer articles={INSIGHTS_ARTICLES} />
+        </div>
+      </section>
+
+      <section className="section-pad border-t border-border bg-white">
+        <div className="container">
+          <div className="flex flex-col justify-between gap-6 rounded-2xl border border-border bg-[#FAF9F6] p-6 md:flex-row md:items-center md:rounded-[20px] md:p-8">
+            <div className="max-w-xl">
+              <h2 className="type-h2 text-foreground">
+                Need scoping tailored to your business?
+              </h2>
+              <p className="type-body prose-width mt-2 text-slate-700">
+                Compare regional packages or tell me what you need built for a clear written proposal.
+              </p>
+            </div>
+            <div className="flex flex-col gap-3 sm:flex-row lg:shrink-0">
+              <Button asChild size="lg" className="h-12 w-full rounded-xl text-base font-semibold sm:w-auto">
+                <Link href="/#contact">Start a project</Link>
+              </Button>
+              <Button asChild size="lg" variant="outline" className="h-12 w-full rounded-xl text-base font-semibold sm:w-auto">
+                <Link href="/pricing">Explore pricing</Link>
+              </Button>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
