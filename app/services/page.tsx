@@ -109,11 +109,11 @@ export default async function ServicesOverviewPage() {
 
           <nav
             aria-label="Jump to services section"
-            className="no-scrollbar mt-6 flex snap-x snap-mandatory items-center gap-2 overflow-x-auto pb-1"
+            className="mt-6 flex flex-wrap items-center gap-2"
           >
             <a
               href="#pillars"
-              className="inline-flex min-h-[44px] shrink-0 snap-start items-center rounded-full border border-primary bg-primary px-4 text-sm font-semibold text-white"
+              className="inline-flex min-h-[44px] items-center rounded-full border border-primary bg-primary px-4 text-sm font-semibold text-white"
             >
               Core Pillars
             </a>
@@ -151,7 +151,7 @@ export default async function ServicesOverviewPage() {
             </h2>
           </div>
 
-          <div className="mt-8 grid gap-5 lg:grid-cols-3 lg:gap-6">
+          <div className="mt-8 grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-3 lg:gap-6">
             {SERVICE_PILLARS.map((pillar, idx) => {
               const matchingCount = publishedProjects.filter(
                 (p) => p.serviceCategory === pillar.key
@@ -161,7 +161,7 @@ export default async function ServicesOverviewPage() {
                 <article
                   key={pillar.slug}
                   className={cn(
-                    "flex flex-col justify-between rounded-2xl border p-5 shadow-card md:rounded-[20px] md:p-7",
+                    "flex min-w-0 flex-col justify-between rounded-2xl border p-5 shadow-card md:rounded-[20px] md:p-7",
                     isHighlighted
                       ? "border-primary bg-[#091C44] text-white shadow-elevated"
                       : "border-border bg-white text-foreground"

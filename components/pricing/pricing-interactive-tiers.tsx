@@ -41,7 +41,7 @@ export function PricingInteractiveTiers({
         <div
           role="tablist"
           aria-label="Choose a website package tier"
-          className="no-scrollbar flex snap-x snap-mandatory items-center gap-2 overflow-x-auto pb-1"
+          className="grid grid-cols-2 gap-2"
         >
           {packages.map((pkg) => {
             const selected = !showAllMobile && activeKey === pkg.key;
@@ -56,7 +56,7 @@ export function PricingInteractiveTiers({
                   setActiveKey(pkg.key);
                 }}
                 className={cn(
-                  "inline-flex min-h-[44px] shrink-0 snap-start items-center gap-1.5 rounded-full border px-4 text-sm font-semibold transition-all active:scale-[0.97]",
+                  "inline-flex min-h-[44px] min-w-0 w-full items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-center text-sm font-semibold transition-all active:scale-[0.98]",
                   selected
                     ? "border-primary bg-primary text-white shadow-button"
                     : "border-border bg-white text-slate-700"
@@ -80,7 +80,7 @@ export function PricingInteractiveTiers({
       </div>
 
       {/* Package Grid (1 focused card on mobile unless expanded; full 2-col grid on md+) */}
-      <div className="grid gap-5 md:grid-cols-2 md:gap-6">
+      <div className="grid min-w-0 grid-cols-1 gap-5 md:grid-cols-2 md:gap-6">
         {packages.map((pkg) => {
           const isBest = Boolean(pkg.badge);
           const isMobileActive = showAllMobile || activeKey === pkg.key;
@@ -88,7 +88,7 @@ export function PricingInteractiveTiers({
             <article
               key={pkg.key}
               className={cn(
-                "flex-col justify-between rounded-2xl border p-5 shadow-card transition-all md:flex md:rounded-[20px] md:p-7",
+                "min-w-0 max-w-full flex-col justify-between rounded-2xl border p-4 sm:p-5 shadow-card transition-all md:flex md:rounded-[20px] md:p-7",
                 isBest
                   ? "border-primary bg-[#091C44] text-white shadow-elevated"
                   : "border-border bg-white text-foreground",
@@ -140,39 +140,43 @@ export function PricingInteractiveTiers({
                   )}
                 >
                   {pkg.priceDisplay ? (
-                    <p
-                      className={cn(
-                        "text-2xl font-extrabold tracking-tight sm:text-3xl",
-                        isBest ? "text-white" : "text-foreground"
-                      )}
-                    >
-                      {pkg.priceDisplay}
+                    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                      <p
+                        className={cn(
+                          "text-2xl font-extrabold tracking-tight sm:text-3xl",
+                          isBest ? "text-white" : "text-foreground"
+                        )}
+                      >
+                        {pkg.priceDisplay}
+                      </p>
                       <span
                         className={cn(
-                          "ml-2 text-xs font-normal",
+                          "text-xs font-normal",
                           isBest ? "text-slate-300" : "text-slate-600"
                         )}
                       >
                         one-time fee
                       </span>
-                    </p>
+                    </div>
                   ) : (
-                    <p
-                      className={cn(
-                        "text-2xl font-extrabold tracking-tight",
-                        isBest ? "text-white" : "text-foreground"
-                      )}
-                    >
-                      Custom quote
+                    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                      <p
+                        className={cn(
+                          "text-2xl font-extrabold tracking-tight",
+                          isBest ? "text-white" : "text-foreground"
+                        )}
+                      >
+                        Custom quote
+                      </p>
                       <span
                         className={cn(
-                          "ml-2 text-xs font-normal",
+                          "text-xs font-normal",
                           isBest ? "text-slate-300" : "text-slate-600"
                         )}
                       >
                         written proposal after discovery
                       </span>
-                    </p>
+                    </div>
                   )}
                   <p
                     className={cn(
@@ -250,7 +254,7 @@ export function PricingInteractiveTiers({
                   }
                   featured={!isBest}
                   className={cn(
-                    "w-full",
+                    "min-h-[48px] h-auto w-full py-2.5",
                     isBest
                       ? "bg-white text-foreground hover:bg-slate-100 border-0"
                       : ""

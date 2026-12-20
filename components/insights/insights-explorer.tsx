@@ -65,7 +65,7 @@ export function InsightsExplorer({ articles }: { articles: InsightArticle[] }) {
         <div
           role="tablist"
           aria-label="Filter insights by topic"
-          className="no-scrollbar flex snap-x snap-mandatory items-center gap-2 overflow-x-auto pb-1"
+          className="flex flex-wrap items-center gap-2"
         >
           {categories.map((cat) => {
             const selected = activeCategory === cat;
@@ -90,7 +90,7 @@ export function InsightsExplorer({ articles }: { articles: InsightArticle[] }) {
         </div>
       ) : null}
 
-      <div className="grid gap-5 md:grid-cols-2 md:gap-6">
+      <div className="grid min-w-0 grid-cols-1 gap-5 md:grid-cols-2 md:gap-6">
         {listArticles.map((article, idx) => {
           const ordinal = String(activeCategory === "All" ? idx + 2 : idx + 1).padStart(2, "0");
           return (

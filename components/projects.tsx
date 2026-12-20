@@ -45,7 +45,7 @@ function FeaturedWorkCard({ project }: { project: PublicProject }) {
   const chipLabel = getShortCategoryLabel(project);
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-white shadow-card transition-transform duration-150 md:col-span-2 md:rounded-[20px] lg:grid lg:grid-cols-[1.1fr_0.9fr]">
+    <article className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-white shadow-card transition-transform duration-150 md:col-span-2 md:rounded-[20px] lg:grid lg:grid-cols-[1.1fr_0.9fr]">
       <Link
         href={`/projects/${project.slug}`}
         aria-label={`View ${project.title} project`}
@@ -158,7 +158,7 @@ function CompactProjectCard({
   return (
     <article
       className={cn(
-        "group flex-col overflow-hidden rounded-2xl border border-border bg-white shadow-card transition-transform duration-150 active:scale-[0.985] md:rounded-[20px]",
+        "group min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-white shadow-card transition-transform duration-150 active:scale-[0.985] md:rounded-[20px]",
         hiddenOnMobile ? "hidden md:flex" : "flex",
         carouselOnMobile
           ? "w-[82vw] max-w-[330px] shrink-0 snap-start md:w-auto md:max-w-none md:shrink"
@@ -297,7 +297,7 @@ export function Projects({
           <div
             role="tablist"
             aria-label="Filter projects by category"
-            className="no-scrollbar mt-5 flex snap-x snap-mandatory items-center gap-2 overflow-x-auto pb-1"
+            className="mt-5 flex flex-wrap items-center gap-2"
           >
             {filterChips.map((chip) => {
               const selected = activeFilter === chip.key;
@@ -339,7 +339,7 @@ export function Projects({
             </div>
           </div>
         ) : (
-          <div className="mt-6 space-y-4 md:mt-8 md:space-y-6">
+          <div className="mt-6 min-w-0 space-y-4 md:mt-8 md:space-y-6">
             {featuredProject ? (
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2">
                 <FeaturedWorkCard key={featuredProject.id} project={featuredProject} />
