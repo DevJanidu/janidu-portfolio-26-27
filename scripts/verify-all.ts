@@ -6,6 +6,7 @@ config({ path: ".env.local" });
 
 import {
   calculateCancellationRefund,
+  computeDiscountDetails,
   formatRegionalPrice,
   normalizeMarketCode,
   sanitizeRegionalPricingConfig,
@@ -98,6 +99,25 @@ async function main() {
     assert.equal(cfg.packages.single_page.AU, null);
     assert.equal(cfg.packages.single_page.US, 650);
     assert.equal(cfg.packages.single_page.GB, null);
+  });
+  await test("Package discount sanitizer and 79,900 -> 59,900 (25% off) math compute accurately", () => {
+    const cfg = sanitizeRegionalPricingConfig({
+      packages: { premium_website: { LK: 59900 } },
+      packageDiscounts: {
+        premium_website: {
+          LK: { enabled: true, originalPrice: 79900, discountPercent: 25, label: "25% OFF" },
+        },
+      },
+    });
+    const d = computeDiscountDetails({
+      currentPrice: cfg.packages.premium_website.LK,
+      discount: cfg.packageDiscounts?.premium_website?.LK,
+    });
+    assert.equal(d.hasDiscount, true);
+    assert.equal(d.originalPrice, 79900);
+    assert.equal(d.savingsAmount, 20000);
+    assert.equal(d.discountPercent, 25);
+    assert.equal(d.label, "25% OFF");
   });
 
   console.log("\n=== 3. Project Validation & Lifecycle Separation Tests ===");

@@ -1,7 +1,7 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
-import { Check, ChevronDown, Download, Layers } from "lucide-react";
+import { Check, ChevronDown, Download, Layers, Tag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { InquiryTrigger } from "@/components/pricing/inquiry-dialog";
 import { cn } from "@/lib/utils";
@@ -30,7 +30,10 @@ export function PricingInteractiveTiers({
   pdfHref: string;
 }) {
   const defaultFeaturedKey =
-    packages.find((p) => Boolean(p.badge))?.key ?? packages[0]?.key ?? "single_page";
+    packages.find((p) => p.hasDiscount)?.key ??
+    packages.find((p) => Boolean(p.badge))?.key ??
+    packages[0]?.key ??
+    "single_page";
   const [activeKey, setActiveKey] = useState<PackageTierKey>(defaultFeaturedKey);
   const [showAllMobile, setShowAllMobile] = useState(false);
 
@@ -63,7 +66,11 @@ export function PricingInteractiveTiers({
                 )}
               >
                 <span>{SHORT_TAB_NAMES[pkg.key] || pkg.name}</span>
-                {pkg.badge ? (
+                {pkg.hasDiscount && pkg.discountLabel ? (
+                  <span className="rounded-full bg-[#DC2626] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+                    {pkg.discountPercent ? `${pkg.discountPercent}%` : "Offer"}
+                  </span>
+                ) : pkg.badge ? (
                   <span
                     className={cn(
                       "rounded-full px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide",
@@ -83,19 +90,47 @@ export function PricingInteractiveTiers({
       <div className="grid min-w-0 grid-cols-1 gap-5 md:grid-cols-2 md:gap-6">
         {packages.map((pkg) => {
           const isBest = Boolean(pkg.badge);
+          const hasDiscount = pkg.hasDiscount;
           const isMobileActive = showAllMobile || activeKey === pkg.key;
           return (
             <article
               key={pkg.key}
               className={cn(
-                "min-w-0 max-w-full flex-col justify-between rounded-2xl border p-4 sm:p-5 shadow-card transition-all md:flex md:rounded-[20px] md:p-7",
+                "relative min-w-0 max-w-full flex-col justify-between overflow-hidden rounded-2xl border p-4 shadow-card transition-all sm:p-5 md:flex md:rounded-[20px] md:p-7",
                 isBest
                   ? "border-primary bg-[#091C44] text-white shadow-elevated"
                   : "border-border bg-white text-foreground",
+                hasDiscount
+                  ? "border-l-[6px] border-l-[#DC2626] ring-2 ring-[#DC2626]/80 shadow-[0_18px_45px_-16px_rgba(220,38,38,0.36)]"
+                  : "",
                 isMobileActive ? "flex" : "hidden"
               )}
             >
               <div>
+                {hasDiscount ? (
+                  <div className="-ml-4 -mt-1 mb-4 flex flex-wrap items-center justify-between gap-2 sm:-ml-5 md:-ml-7">
+                    <div
+                      role="note"
+                      aria-label={
+                        pkg.savingsDisplay
+                          ? `Special discount offer: ${pkg.discountLabel}, save ${pkg.savingsDisplay}`
+                          : `Special discount offer: ${pkg.discountLabel}`
+                      }
+                      className="inline-flex max-w-full flex-wrap items-center gap-x-2.5 gap-y-1 rounded-r-full bg-gradient-to-r from-[#DC2626] via-[#E11D48] to-[#B91C1C] py-2 pl-4 pr-5 text-white shadow-[0_6px_18px_-4px_rgba(220,38,38,0.55)] sm:pl-5 md:pl-7"
+                    >
+                      <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider sm:text-[13px]">
+                        <Tag className="size-3.5 shrink-0" aria-hidden="true" />
+                        <span>{pkg.discountLabel}</span>
+                      </span>
+                      {pkg.savingsDisplay ? (
+                        <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-bold text-white">
+                          Save {pkg.savingsDisplay}
+                        </span>
+                      ) : null}
+                    </div>
+                  </div>
+                ) : null}
+
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span
                     className={cn(
@@ -134,29 +169,52 @@ export function PricingInteractiveTiers({
                 <div
                   className={cn(
                     "mt-5 rounded-xl border p-4",
-                    isBest
+                    hasDiscount
+                      ? isBest
+                        ? "border-[#F87171]/45 bg-white/10"
+                        : "border-[#FCA5A5] bg-[#FEF2F2]/65"
+                      : isBest
                       ? "border-white/15 bg-white/10"
                       : "border-border bg-[#FAF9F6]"
                   )}
                 >
                   {pkg.priceDisplay ? (
-                    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                      <p
-                        className={cn(
-                          "text-2xl font-extrabold tracking-tight sm:text-3xl",
-                          isBest ? "text-white" : "text-foreground"
-                        )}
-                      >
-                        {pkg.priceDisplay}
-                      </p>
-                      <span
-                        className={cn(
-                          "text-xs font-normal",
-                          isBest ? "text-slate-300" : "text-slate-600"
-                        )}
-                      >
-                        one-time fee
-                      </span>
+                    <div className="space-y-1.5">
+                      {hasDiscount && pkg.originalPriceDisplay ? (
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span
+                            className={cn(
+                              "text-sm font-semibold line-through decoration-2 decoration-[#EF4444]",
+                              isBest ? "text-slate-300" : "text-slate-500"
+                            )}
+                          >
+                            Was {pkg.originalPriceDisplay}
+                          </span>
+                          {pkg.savingsDisplay ? (
+                            <span className="inline-flex items-center rounded-full bg-[#DC2626] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white">
+                              Save {pkg.savingsDisplay}
+                            </span>
+                          ) : null}
+                        </div>
+                      ) : null}
+                      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                        <p
+                          className={cn(
+                            "text-2xl font-extrabold tracking-tight sm:text-3xl",
+                            isBest ? "text-white" : "text-foreground"
+                          )}
+                        >
+                          {pkg.priceDisplay}
+                        </p>
+                        <span
+                          className={cn(
+                            "text-xs font-normal",
+                            isBest ? "text-slate-300" : "text-slate-600"
+                          )}
+                        >
+                          one-time fee
+                        </span>
+                      </div>
                     </div>
                   ) : (
                     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
@@ -306,13 +364,26 @@ export function PricingInteractiveTiers({
             {packages.map((p, idx) => (
               <details
                 key={p.key}
-                open={idx === 2}
-                className="group rounded-xl border border-border bg-[#FAF9F6] px-4 py-1.5"
+                open={p.hasDiscount || idx === 2}
+                className={cn(
+                  "group rounded-xl border bg-[#FAF9F6] px-4 py-1.5",
+                  p.hasDiscount ? "border-[#DC2626]/70 border-l-4 border-l-[#DC2626]" : "border-border"
+                )}
               >
                 <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-3 font-semibold text-foreground [&::-webkit-details-marker]:hidden">
-                  <span>
-                    {p.name}
-                    {p.priceDisplay ? ` · ${p.priceDisplay}` : " · Custom"}
+                  <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <span>{p.name}</span>
+                    {p.hasDiscount && p.originalPriceDisplay ? (
+                      <span className="text-xs font-medium text-slate-500 line-through">
+                        {p.originalPriceDisplay}
+                      </span>
+                    ) : null}
+                    <span>{p.priceDisplay ? ` · ${p.priceDisplay}` : " · Custom"}</span>
+                    {p.hasDiscount && p.discountLabel ? (
+                      <span className="rounded-full bg-[#DC2626] px-2 py-0.5 text-[10px] font-bold uppercase text-white">
+                        {p.discountLabel}
+                      </span>
+                    ) : null}
                   </span>
                   <ChevronDown
                     className="size-4 shrink-0 text-slate-500 transition-transform group-open:rotate-180"
@@ -326,7 +397,9 @@ export function PricingInteractiveTiers({
                       <dd className="shrink-0 font-semibold text-foreground">
                         {row.values[p.key] === "Yes" || row.values[p.key] === "✓"
                           ? "Included ✓"
-                          : row.values[p.key] === "—" || !row.values[p.key] ? "Not included" : row.values[p.key]}
+                          : !row.values[p.key] || row.values[p.key] === "—" || row.values[p.key] === "-"
+                          ? "Not included"
+                          : row.values[p.key]}
                       </dd>
                     </div>
                   ))}
@@ -346,12 +419,45 @@ export function PricingInteractiveTiers({
                       key={p.key}
                       className="px-3 py-3 text-center font-semibold text-foreground"
                     >
-                      {p.name}
+                      <div className="inline-flex flex-col items-center gap-1">
+                        <span>{p.name}</span>
+                        {p.hasDiscount && p.discountLabel ? (
+                          <span className="rounded-full bg-[#DC2626] px-2 py-0.5 text-[10px] font-bold uppercase text-white">
+                            {p.discountLabel}
+                          </span>
+                        ) : null}
+                      </div>
                     </th>
                   ))}
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/70">
+                <tr className="bg-[#FAF9F6]/70">
+                  <td className="py-3 pr-4 font-semibold text-foreground">Development fee</td>
+                  {packages.map((p) => (
+                    <td key={p.key} className="px-3 py-3 text-center">
+                      {p.hasDiscount && p.originalPriceDisplay ? (
+                        <div className="flex flex-col items-center gap-0.5">
+                          <span className="text-xs text-slate-500 line-through">
+                            {p.originalPriceDisplay}
+                          </span>
+                          <span className="font-bold text-[#DC2626]">
+                            {p.priceDisplay || "Custom quote"}
+                          </span>
+                          {p.savingsDisplay ? (
+                            <span className="text-[11px] font-semibold text-[#DC2626]">
+                              Save {p.savingsDisplay}
+                            </span>
+                          ) : null}
+                        </div>
+                      ) : (
+                        <span className="font-semibold text-foreground">
+                          {p.priceDisplay || "Custom quote"}
+                        </span>
+                      )}
+                    </td>
+                  ))}
+                </tr>
                 {comparisonRows.map((row) => (
                   <tr key={row.label}>
                     <td className="py-3 pr-4 font-medium text-foreground">

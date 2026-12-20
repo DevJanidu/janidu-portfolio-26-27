@@ -4,20 +4,14 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Menu, Snowflake, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { navLinks, profile } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 
 export function Navbar({
   showReviewsNav = false,
-  snowfallAvailable = false,
-  snowOn = false,
-  onToggleSnow,
 }: {
   showReviewsNav?: boolean;
-  snowfallAvailable?: boolean;
-  snowOn?: boolean;
-  onToggleSnow?: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
@@ -131,22 +125,6 @@ export function Navbar({
           </ul>
 
           <div className="space-y-3 border-t border-border pt-4">
-            {snowfallAvailable && onToggleSnow ? (
-              <button
-                type="button"
-                onClick={onToggleSnow}
-                className="flex min-h-[48px] w-full items-center justify-between rounded-xl border border-border bg-background px-4 text-base font-medium text-foreground transition-transform active:scale-[0.99]"
-              >
-                <span className="inline-flex items-center gap-2">
-                  <Snowflake className="size-4 text-primary" aria-hidden="true" />
-                  Winter snow effect
-                </span>
-                <span className="text-sm font-semibold text-primary">
-                  {snowOn ? "On" : "Off"}
-                </span>
-              </button>
-            ) : null}
-
             <Button asChild size="lg" className="h-12 w-full rounded-xl text-base font-semibold">
               <Link href="/#contact" onClick={() => setOpen(false)}>
                 Start a project

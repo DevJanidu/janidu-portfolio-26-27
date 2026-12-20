@@ -206,7 +206,7 @@ export const brochureStyles = StyleSheet.create({
   },
   matrixCellLabel: {
     width: "34%",
-    paddingVertical: 5.2,
+    paddingVertical: 4.3,
     paddingHorizontal: 10,
     fontSize: 7.8,
     fontWeight: 600,
@@ -214,14 +214,14 @@ export const brochureStyles = StyleSheet.create({
   },
   matrixCellVal: {
     width: "16.5%",
-    paddingVertical: 5.2,
+    paddingVertical: 4.3,
     paddingHorizontal: 4,
     alignItems: "center",
     justifyContent: "center",
   },
   matrixCellValBest: {
     width: "16.5%",
-    paddingVertical: 5.2,
+    paddingVertical: 4.3,
     paddingHorizontal: 4,
     borderLeftWidth: 1,
     borderRightWidth: 1,
@@ -300,7 +300,7 @@ export const brochureStyles = StyleSheet.create({
     borderColor: "#E2E8F0",
     borderRadius: 12,
     overflow: "hidden",
-    marginBottom: 12,
+    marginBottom: 10,
   },
   pkgHeadNavy: {
     backgroundColor: "#0A1A3F",

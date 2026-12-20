@@ -16,6 +16,7 @@ import {
   renderToBuffer,
 } from "@react-pdf/renderer";
 import {
+  computeDiscountDetails,
   formatBrokerSymbolPrice,
   isMarketStartingPrice,
   resolvePackageDefinitions,
@@ -147,6 +148,8 @@ function PackageDetailCard({
   premiumCompareLabel,
   deltaBadge,
   showSeoHighlight,
+  discountBadge,
+  wasPriceDisplay,
 }: {
   pkg: PackageDefinition;
   priceDisplay: string;
@@ -158,6 +161,8 @@ function PackageDetailCard({
   premiumCompareLabel?: string;
   deltaBadge?: string | null;
   showSeoHighlight?: boolean;
+  discountBadge?: string | null;
+  wasPriceDisplay?: string | null;
 }) {
   const headerContent = (
     <>
@@ -167,10 +172,22 @@ function PackageDetailCard({
         <Text style={s.pkgBestForWhite}>Best for: {pkg.bestFor}</Text>
       </View>
       <View style={s.pkgPriceRight}>
-        {pkg.badge ? (
-          <View style={s.bestPill}>
-            <Text style={s.bestPillText}>{pkg.badge}</Text>
-          </View>
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "flex-end", gap: 4 }}>
+          {discountBadge ? (
+            <View style={{ backgroundColor: "#DC2626", borderRadius: 99, paddingHorizontal: 6, paddingVertical: 1.5, marginBottom: 2 }}>
+              <Text style={{ fontSize: 6, fontWeight: 700, color: "#FFFFFF" }}>{discountBadge}</Text>
+            </View>
+          ) : null}
+          {pkg.badge ? (
+            <View style={s.bestPill}>
+              <Text style={s.bestPillText}>{pkg.badge}</Text>
+            </View>
+          ) : null}
+        </View>
+        {wasPriceDisplay ? (
+          <Text style={{ fontSize: 7.5, color: "#FCA5A5", textDecoration: "line-through" }}>
+            Was {wasPriceDisplay}
+          </Text>
         ) : null}
         <Text style={s.pkgPriceMain}>{isFrom ? `From ${priceDisplay}` : priceDisplay}</Text>
         <Text style={s.pkgPriceSub}>
@@ -187,7 +204,7 @@ function PackageDetailCard({
   );
 
   return (
-    <View style={s.pkgCard} wrap={false}>
+    <View style={discountBadge ? [s.pkgCard, { borderLeftWidth: 4, borderLeftColor: "#DC2626" }] : s.pkgCard} wrap={false}>
       {useGradientHeader ? (
         <View style={s.pkgHeadGrad}>
           <GradBackdrop id={`pkgGrad_${pkg.key}`} width={540} height={80} />
@@ -295,6 +312,22 @@ function WebsitePackagesDocument({ input }: { input: WebsitePackagesPdfInput }) 
   const isBizFrom = isMarketStartingPrice(input.pricing, "business_website", input.market);
   const isPremFrom = isMarketStartingPrice(input.pricing, "premium_website", input.market);
 
+  const fmtDiscountInfo = (tier: "single_page" | "business_website" | "premium_website" | "custom_system", raw: number | null) => {
+    const d = computeDiscountDetails({
+      currentPrice: raw,
+      discount: input.pricing.packageDiscounts?.[tier]?.[input.market],
+    });
+    if (!d.hasDiscount) return { badge: null as string | null, was: null as string | null };
+    const saved = d.savingsAmount ? formatBrokerSymbolPrice(d.savingsAmount, input.market) : null;
+    const badge = saved ? `${d.label} · Save ${saved}` : d.label;
+    const was = d.originalPrice ? formatBrokerSymbolPrice(d.originalPrice, input.market) : null;
+    return { badge, was };
+  };
+  const dSingle = fmtDiscountInfo("single_page", pSingleRaw);
+  const dBiz = fmtDiscountInfo("business_website", pBizRaw);
+  const dPrem = fmtDiscountInfo("premium_website", pPremRaw);
+  const dCustom = fmtDiscountInfo("custom_system", null);
+
   const deltaNum =
     typeof pPremRaw === "number" && typeof pBizRaw === "number" && pPremRaw > pBizRaw
       ? pPremRaw - pBizRaw
@@ -385,18 +418,25 @@ function WebsitePackagesDocument({ input }: { input: WebsitePackagesPdfInput }) 
           <View style={s.matrixFeeRow}>
             <Text style={s.matrixCellLabel}>Development fee</Text>
             <View style={s.matrixCellVal}>
+              {dSingle.badge ? <Text style={{ fontSize: 6.2, fontWeight: 700, color: "#DC2626", marginBottom: 1 }}>{dSingle.badge}</Text> : null}
+              {dSingle.was ? <Text style={{ fontSize: 7, color: "#64748B", textDecoration: "line-through" }}>{dSingle.was}</Text> : null}
               <Text style={s.feeVal}>{pSingle}</Text>
             </View>
             <View style={s.matrixCellVal}>
+              {dBiz.badge ? <Text style={{ fontSize: 6.2, fontWeight: 700, color: "#DC2626", marginBottom: 1 }}>{dBiz.badge}</Text> : null}
+              {dBiz.was ? <Text style={{ fontSize: 7, color: "#64748B", textDecoration: "line-through" }}>{dBiz.was}</Text> : null}
               {isBizFrom && pBiz !== "Custom quote" ? <Text style={s.feeFrom}>FROM</Text> : null}
               <Text style={s.feeVal}>{pBiz}</Text>
             </View>
             <View style={s.matrixCellValBest}>
+              {dPrem.badge ? <Text style={{ fontSize: 6.2, fontWeight: 700, color: "#DC2626", marginBottom: 1 }}>{dPrem.badge}</Text> : null}
+              {dPrem.was ? <Text style={{ fontSize: 7, color: "#64748B", textDecoration: "line-through" }}>{dPrem.was}</Text> : null}
               {isPremFrom && pPrem !== "Custom quote" ? <Text style={s.feeFrom}>FROM</Text> : null}
               <Text style={s.feeValBest}>{pPrem}</Text>
               {deltaStr ? <Text style={s.feeDelta}>+{deltaStr} vs Business</Text> : null}
             </View>
             <View style={s.matrixCellVal}>
+              {dCustom.badge ? <Text style={{ fontSize: 6.2, fontWeight: 700, color: "#DC2626", marginBottom: 1 }}>{dCustom.badge}</Text> : null}
               <Text style={s.feeVal}>Custom quote</Text>
             </View>
           </View>
@@ -427,10 +467,12 @@ function WebsitePackagesDocument({ input }: { input: WebsitePackagesPdfInput }) 
           For businesses that want a polished website without managing its content.
         </Text>
 
-        <PackageDetailCard pkg={single} priceDisplay={pSingle} isFrom={false} />
+        <PackageDetailCard pkg={single} priceDisplay={pSingle} isFrom={false} discountBadge={dSingle.badge} wasPriceDisplay={dSingle.was} />
         <PackageDetailCard
           pkg={business}
           priceDisplay={pBiz}
+          discountBadge={dBiz.badge}
+          wasPriceDisplay={dBiz.was}
           isFrom={isBizFrom && pBiz !== "Custom quote"}
           upgradeNote={
             deltaStr
@@ -447,6 +489,8 @@ function WebsitePackagesDocument({ input }: { input: WebsitePackagesPdfInput }) 
         <PackageDetailCard
           pkg={premium}
           priceDisplay={pPrem}
+          discountBadge={dPrem.badge}
+          wasPriceDisplay={dPrem.was}
           isFrom={isPremFrom && pPrem !== "Custom quote"}
           useGradientHeader
           showBusinessVsPremium
@@ -455,7 +499,7 @@ function WebsitePackagesDocument({ input }: { input: WebsitePackagesPdfInput }) 
           deltaBadge={deltaStr ? `+ ${deltaStr}` : null}
           showSeoHighlight
         />
-        <PackageDetailCard pkg={custom} priceDisplay="Custom quote" isFrom={false} />
+        <PackageDetailCard pkg={custom} priceDisplay="Custom quote" isFrom={false} discountBadge={dCustom.badge} />
         <PageFooter leftText={commonFooter} pageNum="03 / 04" />
       </Page>
 

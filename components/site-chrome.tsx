@@ -1,9 +1,9 @@
-﻿"use client";
+"use client";
 
 import { usePathname } from "next/navigation";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
-import { SnowfallEffect, useSnowToggle } from "@/components/snowfall-effect";
+import { SnowfallEffect } from "@/components/snowfall-effect";
 import {
   SiteContactProvider,
   type SiteContactInfo,
@@ -28,7 +28,6 @@ export function SiteChrome({
   const isChromeless = CHROMELESS_PREFIXES.some(
     (prefix) => pathname === prefix || pathname?.startsWith(`${prefix}/`)
   );
-  const snow = useSnowToggle(snowfallEnabled);
 
   if (isChromeless) {
     return <>{children}</>;
@@ -36,27 +35,16 @@ export function SiteChrome({
 
   return (
     <SiteContactProvider value={contact}>
-      {snow.enabled ? <SnowfallEffect enabled={snow.enabled} /> : null}
+      <SnowfallEffect enabled={snowfallEnabled} />
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-primary focus:px-4 focus:py-2.5 focus:text-sm focus:font-medium focus:text-primary-foreground"
       >
         Skip to main content
       </a>
-      <Navbar
-        showReviewsNav={showReviewsNav}
-        snowfallAvailable={snowfallEnabled}
-        snowOn={snow.enabled}
-        onToggleSnow={snow.toggle}
-      />
+      <Navbar showReviewsNav={showReviewsNav} />
       <main id="main-content">{children}</main>
-      <Footer
-        showReviewsNav={showReviewsNav}
-        verifiedSocials={verifiedSocials}
-        snowfallAvailable={snowfallEnabled}
-        snowOn={snow.enabled}
-        onToggleSnow={snow.toggle}
-      />
+      <Footer showReviewsNav={showReviewsNav} verifiedSocials={verifiedSocials} />
     </SiteContactProvider>
   );
 }

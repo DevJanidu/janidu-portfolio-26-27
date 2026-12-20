@@ -11,6 +11,7 @@ import {
   Layers,
   Scissors,
   Sparkles,
+  Tag,
   UtensilsCrossed,
   type LucideIcon,
 } from "lucide-react";
@@ -329,15 +330,47 @@ export default async function ServicesOverviewPage() {
                 return (
                   <div
                     key={svc.id}
-                    className="flex flex-col justify-between space-y-5 rounded-2xl border border-border bg-[#FAF9F6] p-5 md:rounded-[20px] md:p-6"
+                    className={cn(
+                      "relative flex flex-col justify-between space-y-5 overflow-hidden rounded-2xl border p-5 md:rounded-[20px] md:p-6",
+                      offer.hasDiscount
+                        ? "border-[#DC2626]/50 border-l-[6px] border-l-[#DC2626] bg-white ring-1 ring-[#DC2626]/40 shadow-card"
+                        : "border-border bg-[#FAF9F6]"
+                    )}
                   >
                     <div className="space-y-3">
+                      {offer.hasDiscount && offer.discountLabel ? (
+                        <div className="-ml-5 -mt-1 flex flex-wrap items-center gap-2 md:-ml-6">
+                          <div className="inline-flex flex-wrap items-center gap-2 rounded-r-full bg-gradient-to-r from-[#DC2626] to-[#B91C1C] py-1.5 pl-5 pr-4 text-xs font-extrabold uppercase tracking-wider text-white md:pl-6">
+                            <Tag className="size-3.5 shrink-0" aria-hidden="true" />
+                            <span>{offer.discountLabel}</span>
+                            {offer.savingsDisplay ? (
+                              <span className="rounded-full bg-white/20 px-2 py-0.5 text-[11px] font-bold">
+                                Save {offer.savingsDisplay}
+                              </span>
+                            ) : null}
+                          </div>
+                        </div>
+                      ) : null}
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <h3 className="type-h3 text-foreground">{svc.name}</h3>
                         {formattedPrice ? (
-                          <span className="shrink-0 rounded-full bg-accent px-3 py-1 text-xs font-bold text-primary">
-                            {formattedPrice}
-                          </span>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {offer.hasDiscount && offer.originalPriceDisplay ? (
+                              <span className="text-xs font-semibold text-slate-500 line-through">
+                                {offer.originalPriceDisplay}
+                              </span>
+                            ) : null}
+                            <span
+                              className={cn(
+                                "shrink-0 rounded-full px-3 py-1 text-xs font-bold",
+                                offer.hasDiscount
+                                  ? "bg-[#DC2626] text-white"
+                                  : "bg-accent text-primary"
+                              )}
+                            >
+                              {formattedPrice}
+                            </span>
+                          </div>
                         ) : (
                           <span className="shrink-0 rounded-full border border-border bg-white px-3 py-1 text-xs font-semibold text-slate-700">
                             Custom quote

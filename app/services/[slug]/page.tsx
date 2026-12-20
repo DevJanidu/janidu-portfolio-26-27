@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { ArrowLeft, ArrowRight, Check, ChevronRight, ExternalLink } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronRight, ExternalLink, Tag } from "lucide-react";
 import { getServicePillarBySlug, profile, SERVICE_PILLARS } from "@/lib/data";
 import { getPublicProjects, getPublicRegionalPricing, getPublicServices } from "@/lib/cms/queries";
 import { getPriceRegion, resolveServiceRegionalOffer } from "@/lib/pricing/regions";
@@ -128,21 +128,42 @@ export default async function ServicePillarPage({
               Available {pillar.title} Offerings
             </h2>
             <div className="grid gap-5 md:grid-cols-2">
-              {matchingDbServices.map((svc) => (
+              {matchingDbServices.map((svc) => {
+                const resolved = resolveServiceRegionalOffer(svc, regionalPricing, priceRegion);
+                return (
                 <article
                   key={svc.id}
-                  className="flex flex-col justify-between rounded-2xl border border-border bg-surface p-6 space-y-4"
+                  className={
+                    resolved.hasDiscount
+                      ? "relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#DC2626]/50 border-l-[6px] border-l-[#DC2626] bg-white p-6 space-y-4 ring-1 ring-[#DC2626]/35"
+                      : "flex flex-col justify-between rounded-2xl border border-border bg-surface p-6 space-y-4"
+                  }
                 >
                   <div>
+                    {resolved.hasDiscount && resolved.discountLabel ? (
+                      <div className="-ml-6 mb-3 inline-flex flex-wrap items-center gap-2 rounded-r-full bg-gradient-to-r from-[#DC2626] to-[#B91C1C] py-1.5 pl-6 pr-4 text-xs font-extrabold uppercase tracking-wider text-white">
+                        <Tag className="size-3.5 shrink-0" aria-hidden="true" />
+                        <span>{resolved.discountLabel}</span>
+                        {resolved.savingsDisplay ? (
+                          <span className="rounded-full bg-white/20 px-2 py-0.5 text-[11px] font-bold">
+                            Save {resolved.savingsDisplay}
+                          </span>
+                        ) : null}
+                      </div>
+                    ) : null}
                     <h3 className="text-lg font-semibold text-foreground">{svc.name}</h3>
-                    {(() => {
-                      const resolved = resolveServiceRegionalOffer(svc, regionalPricing, priceRegion);
-                      return resolved.priceDisplay ? (
-                        <p className="mt-1 text-sm font-semibold text-primary">
+                    {resolved.priceDisplay ? (
+                      <p className="mt-1 flex flex-wrap items-center gap-2 text-sm font-semibold">
+                        {resolved.hasDiscount && resolved.originalPriceDisplay ? (
+                          <span className="text-slate-500 line-through">
+                            Was {resolved.originalPriceDisplay}
+                          </span>
+                        ) : null}
+                        <span className={resolved.hasDiscount ? "text-[#DC2626]" : "text-primary"}>
                           {resolved.priceDisplay}
-                        </p>
-                      ) : null;
-                    })()}
+                        </span>
+                      </p>
+                    ) : null}
                     {svc.deliveryEstimate && (
                       <p className="mt-0.5 text-xs text-muted-foreground">
                         Estimated delivery: {svc.deliveryEstimate}
@@ -170,7 +191,8 @@ export default async function ServicePillarPage({
                     </Button>
                   </div>
                 </article>
-              ))}
+                );
+              })}
             </div>
           </section>
         )}

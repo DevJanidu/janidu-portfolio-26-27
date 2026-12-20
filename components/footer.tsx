@@ -1,5 +1,5 @@
 ﻿import Link from "next/link";
-import { ArrowUpRight, ChevronDown, Linkedin, Snowflake } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Linkedin } from "lucide-react";
 import { profile } from "@/lib/data";
 import { useSiteContact } from "@/components/site-contact-context";
 
@@ -16,15 +16,9 @@ const exploreLinks = [
 export function Footer({
   showReviewsNav = false,
   verifiedSocials = [],
-  snowfallAvailable = false,
-  snowOn = false,
-  onToggleSnow,
 }: {
   showReviewsNav?: boolean;
   verifiedSocials?: Array<{ label: string; url: string }>;
-  snowfallAvailable?: boolean;
-  snowOn?: boolean;
-  onToggleSnow?: () => void;
 }) {
   const { whatsapp, whatsappHref } = useSiteContact();
   const year = new Date().getFullYear();
@@ -44,16 +38,6 @@ export function Footer({
             <p className="type-small prose-width mt-2 text-slate-700">
               {profile.clientMarkets}
             </p>
-            {snowfallAvailable && onToggleSnow ? (
-              <button
-                type="button"
-                onClick={onToggleSnow}
-                className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-border bg-background px-3.5 text-sm font-medium text-foreground transition-transform hover:bg-secondary active:scale-[0.98]"
-              >
-                <Snowflake className="size-4 text-primary" aria-hidden="true" />
-                <span>Winter snow: {snowOn ? "On" : "Off"}</span>
-              </button>
-            ) : null}
           </div>
 
           {/* Explore: accordion on mobile, always expanded column on md+ */}

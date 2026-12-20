@@ -80,6 +80,21 @@ export interface ComparisonMatrixRow {
   values: Record<PackageTierKey, string>;
 }
 
+export interface PackageDiscountOffer {
+  enabled: boolean;
+  originalPrice: number | null;
+  discountPercent?: number | null;
+  label?: string;
+}
+
+export interface ComputedDiscountDetails {
+  hasDiscount: boolean;
+  originalPrice: number | null;
+  savingsAmount: number | null;
+  discountPercent: number | null;
+  label: string | null;
+}
+
 export interface PackageDefinition {
   key: PackageTierKey;
   code: string;
@@ -98,6 +113,7 @@ export interface RegionalPricingConfig {
   packages: Record<PackageTierKey, RegionalPackagePriceMap>;
   startingFromMarkets?: Partial<Record<PackageTierKey, MarketCode[]>>;
   packageOverrides?: Partial<Record<PackageTierKey, Partial<PackageDefinition>>>;
+  packageDiscounts?: Partial<Record<PackageTierKey, Partial<Record<MarketCode, PackageDiscountOffer>>>>;
   comparisonRows?: ComparisonMatrixRow[];
   hostingNote?: string;
   maintenanceNote?: string;
@@ -297,6 +313,124 @@ function sanitizePackageOverrides(
   return Object.keys(out).length > 0 ? out : undefined;
 }
 
+function sanitizePackageDiscounts(
+  raw: unknown
+): RegionalPricingConfig["packageDiscounts"] {
+  if (!raw || typeof raw !== "object") return undefined;
+  const obj = raw as Record<string, unknown>;
+  const out: NonNullable<RegionalPricingConfig["packageDiscounts"]> = {};
+  for (const tier of [
+    "single_page",
+    "business_website",
+    "premium_website",
+    "custom_system",
+  ] as PackageTierKey[]) {
+    const tierObj = obj[tier];
+    if (!tierObj || typeof tierObj !== "object") continue;
+    const tRec = tierObj as Record<string, unknown>;
+    const marketMap: Partial<Record<MarketCode, PackageDiscountOffer>> = {};
+    for (const m of ["LK", "AU", "US", "GB"] as MarketCode[]) {
+      const entry = tRec[m];
+      if (!entry || typeof entry !== "object") continue;
+      const e = entry as Record<string, unknown>;
+      const enabled = Boolean(e.enabled);
+      let originalPrice: number | null = null;
+      if (typeof e.originalPrice === "number" && Number.isFinite(e.originalPrice) && e.originalPrice > 0) {
+        originalPrice = Math.round(e.originalPrice);
+      } else if (typeof e.originalPrice === "string" && e.originalPrice.trim() !== "") {
+        const parsed = Number(e.originalPrice.replace(/,/g, ""));
+        if (Number.isFinite(parsed) && parsed > 0) originalPrice = Math.round(parsed);
+      }
+      let discountPercent: number | null = null;
+      if (typeof e.discountPercent === "number" && Number.isFinite(e.discountPercent) && e.discountPercent > 0 && e.discountPercent < 100) {
+        discountPercent = Math.round(e.discountPercent);
+      } else if (typeof e.discountPercent === "string" && e.discountPercent.trim() !== "") {
+        const parsed = Number(e.discountPercent.replace(/[^0-9.]/g, ""));
+        if (Number.isFinite(parsed) && parsed > 0 && parsed < 100) discountPercent = Math.round(parsed);
+      }
+      const label = typeof e.label === "string" && e.label.trim() ? e.label.trim().slice(0, 48) : undefined;
+      if (enabled || originalPrice !== null || discountPercent !== null || label) {
+        marketMap[m] = {
+          enabled,
+          originalPrice,
+          ...(discountPercent !== null ? { discountPercent } : {}),
+          ...(label ? { label } : {}),
+        };
+      }
+    }
+    if (Object.keys(marketMap).length > 0) {
+      out[tier] = marketMap;
+    }
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+
+export function computeDiscountDetails(params: {
+  currentPrice: number | null;
+  discount?: PackageDiscountOffer | null;
+}): ComputedDiscountDetails {
+  const d = params.discount;
+  const current = params.currentPrice;
+  if (!d || !d.enabled) {
+    return {
+      hasDiscount: false,
+      originalPrice: null,
+      savingsAmount: null,
+      discountPercent: null,
+      label: null,
+    };
+  }
+
+  const orig = typeof d.originalPrice === "number" && Number.isFinite(d.originalPrice) && d.originalPrice > 0
+    ? Math.round(d.originalPrice)
+    : null;
+
+  if (typeof current === "number" && Number.isFinite(current) && current > 0 && orig && orig > current) {
+    const savingsAmount = orig - current;
+    const autoPct = Math.max(1, Math.min(99, Math.round((savingsAmount / orig) * 100)));
+    const pct =
+      typeof d.discountPercent === "number" && d.discountPercent > 0 && d.discountPercent < 100
+        ? Math.round(d.discountPercent)
+        : autoPct;
+    return {
+      hasDiscount: true,
+      originalPrice: orig,
+      savingsAmount,
+      discountPercent: pct,
+      label: d.label?.trim() || `${pct}% OFF`,
+    };
+  }
+
+  if (typeof d.discountPercent === "number" && d.discountPercent > 0 && d.discountPercent < 100) {
+    const pct = Math.round(d.discountPercent);
+    return {
+      hasDiscount: true,
+      originalPrice: null,
+      savingsAmount: null,
+      discountPercent: pct,
+      label: d.label?.trim() || `${pct}% OFF`,
+    };
+  }
+
+  if (d.label?.trim()) {
+    return {
+      hasDiscount: true,
+      originalPrice: null,
+      savingsAmount: null,
+      discountPercent: null,
+      label: d.label.trim(),
+    };
+  }
+
+  return {
+    hasDiscount: false,
+    originalPrice: null,
+    savingsAmount: null,
+    discountPercent: null,
+    label: null,
+  };
+}
+
 function sanitizeComparisonRows(raw: unknown): ComparisonMatrixRow[] | undefined {
   if (!Array.isArray(raw)) return undefined;
   const rows: ComparisonMatrixRow[] = [];
@@ -365,6 +499,9 @@ export function sanitizeRegionalPricingConfig(
 
   const po = sanitizePackageOverrides(obj.packageOverrides);
   if (po) base.packageOverrides = po;
+
+  const pd = sanitizePackageDiscounts(obj.packageDiscounts);
+  if (pd) base.packageDiscounts = pd;
 
   const cr = sanitizeComparisonRows(obj.comparisonRows);
   if (cr) base.comparisonRows = cr;

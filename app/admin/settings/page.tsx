@@ -2,12 +2,14 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { ShieldCheck, Save, LogOut, Loader2, Laptop, Globe, Plus, Trash2, Snowflake } from "lucide-react";
+import { ShieldCheck, Save, LogOut, Loader2, Laptop, Globe, Plus, Trash2, Snowflake, Tag } from "lucide-react";
 import {
+  computeDiscountDetails,
   DEFAULT_REGIONAL_PRICING,
   MARKET_LIST,
   PACKAGE_DEFINITIONS,
   type MarketCode,
+  type PackageDiscountOffer,
   type PackageTierKey,
   type RegionalPricingConfig,
 } from "@/lib/regional-pricing";
@@ -50,6 +52,7 @@ export default function AdminSettingsPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [togglingSnowfall, setTogglingSnowfall] = useState(false);
+  const [activeDiscountTier, setActiveDiscountTier] = useState<PackageTierKey>("premium_website");
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -123,6 +126,74 @@ export default function AdminSettingsPage() {
           [tier]: {
             ...settings.regionalPricingJson.packages[tier],
             [market]: nextVal,
+          },
+        },
+      },
+    });
+  }
+
+  function updateDiscount(
+    tier: PackageTierKey,
+    market: MarketCode,
+    patch: Partial<PackageDiscountOffer>
+  ) {
+    if (!settings) return;
+    const prevTier = settings.regionalPricingJson.packageDiscounts?.[tier] || {};
+    const prevMarket: PackageDiscountOffer = prevTier[market] || {
+      enabled: false,
+      originalPrice: null,
+      discountPercent: null,
+    };
+    const merged: PackageDiscountOffer = { ...prevMarket, ...patch };
+    const currentNow = settings.regionalPricingJson.packages[tier]?.[market] ?? null;
+
+    if (
+      patch.originalPrice !== undefined &&
+      patch.discountPercent === undefined &&
+      typeof currentNow === "number" &&
+      currentNow > 0 &&
+      typeof merged.originalPrice === "number" &&
+      merged.originalPrice > currentNow
+    ) {
+      merged.discountPercent = Math.max(
+        1,
+        Math.min(99, Math.round(((merged.originalPrice - currentNow) / merged.originalPrice) * 100))
+      );
+    }
+
+    setSettings({
+      ...settings,
+      regionalPricingJson: {
+        ...settings.regionalPricingJson,
+        packageDiscounts: {
+          ...(settings.regionalPricingJson.packageDiscounts || {}),
+          [tier]: {
+            ...prevTier,
+            [market]: merged,
+          },
+        },
+      },
+    });
+  }
+
+  function applyDiscountPercentToPrice(tier: PackageTierKey, market: MarketCode) {
+    if (!settings) return;
+    const disc = settings.regionalPricingJson.packageDiscounts?.[tier]?.[market];
+    const orig = disc?.originalPrice;
+    const pct = disc?.discountPercent;
+    if (typeof orig !== "number" || orig <= 0 || typeof pct !== "number" || pct <= 0 || pct >= 100) {
+      return;
+    }
+    const newOfferPrice = Math.max(1, Math.round(orig * (1 - pct / 100)));
+    setSettings({
+      ...settings,
+      regionalPricingJson: {
+        ...settings.regionalPricingJson,
+        packages: {
+          ...settings.regionalPricingJson.packages,
+          [tier]: {
+            ...settings.regionalPricingJson.packages[tier],
+            [market]: newOfferPrice,
           },
         },
       },
@@ -479,6 +550,231 @@ export default function AdminSettingsPage() {
                 ))}
               </tbody>
             </table>
+          </div>
+
+          {/* Discount Offers (Red Side-Band Package Highlights) */}
+          <div className="pt-4 border-t border-neutral-100 dark:border-neutral-800 space-y-4">
+            <div>
+              <div className="flex items-center gap-2">
+                <Tag className="h-4 w-4 text-red-600" />
+                <h3 className="text-sm font-semibold">Discount Offers (Red Side Band Highlight)</h3>
+              </div>
+              <p className="text-xs text-neutral-500 mt-1">
+                Highlight any package per region with a red side band showing the percentage off, saved amount, and crossed-out original price.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {PACKAGE_DEFINITIONS.map((pkg) => {
+                const activeCount = MARKET_LIST.filter(
+                  (m) => settings.regionalPricingJson.packageDiscounts?.[pkg.key]?.[m.code]?.enabled
+                ).length;
+                const selected = activeDiscountTier === pkg.key;
+                return (
+                  <button
+                    key={pkg.key}
+                    type="button"
+                    onClick={() => setActiveDiscountTier(pkg.key)}
+                    className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                      selected
+                        ? "border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-neutral-900"
+                        : "border-neutral-200 bg-neutral-50 text-neutral-700 hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-300"
+                    }`}
+                  >
+                    <span>{pkg.name}</span>
+                    {activeCount > 0 ? (
+                      <span className="rounded-full bg-red-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                        {activeCount}
+                      </span>
+                    ) : null}
+                  </button>
+                );
+              })}
+            </div>
+
+            {(() => {
+              const selectedPkg =
+                PACKAGE_DEFINITIONS.find((p) => p.key === activeDiscountTier) ||
+                PACKAGE_DEFINITIONS[2];
+              return (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {MARKET_LIST.map((m) => {
+                    const currentNow =
+                      settings.regionalPricingJson.packages[selectedPkg.key]?.[m.code] ?? null;
+                    const disc: PackageDiscountOffer =
+                      settings.regionalPricingJson.packageDiscounts?.[selectedPkg.key]?.[m.code] || {
+                        enabled: false,
+                        originalPrice: null,
+                        discountPercent: null,
+                        label: "",
+                      };
+                    const preview = computeDiscountDetails({
+                      currentPrice: currentNow,
+                      discount: disc,
+                    });
+                    const fmt = (n: number | null) =>
+                      typeof n === "number" && n > 0
+                        ? `${m.currencyDisplayPrefix}${new Intl.NumberFormat("en-US", {
+                            maximumFractionDigits: 0,
+                          }).format(n)}`
+                        : null;
+
+                    return (
+                      <div
+                        key={m.code}
+                        className={`rounded-xl border p-3.5 space-y-3 transition-colors ${
+                          disc.enabled
+                            ? "border-red-300 border-l-4 border-l-red-600 bg-red-50/40 dark:border-red-900/60 dark:bg-red-950/15"
+                            : "border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-950"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div>
+                            <p className="text-xs font-semibold">
+                              {m.name} ({m.currency})
+                            </p>
+                            <p className="text-[11px] text-neutral-500">
+                              {selectedPkg.alwaysCustomQuote
+                                ? "Custom quote package"
+                                : currentNow
+                                ? `Current selling price: ${fmt(currentNow)}`
+                                : "No price set"}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateDiscount(selectedPkg.key, m.code, {
+                                enabled: !disc.enabled,
+                              })
+                            }
+                            className={`rounded-full px-3 py-1 text-[11px] font-semibold transition-colors ${
+                              disc.enabled
+                                ? "bg-red-600 text-white"
+                                : "bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300"
+                            }`}
+                          >
+                            {disc.enabled ? "Offer Active" : "Turn On"}
+                          </button>
+                        </div>
+
+                        {disc.enabled ? (
+                          <div className="space-y-2.5 pt-1">
+                            {!selectedPkg.alwaysCustomQuote ? (
+                              <div className="grid grid-cols-2 gap-2">
+                                <div>
+                                  <label className="block text-[11px] font-medium text-neutral-600 dark:text-neutral-400 mb-1">
+                                    Was / Original Price ({m.currency})
+                                  </label>
+                                  <input
+                                    type="text"
+                                    inputMode="numeric"
+                                    value={disc.originalPrice ?? ""}
+                                    onChange={(e) => {
+                                      const c = e.target.value.replace(/[^0-9]/g, "");
+                                      updateDiscount(selectedPkg.key, m.code, {
+                                        originalPrice: c ? Number(c) : null,
+                                      });
+                                    }}
+                                    placeholder="e.g. 79900"
+                                    className="w-full rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-2.5 py-1.5 text-xs"
+                                  />
+                                </div>
+                                <div>
+                                  <label className="block text-[11px] font-medium text-neutral-600 dark:text-neutral-400 mb-1">
+                                    Offer / Now Price ({m.currency})
+                                  </label>
+                                  <input
+                                    type="text"
+                                    inputMode="numeric"
+                                    value={currentNow ?? ""}
+                                    onChange={(e) => updatePrice(selectedPkg.key, m.code, e.target.value)}
+                                    placeholder="e.g. 59900"
+                                    className="w-full rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-2.5 py-1.5 text-xs"
+                                  />
+                                </div>
+                              </div>
+                            ) : null}
+
+                            <div className="grid grid-cols-2 gap-2">
+                              <div>
+                                <label className="block text-[11px] font-medium text-neutral-600 dark:text-neutral-400 mb-1">
+                                  Discount % (optional override)
+                                </label>
+                                <div className="flex gap-1">
+                                  <input
+                                    type="text"
+                                    inputMode="numeric"
+                                    value={disc.discountPercent ?? ""}
+                                    onChange={(e) => {
+                                      const c = e.target.value.replace(/[^0-9]/g, "");
+                                      const n = c ? Math.min(99, Math.max(1, Number(c))) : null;
+                                      updateDiscount(selectedPkg.key, m.code, {
+                                        discountPercent: n,
+                                      });
+                                    }}
+                                    placeholder="e.g. 25"
+                                    className="w-full rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-2.5 py-1.5 text-xs"
+                                  />
+                                  {!selectedPkg.alwaysCustomQuote &&
+                                  disc.originalPrice &&
+                                  disc.discountPercent ? (
+                                    <button
+                                      type="button"
+                                      onClick={() => applyDiscountPercentToPrice(selectedPkg.key, m.code)}
+                                      className="shrink-0 rounded-lg border border-neutral-300 bg-white px-2 py-1 text-[10px] font-semibold text-neutral-700 hover:bg-neutral-100"
+                                      title="Calculate Now Price from Was Price and %"
+                                    >
+                                      Apply
+                                    </button>
+                                  ) : null}
+                                </div>
+                              </div>
+                              <div>
+                                <label className="block text-[11px] font-medium text-neutral-600 dark:text-neutral-400 mb-1">
+                                  Badge Text (auto if blank)
+                                </label>
+                                <input
+                                  type="text"
+                                  value={disc.label || ""}
+                                  onChange={(e) =>
+                                    updateDiscount(selectedPkg.key, m.code, {
+                                      label: e.target.value,
+                                    })
+                                  }
+                                  placeholder="e.g. 25% OFF"
+                                  className="w-full rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-2.5 py-1.5 text-xs"
+                                />
+                              </div>
+                            </div>
+
+                            {preview.hasDiscount ? (
+                              <div className="flex flex-wrap items-center gap-2 rounded-lg bg-red-600 px-3 py-1.5 text-[11px] font-bold text-white">
+                                <span>{preview.label}</span>
+                                {preview.savingsAmount ? (
+                                  <span className="rounded-full bg-white/20 px-2 py-0.5">
+                                    Save {fmt(preview.savingsAmount)}
+                                  </span>
+                                ) : null}
+                                {preview.originalPrice && currentNow ? (
+                                  <span className="font-normal text-red-100">
+                                    Was {fmt(preview.originalPrice)} / Now {fmt(currentNow)}
+                                  </span>
+                                ) : null}
+                              </div>
+                            ) : (
+                              <p className="text-[11px] text-amber-700 dark:text-amber-400">
+                                Enter a Was Price higher than Now Price, or a Discount % (1 to 99) to show the red offer banner.
+                              </p>
+                            )}
+                          </div>
+                        ) : null}
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })()}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-neutral-100 dark:border-neutral-800">

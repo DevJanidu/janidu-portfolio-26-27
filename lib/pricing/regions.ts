@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import type { PublicService } from "@/lib/cms/queries";
 import {
+  computeDiscountDetails,
   isMarketStartingPrice,
   resolvePackageDefinitions,
   SUPPORTED_MARKETS,
@@ -144,11 +145,55 @@ const SERVICE_ID_TO_TIER: Record<string, PackageTierKey> = {
   svc_management_system: "custom_system",
 };
 
+export interface ResolvedDiscountOfferFields {
+  hasDiscount: boolean;
+  originalPriceAmount: number | null;
+  originalPriceDisplay: string | null;
+  savingsAmount: number | null;
+  savingsDisplay: string | null;
+  discountPercent: number | null;
+  discountLabel: string | null;
+}
+
+const NO_DISCOUNT: ResolvedDiscountOfferFields = {
+  hasDiscount: false,
+  originalPriceAmount: null,
+  originalPriceDisplay: null,
+  savingsAmount: null,
+  savingsDisplay: null,
+  discountPercent: null,
+  discountLabel: null,
+};
+
+function resolveTierDiscountFields(
+  pricingConfig: RegionalPricingConfig | null | undefined,
+  tier: PackageTierKey,
+  region: PriceRegionCode,
+  currentAmount: number | null,
+  isStarting: boolean
+): ResolvedDiscountOfferFields {
+  const rawDiscount = pricingConfig?.packageDiscounts?.[tier]?.[region];
+  const computed = computeDiscountDetails({
+    currentPrice: currentAmount,
+    discount: rawDiscount,
+  });
+  if (!computed.hasDiscount) return NO_DISCOUNT;
+  return {
+    hasDiscount: true,
+    originalPriceAmount: computed.originalPrice,
+    originalPriceDisplay: formatPackagePrice(region, computed.originalPrice, isStarting),
+    savingsAmount: computed.savingsAmount,
+    savingsDisplay: formatPrice(region, computed.savingsAmount),
+    discountPercent: computed.discountPercent,
+    discountLabel: computed.label,
+  };
+}
+
 export function resolveServiceRegionalOffer(
   svc: Pick<PublicService, "id" | "name" | "startingPrice" | "currency">,
   pricingConfig: RegionalPricingConfig | null | undefined,
   region: PriceRegionCode
-): {
+): ResolvedDiscountOfferFields & {
   priceAmount: number | null;
   priceCurrency: string;
   priceDisplay: string | null;
@@ -167,6 +212,7 @@ export function resolveServiceRegionalOffer(
         priceCurrency: targetCurrency,
         priceDisplay: null,
         isStarting: false,
+        ...resolveTierDiscountFields(pricingConfig, matchedTier, region, null, false),
       };
     }
     const amt = pricingConfig.packages[matchedTier]?.[region] ?? null;
@@ -176,6 +222,7 @@ export function resolveServiceRegionalOffer(
       priceCurrency: targetCurrency,
       priceDisplay: formatPackagePrice(region, amt, isStarting),
       isStarting,
+      ...resolveTierDiscountFields(pricingConfig, matchedTier, region, amt, isStarting),
     };
   }
 
@@ -191,6 +238,7 @@ export function resolveServiceRegionalOffer(
       priceCurrency: targetCurrency,
       priceDisplay: formatPrice(region, Math.round(numeric)),
       isStarting: true,
+      ...NO_DISCOUNT,
     };
   }
 
@@ -199,10 +247,13 @@ export function resolveServiceRegionalOffer(
     priceCurrency: targetCurrency,
     priceDisplay: null,
     isStarting: false,
+    ...NO_DISCOUNT,
   };
 }
 
-export interface ResolvedSingleRegionPackage extends PackageDefinition {
+export interface ResolvedSingleRegionPackage
+  extends PackageDefinition,
+    ResolvedDiscountOfferFields {
   priceAmount: number | null;
   priceDisplay: string | null;
   isStarting: boolean;
@@ -223,6 +274,7 @@ export function resolveRegionPackages(
       priceAmount: raw,
       priceDisplay: formatPackagePrice(region, raw, isStarting),
       isStarting,
+      ...resolveTierDiscountFields(pricingConfig, pkg.key, region, raw, isStarting),
     };
   });
 }

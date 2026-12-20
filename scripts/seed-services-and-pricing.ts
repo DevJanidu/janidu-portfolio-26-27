@@ -23,6 +23,16 @@ const SEEDED_REGIONAL_PRICING: RegionalPricingConfig = sanitizeRegionalPricingCo
     premium_website: ["AU", "US"],
     custom_system: [],
   },
+  packageDiscounts: {
+    premium_website: {
+      LK: {
+        enabled: true,
+        originalPrice: 79900,
+        discountPercent: 25,
+        label: "25% OFF",
+      },
+    },
+  },
   packageOverrides: {
     single_page: {
       code: "01 / PRESENCE",
