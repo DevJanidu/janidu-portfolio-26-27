@@ -233,7 +233,7 @@ function LiveProjectShowcaseInner({
                   href={activeItem.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={`Open ${activeItem.title} live website in new tab`}
+                  aria-label={`Open live website for ${activeItem.title} in new tab`}
                   className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-white px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
                 >
                   <ExternalLink className="size-3.5" aria-hidden="true" />

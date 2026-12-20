@@ -18,7 +18,7 @@ interface Flake {
 export function SnowfallEffect({
   maxFlakes = 140,
   color = "165,208,255",
-  toggle = true,
+  toggle = false,
   zIndex = 9999,
 }: {
   maxFlakes?: number;
@@ -31,10 +31,12 @@ export function SnowfallEffect({
 
     const KEY = "snow-off";
     let off = false;
-    try {
-      off = window.localStorage.getItem(KEY) === "1";
-    } catch {
-      // Ignore storage errors
+    if (toggle) {
+      try {
+        off = window.localStorage.getItem(KEY) === "1";
+      } catch {
+        // Ignore storage errors
+      }
     }
 
     const canvas = document.createElement("canvas");

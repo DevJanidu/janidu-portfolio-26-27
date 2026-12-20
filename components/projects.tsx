@@ -89,7 +89,7 @@ function WideProjectFeature({ project }: { project: PublicProject }) {
 
           <div className="mt-7 flex flex-wrap items-center gap-3 border-t border-border pt-5">
             {canEmbed ? (
-              <Button type="button" size="sm" onClick={() => openInLiveScreen(project.slug)}>
+              <Button type="button" size="sm" onClick={() => openInLiveScreen(project.slug)} className="hidden md:inline-flex">
                 <Play className="size-3.5" aria-hidden="true" />
                 Try live here
               </Button>
@@ -176,7 +176,7 @@ function ProjectCard({ project }: { project: PublicProject }) {
             <button
               type="button"
               onClick={() => openInLiveScreen(project.slug)}
-              className="inline-flex items-center gap-1.5 font-semibold text-primary hover:underline"
+              className="hidden items-center gap-1.5 font-semibold text-primary hover:underline md:inline-flex"
             >
               <Play className="size-3.5" aria-hidden="true" />
               Try live here
