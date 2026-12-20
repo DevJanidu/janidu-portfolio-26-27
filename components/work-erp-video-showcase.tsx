@@ -13,78 +13,87 @@ const SYSTEM_CAPABILITIES = [
 
 export function WorkErpVideoShowcase() {
   return (
-    <article
+    <section
       id="erp-video-showcase"
-      className="mt-14 scroll-mt-24 overflow-hidden rounded-xl border border-border bg-surface shadow-card"
+      className="section-pad scroll-mt-16 bg-[#091C44] text-white"
     >
-      <div className="grid items-center gap-0 lg:grid-cols-[1.22fr_0.78fr]">
-        <div className="border-b border-border bg-neutral-950 lg:border-b-0 lg:border-r">
-          <div className="relative aspect-video w-full overflow-hidden bg-neutral-950">
-            <video
-              controls
-              playsInline
-              preload="metadata"
-              poster="/assets/videos/bridal-business-management-poster.jpg"
-              aria-label="Bridal business management system and ERP walkthrough video in 1080p"
-              className="h-full w-full object-contain"
-            >
-              <source
-                src="/assets/videos/bridal-business-management-1080p.mp4"
-                type="video/mp4"
-              />
-              Your browser does not support inline MP4 video playback. You can{" "}
-              <a
-                href="/assets/videos/bridal-business-management-1080p.mp4"
-                className="underline"
+      <div className="container">
+        <div className="grid items-center gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12">
+          <div className="overflow-hidden rounded-2xl border border-white/15 bg-neutral-950 shadow-frame">
+            <div className="relative aspect-video w-full overflow-hidden bg-neutral-950">
+              <video
+                controls
+                playsInline
+                preload="metadata"
+                poster="/assets/videos/bridal-business-management-poster.jpg"
+                aria-label="Bridal business management system and ERP walkthrough video"
+                className="h-full w-full object-contain"
               >
-                download the 1080p walkthrough video
-              </a>
-              .
-            </video>
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 bg-neutral-950 px-4 py-2.5 text-xs text-neutral-300">
-            <span className="inline-flex items-center gap-1.5 font-medium text-white">
-              <PlayCircle className="size-3.5 text-emerald-400" aria-hidden="true" />
-              Bridal &amp; Appointment ERP System Walkthrough
-            </span>
-          </div>
-        </div>
-
-        <div className="flex flex-col justify-between p-6 sm:p-8">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.1em] text-primary">
-              Custom Business Software &middot; ERP Demo
-            </p>
-            <h3 className="mt-2 text-2xl font-semibold tracking-tight text-foreground sm:text-[1.65rem]">
-              Build a management system or ERP for your business
-            </h3>
-            <p className="mt-3 text-body text-muted-foreground">
-              Watch how a custom web-based management platform replaces disconnected chats, paper diaries, and manual calculators with one fast internal workspace.
-            </p>
-
-            <ul className="mt-5 space-y-2.5 text-[15px] text-foreground/90">
-              {SYSTEM_CAPABILITIES.map((item) => (
-                <li key={item} className="flex items-start gap-2.5">
-                  <Check className="mt-1 size-4 shrink-0 text-primary" aria-hidden="true" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
+                <source
+                  src="/assets/videos/bridal-business-management-1080p.mp4"
+                  type="video/mp4"
+                />
+                Your browser does not support inline MP4 video playback. You can{" "}
+                <a
+                  href="/assets/videos/bridal-business-management-1080p.mp4"
+                  className="underline"
+                >
+                  download the walkthrough video
+                </a>
+                .
+              </video>
+            </div>
+            <div className="flex items-center gap-2 border-t border-white/10 bg-neutral-950 px-4 py-3 text-sm font-medium text-white">
+              <PlayCircle className="size-4 shrink-0 text-emerald-400" aria-hidden="true" />
+              <span>Bridal &amp; Appointment ERP System Walkthrough</span>
+            </div>
           </div>
 
-          <div className="mt-7 flex flex-wrap items-center gap-3 border-t border-border pt-5">
-            <Button asChild size="sm">
-              <Link href="/#contact">
-                Request a custom system
-                <ArrowRight className="size-4" aria-hidden="true" />
-              </Link>
-            </Button>
-            <Button asChild size="sm" variant="outline">
-              <Link href="/projects/salon-erp">Explore live ERP demo</Link>
-            </Button>
+          <div className="flex flex-col justify-between">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#93C5FD] md:text-[13px]">
+                Custom Business Software &middot; ERP Demo
+              </p>
+              <h2 className="type-h2 mt-2 text-white">
+                Build a management system or ERP for your business
+              </h2>
+              <p className="type-lead prose-width mt-3 text-slate-200">
+                Watch how a custom web-based platform replaces disconnected chats, paper diaries, and manual calculators with one fast workspace.
+              </p>
+
+              <ul className="mt-5 space-y-3 text-base text-slate-100">
+                {SYSTEM_CAPABILITIES.map((item) => (
+                  <li key={item} className="flex items-start gap-2.5">
+                    <Check className="mt-1 size-4 shrink-0 text-[#60A5FA]" aria-hidden="true" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+              <Button
+                asChild
+                size="lg"
+                className="h-12 w-full rounded-xl bg-white text-base font-semibold text-foreground hover:bg-slate-100 sm:w-auto"
+              >
+                <Link href="/#contact">
+                  Request a custom system
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+              </Button>
+              <Button
+                asChild
+                size="lg"
+                variant="outline"
+                className="h-12 w-full rounded-xl border-white/35 bg-white/10 text-base font-semibold text-white hover:border-white/60 hover:bg-white/20 sm:w-auto"
+              >
+                <Link href="/projects/salon-erp">Explore live ERP demo</Link>
+              </Button>
+            </div>
           </div>
         </div>
       </div>
-    </article>
+    </section>
   );
 }

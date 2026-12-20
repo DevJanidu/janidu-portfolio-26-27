@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useSyncExternalStore } from "react";
 import Script from "next/script";
@@ -31,12 +31,6 @@ function getServerSnapshot(): ConsentState {
   return "server";
 }
 
-/**
- * Loads GA4 ONLY when BOTH:
- * 1) A real NEXT_PUBLIC_GA_MEASUREMENT_ID is configured, AND
- * 2) The visitor has explicitly opted in (never pre-enabled).
- * When no GA ID is configured, renders nothing at all (zero scripts, zero banners).
- */
 export function Analytics() {
   const gaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
   const consent = useSyncExternalStore(subscribe, getClientSnapshot, getServerSnapshot);
@@ -75,24 +69,24 @@ export function Analytics() {
         <div
           role="dialog"
           aria-label="Analytics consent"
-          className="fixed bottom-4 right-4 z-50 max-w-sm rounded-2xl border border-gray-200 bg-white p-4 shadow-xl text-xs text-gray-700"
+          className="fixed inset-x-3 bottom-3 z-50 rounded-2xl border border-slate-200 bg-white/95 p-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] text-slate-700 shadow-elevated backdrop-blur-md sm:bottom-4 sm:left-auto sm:right-4 sm:max-w-sm"
         >
-          <p className="font-semibold text-gray-900 mb-1">Optional Analytics Cookies</p>
-          <p className="leading-relaxed text-gray-600 mb-3">
-            JaniduDev Studio uses optional Google Analytics cookies only with your consent to understand page visits. Essential site functionality works without them.
+          <p className="text-xs leading-snug text-slate-700">
+            <strong className="font-semibold text-foreground">Optional analytics cookies:</strong>{" "}
+            We only measure visits if you opt in. Core features work without them.
           </p>
-          <div className="flex items-center gap-2">
+          <div className="mt-2.5 grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={() => choose("granted")}
-              className="px-3 py-1.5 rounded-full bg-primary text-white font-semibold hover:bg-primary/90"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-primary px-3 text-sm font-semibold text-white transition-colors hover:bg-primary-hover active:scale-[0.98]"
             >
-              Accept Analytics
+              Accept
             </button>
             <button
               type="button"
               onClick={() => choose("denied")}
-              className="px-3 py-1.5 rounded-full border border-gray-300 text-gray-700 font-medium hover:bg-gray-50"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-300 bg-white px-3 text-sm font-medium text-foreground transition-colors hover:bg-slate-50 active:scale-[0.98]"
             >
               Decline
             </button>

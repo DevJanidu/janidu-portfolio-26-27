@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { CheckCircle2, Mail, MessageSquare, Send, X } from "lucide-react";
+import { CheckCircle2, Mail, MessageCircle, Send, X } from "lucide-react";
 import { profile } from "@/lib/data";
 import { DEFAULT_COUNTRY } from "@/lib/countries";
 import { CountryPicker } from "@/components/country-picker";
@@ -10,6 +10,7 @@ import { DESIGN_SELECT_EVENT } from "@/components/enquire-design-button";
 import { SectionHeading } from "@/components/section-heading";
 import { Button } from "@/components/ui/button";
 import { useSiteContact } from "@/components/site-contact-context";
+import { SmartImage } from "@/components/smart-image";
 
 export interface ContactProjectOption {
   slug: string;
@@ -18,7 +19,7 @@ export interface ContactProjectOption {
 }
 
 const inputClass =
-  "w-full rounded-md border border-input bg-white px-3.5 py-3 text-[16px] text-foreground placeholder:text-muted-foreground/70 transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring";
+  "min-h-[48px] w-full rounded-xl border border-input bg-white px-4 py-3 text-[16px] text-foreground placeholder:text-slate-500 transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring";
 
 export function Contact({
   availableProjects = [],
@@ -163,67 +164,55 @@ export function Contact({
   return (
     <section
       id="contact"
-      className="scroll-mt-20 border-t border-border bg-surface py-20 sm:py-28"
+      className="section-pad scroll-mt-16 border-t border-slate-200/70 bg-[#F2F6FC]"
     >
       <div className="container">
-        <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
+        <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-start lg:gap-12">
           <div>
             <SectionHeading
               label="Start a project"
               title="Tell me about your business"
-              description="Share what your business does and what you need built. Primary contact is WhatsApp or this project enquiry form—if you prefer a call, you can request one via WhatsApp."
+              description="Share what your business does and what you need built. Reach out directly on WhatsApp, by email, or via this form."
             />
 
-            <dl className="mt-8 space-y-5 border-t border-border pt-6">
-              <div>
-                <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-                  Email
-                </dt>
-                <dd className="mt-1">
-                  <a
-                    href={`mailto:${profile.email}`}
-                    className="inline-flex items-center gap-2 text-lg font-medium text-foreground transition-colors hover:text-primary"
-                  >
-                    <Mail className="size-4 text-primary" aria-hidden="true" />
-                    <span>{profile.email}</span>
-                  </a>
-                </dd>
+            <div className="mt-6 space-y-3">
+              <a
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-xl bg-[#15803D] px-6 text-base font-semibold text-white shadow-button transition-all hover:bg-[#166534] active:scale-[0.98] sm:w-auto"
+              >
+                <MessageCircle className="size-5 shrink-0" aria-hidden="true" />
+                <span>Chat on WhatsApp</span>
+              </a>
+
+              <div className="pt-2">
+                <a
+                  href={`mailto:${profile.email}`}
+                  className="inline-flex min-h-[44px] items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-4 text-base font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                >
+                  <Mail className="size-4 text-primary" aria-hidden="true" />
+                  <span>{profile.email}</span>
+                </a>
               </div>
 
-              <div>
-                <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-                  Business WhatsApp
-                </dt>
-                <dd className="mt-1">
-                  <a
-                    href={whatsappHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 text-lg font-medium text-foreground transition-colors hover:text-primary"
-                  >
-                    <MessageSquare className="size-4 text-primary" aria-hidden="true" />
-                    <span>{whatsapp}</span>
-                  </a>
-                </dd>
-              </div>
-
-              <div>
-                <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-                  Location &amp; response time
-                </dt>
-                <dd className="mt-1 text-[15px] leading-relaxed text-muted-foreground">
-                  {profile.location} (GMT+5:30). {profile.responseTime} for clients in Sri Lanka, Australia, the US, the UK, and worldwide.
-                </dd>
-              </div>
-            </dl>
+              <p className="type-small prose-width pt-1 text-slate-700">
+                WhatsApp:{" "}
+                <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="font-semibold text-foreground hover:text-primary">
+                  {whatsapp}
+                </a>
+                {" · "}
+                {profile.location} (GMT+5:30). {profile.responseTime} for clients in Sri Lanka, Australia, the US, the UK, and worldwide.
+              </p>
+            </div>
           </div>
 
-          <div className="rounded-lg border border-border bg-background p-6 shadow-card sm:p-8">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card md:rounded-[20px] md:p-8">
             {sent ? (
               <div role="status" aria-live="polite" className="py-8">
                 <CheckCircle2 className="size-9 text-emerald-600" aria-hidden="true" />
-                <h3 className="mt-4 text-2xl font-semibold text-foreground">Inquiry received</h3>
-                <p className="mt-2 max-w-md text-body text-muted-foreground">
+                <h3 className="type-h3 mt-4 text-foreground">Inquiry received</h3>
+                <p className="type-body prose-width mt-2 text-slate-700">
                   Thanks for reaching out, {name}. I have your project details
                   {selectedTitle ? ` (referencing ${selectedTitle})` : ""} and will reply to{" "}
                   <strong>{email}</strong> within one business day.
@@ -231,7 +220,7 @@ export function Contact({
                 <Button
                   type="button"
                   variant="outline"
-                  className="mt-6"
+                  className="mt-6 h-12 rounded-xl"
                   onClick={() => {
                     setSent(false);
                     setMessage("");
@@ -241,7 +230,7 @@ export function Contact({
                 </Button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+              <form onSubmit={handleSubmit} className="space-y-4 md:space-y-5" noValidate>
                 <input
                   type="text"
                   name="company"
@@ -255,15 +244,16 @@ export function Contact({
                   <div
                     role="region"
                     aria-label="Selected project reference"
-                    className="flex items-center justify-between gap-3 rounded-md border border-primary/25 bg-accent p-3.5"
+                    className="flex items-center justify-between gap-3 rounded-xl border border-primary/25 bg-accent p-3.5"
                   >
                     <div className="flex items-center gap-3">
                       {matchedProject?.thumbnailUrl ? (
-                        <div className="relative hidden h-12 w-20 shrink-0 overflow-hidden rounded border border-border sm:block">
-                          <img
+                        <div className="relative hidden h-12 w-20 shrink-0 overflow-hidden rounded-lg border border-border sm:block">
+                          <SmartImage
                             src={matchedProject.thumbnailUrl}
                             alt={matchedProject.title}
-                            className="h-full w-full object-cover"
+                            sizes="80px"
+                            className="object-cover object-top"
                           />
                         </div>
                       ) : null}
@@ -271,7 +261,7 @@ export function Contact({
                         <p className="text-xs font-semibold uppercase tracking-[0.08em] text-primary">
                           Selected reference
                         </p>
-                        <p className="text-[15px] font-semibold text-foreground">{selectedTitle}</p>
+                        <p className="text-base font-semibold text-foreground">{selectedTitle}</p>
                       </div>
                     </div>
 
@@ -279,16 +269,16 @@ export function Contact({
                       type="button"
                       onClick={clearSelectedDesign}
                       aria-label="Remove selected reference"
-                      className="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-white hover:text-foreground"
+                      className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-white hover:text-foreground"
                     >
                       <X className="size-4" />
                     </button>
                   </div>
                 ) : null}
 
-                <div className="grid gap-5 sm:grid-cols-2">
+                <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label htmlFor="inquiry-name" className="mb-1.5 block text-sm font-medium text-foreground">
+                    <label htmlFor="inquiry-name" className="mb-1.5 block text-sm font-semibold text-foreground">
                       Name
                     </label>
                     <input
@@ -296,6 +286,7 @@ export function Contact({
                       name="name"
                       type="text"
                       required
+                      inputMode="text"
                       autoComplete="name"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
@@ -304,7 +295,7 @@ export function Contact({
                     />
                   </div>
                   <div>
-                    <label htmlFor="inquiry-email" className="mb-1.5 block text-sm font-medium text-foreground">
+                    <label htmlFor="inquiry-email" className="mb-1.5 block text-sm font-semibold text-foreground">
                       Email
                     </label>
                     <input
@@ -312,6 +303,7 @@ export function Contact({
                       name="email"
                       type="email"
                       required
+                      inputMode="email"
                       autoComplete="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
@@ -321,9 +313,9 @@ export function Contact({
                   </div>
                 </div>
 
-                <div className="grid gap-5 sm:grid-cols-2">
+                <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label htmlFor="inquiry-business" className="mb-1.5 block text-sm font-medium text-foreground">
+                    <label htmlFor="inquiry-business" className="mb-1.5 block text-sm font-semibold text-foreground">
                       Business name
                     </label>
                     <input
@@ -331,6 +323,7 @@ export function Contact({
                       name="businessName"
                       type="text"
                       required
+                      inputMode="text"
                       autoComplete="organization"
                       value={businessName}
                       onChange={(e) => setBusinessName(e.target.value)}
@@ -339,7 +332,7 @@ export function Contact({
                     />
                   </div>
                   <div>
-                    <label htmlFor="inquiry-country" className="mb-1.5 block text-sm font-medium text-foreground">
+                    <label htmlFor="inquiry-country" className="mb-1.5 block text-sm font-semibold text-foreground">
                       Country
                     </label>
                     <CountryPicker id="inquiry-country" name="country" value={country} onChange={setCountry} />
@@ -347,7 +340,7 @@ export function Contact({
                 </div>
 
                 <div>
-                  <label htmlFor="inquiry-message" className="mb-1.5 block text-sm font-medium text-foreground">
+                  <label htmlFor="inquiry-message" className="mb-1.5 block text-sm font-semibold text-foreground">
                     What do you want built?
                   </label>
                   <textarea
@@ -358,12 +351,12 @@ export function Contact({
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="Share your industry, key goals, whether you need a website, business software, or creative assets, and your preferred timeline."
-                    className={inputClass + " resize-y"}
+                    className={inputClass + " min-h-[120px] resize-y"}
                   />
                 </div>
 
                 {error ? (
-                  <div role="alert" className="rounded-md border border-destructive/30 bg-red-50 p-3.5 text-sm text-destructive">
+                  <div role="alert" className="rounded-xl border border-destructive/30 bg-red-50 p-3.5 text-sm text-destructive">
                     <p>{error}</p>
                     <p className="mt-2 text-xs text-foreground">
                       You can also reach out via{" "}
@@ -380,16 +373,21 @@ export function Contact({
                 ) : null}
 
                 <div className="space-y-3">
-                  <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={loading}>
+                  <Button
+                    type="submit"
+                    size="lg"
+                    className="h-12 w-full rounded-xl text-base font-semibold active:scale-[0.98] sm:w-auto"
+                    disabled={loading}
+                  >
                     {loading ? "Sending inquiry..." : "Send inquiry"}
                     <Send className="size-4" aria-hidden="true" />
                   </Button>
-                  <p className="text-xs leading-relaxed text-muted-foreground">
-                    Your details are used only to respond to your enquiry and prepare a written proposal—never for unsolicited marketing. See our{" "}
+                  <p className="text-xs leading-relaxed text-slate-600">
+                    Your details are used only to respond to your enquiry and prepare a written proposal. See our{" "}
                     <Link href="/privacy-policy" className="underline hover:text-foreground">Privacy Policy</Link>,{" "}
-                    <Link href="/terms" className="underline hover:text-foreground">Terms of Service</Link>,{" "}
+                    <Link href="/terms" className="underline hover:text-foreground">Terms</Link>,{" "}
                     <Link href="/refund-policy" className="underline hover:text-foreground">Refund Policy</Link>, and{" "}
-                    <Link href="/data-deletion" className="underline hover:text-foreground">Data Deletion</Link> information.
+                    <Link href="/data-deletion" className="underline hover:text-foreground">Data Deletion</Link>.
                   </p>
                 </div>
               </form>

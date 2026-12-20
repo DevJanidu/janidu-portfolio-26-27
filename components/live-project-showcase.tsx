@@ -124,7 +124,7 @@ function LiveProjectShowcaseInner({
     <section
       id="live-showcase"
       ref={sectionRef}
-      className="hidden md:block scroll-mt-20 border-b border-border pb-20 pt-10 sm:pb-28 sm:pt-14"
+      className="hidden md:block scroll-mt-20 border-t border-border bg-white pb-20 pt-14 sm:pb-24 sm:pt-16"
       aria-label="Interactive live project preview"
     >
       <div className="mx-auto w-full max-w-[1440px] px-3 sm:px-6">

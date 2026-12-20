@@ -1,7 +1,19 @@
-import Link from "next/link";
-import { ArrowRight, Check, Sparkles } from "lucide-react";
+﻿import Link from "next/link";
+import {
+  ArrowRight,
+  Briefcase,
+  Check,
+  ChevronRight,
+  Compass,
+  Feather,
+  Layers,
+  Scissors,
+  Sparkles,
+  UtensilsCrossed,
+  type LucideIcon,
+} from "lucide-react";
 import type { PublicCategory, PublicService } from "@/lib/cms/queries";
-import { SmartImage } from "@/components/smart-image";
+import { SectionHeading } from "@/components/section-heading";
 
 interface DynamicCategoriesSectionProps {
   categories: PublicCategory[];
@@ -14,6 +26,15 @@ interface DynamicCategoriesSectionProps {
     contentJson: Record<string, unknown>;
   }>;
 }
+
+const INDUSTRY_ICONS: Record<string, LucideIcon> = {
+  "tourism-hospitality": Compass,
+  "food-catering": UtensilsCrossed,
+  salons: Scissors,
+  "creative-editorial": Feather,
+  "web-apps-software": Layers,
+  "professional-services": Briefcase,
+};
 
 export function DynamicCategoriesSection({
   categories,
@@ -38,124 +59,107 @@ export function DynamicCategoriesSection({
   return (
     <>
       {categories.length > 0 && (
-        <section className="py-20 bg-[#FAF9F6] border-t border-border/60">
-          <div className="container max-w-6xl">
-            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end mb-10">
-              <div className="max-w-2xl">
-                <p className="section-label">Industries</p>
-                <h2 className="mt-2 text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
-                  Explore Websites by Industry
-                </h2>
-                <p className="mt-2 text-body text-muted-foreground">
-                  Browse published categories managed dynamically in the studio portfolio.
-                </p>
-              </div>
+        <section className="section-pad border-t border-slate-200/70 bg-[#F2F6FC]">
+          <div className="container">
+            <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+              <SectionHeading
+                label="Industries"
+                title="Explore websites by industry"
+                description="Browse published categories managed dynamically in the studio portfolio."
+              />
               <Link
                 href="/services"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline shrink-0"
+                className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
               >
-                All services &amp; industries
-                <ArrowRight className="h-4 w-4" />
+                <span>All services &amp; industries</span>
+                <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {categories.map((cat) => (
-                <Link
-                  key={cat.id}
-                  href={`/categories/${cat.slug}`}
-                  className="group rounded-2xl border border-border bg-white overflow-hidden shadow-xs hover:shadow-md hover:border-foreground/20 transition-all flex flex-col"
-                >
-                  {cat.coverUrl && (
-                    <div className="relative aspect-[16/9] bg-neutral-100 overflow-hidden">
-                      <SmartImage
-                        src={cat.coverUrl}
-                        alt={cat.name}
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                        className="object-cover group-hover:scale-103 transition-transform duration-500"
-                      />
-                    </div>
-                  )}
-                  <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+            <div className="mt-8 grid auto-rows-fr grid-cols-1 gap-4 min-[360px]:grid-cols-2 md:gap-6 lg:grid-cols-3">
+              {categories.map((cat) => {
+                const Icon = INDUSTRY_ICONS[cat.slug] || Sparkles;
+                return (
+                  <Link
+                    key={cat.id}
+                    href={`/categories/${cat.slug}`}
+                    className="group flex h-full flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-4 shadow-card transition-all duration-150 hover:border-primary/40 hover:shadow-elevated active:scale-[0.98] md:rounded-[20px] md:p-6"
+                  >
                     <div>
-                      <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
-                        <Sparkles className="h-3 w-3" />
+                      <div className="flex size-10 items-center justify-center rounded-xl bg-accent text-primary">
+                        <Icon className="size-5" aria-hidden="true" />
+                      </div>
+                      <h3 className="type-h3 mt-2.5 text-foreground group-hover:text-primary">
                         {cat.name}
-                      </span>
-                      <h3 className="mt-1.5 text-lg font-semibold text-foreground group-hover:text-primary transition-colors">
-                        {cat.sectionTitle}
                       </h3>
-                      {cat.description && (
-                        <p className="mt-2 text-sm text-muted-foreground line-clamp-3">
+                      {cat.description ? (
+                        <p className="type-small mt-1.5 line-clamp-1 text-slate-700">
                           {cat.description}
                         </p>
-                      )}
+                      ) : null}
                     </div>
-                    <div className="flex items-center justify-between text-xs font-medium text-foreground pt-2 border-t border-border/50">
-                      <span>
+
+                    <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5 text-sm font-semibold text-primary">
+                      <span className="text-slate-700">
                         {cat.projectCount}{" "}
-                        {cat.projectCount === 1 ? "published project" : "published projects"}
+                        {cat.projectCount === 1 ? "project" : "projects"}
                       </span>
-                      <span className="inline-flex items-center gap-1 text-primary">
-                        Explore
-                        <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-0.5 transition-transform" />
-                      </span>
+                      <ChevronRight
+                        className="size-4 text-primary transition-transform group-hover:translate-x-0.5"
+                        aria-hidden="true"
+                      />
                     </div>
-                  </div>
-                </Link>
-              ))}
+                  </Link>
+                );
+              })}
             </div>
           </div>
         </section>
       )}
 
       {showServicesSection && services.length > 0 && (
-        <section id="services" className="py-20 bg-white border-t border-border/60">
-          <div className="container max-w-6xl">
-            <div className="max-w-2xl mb-10">
-              <p className="section-label">Services</p>
-              <h2 className="mt-2 text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
-                How I Can Help Your Business
-              </h2>
-            </div>
+        <section id="services" className="section-pad border-t border-border bg-white">
+          <div className="container">
+            <SectionHeading
+              label="Services"
+              title="How I can help your business"
+            />
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="mt-8 grid auto-rows-fr grid-cols-1 gap-4 md:grid-cols-2 md:gap-6 lg:grid-cols-3">
               {services.map((svc) => (
                 <div
                   key={svc.id}
-                  className="rounded-2xl border border-border bg-[#FAF9F6] p-6 flex flex-col justify-between gap-5"
+                  className="flex flex-col justify-between gap-5 rounded-2xl border border-border bg-[#FAF9F6] p-5 md:rounded-[20px] md:p-6"
                 >
                   <div>
-                    <h3 className="text-lg font-semibold text-foreground">{svc.name}</h3>
-                    {svc.startingPrice && (
+                    <h3 className="type-h3 text-foreground">{svc.name}</h3>
+                    {svc.startingPrice ? (
                       <p className="mt-1 text-sm font-semibold text-primary">
                         From {svc.currency} {svc.startingPrice}
                       </p>
-                    )}
-                    {svc.deliveryEstimate && (
-                      <p className="text-xs text-muted-foreground mt-0.5">
+                    ) : null}
+                    {svc.deliveryEstimate ? (
+                      <p className="type-small mt-0.5 text-slate-600">
                         Estimated delivery: {svc.deliveryEstimate}
                       </p>
-                    )}
-                    {svc.description && (
-                      <p className="mt-3 text-sm text-muted-foreground leading-relaxed">
-                        {svc.description}
-                      </p>
-                    )}
-                    {svc.features.length > 0 && (
-                      <ul className="mt-4 space-y-2 text-sm text-foreground/90">
+                    ) : null}
+                    {svc.description ? (
+                      <p className="type-body mt-2.5 text-slate-700">{svc.description}</p>
+                    ) : null}
+                    {svc.features.length > 0 ? (
+                      <ul className="mt-4 space-y-2 text-[15px] text-slate-700">
                         {svc.features.map((feat, i) => (
                           <li key={i} className="flex items-start gap-2">
-                            <Check className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+                            <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
                             <span>{feat}</span>
                           </li>
                         ))}
                       </ul>
-                    )}
+                    ) : null}
                   </div>
                   <Link
                     href={svc.ctaHref || "/#contact"}
-                    className="inline-flex items-center justify-center rounded-xl bg-foreground px-4 py-2.5 text-xs font-semibold text-background hover:opacity-90 transition-opacity"
+                    className="inline-flex h-12 w-full items-center justify-center rounded-xl bg-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-primary-hover active:scale-[0.98]"
                   >
                     {svc.ctaLabel || "Start a project"}
                   </Link>
@@ -173,24 +177,22 @@ export function DynamicCategoriesSection({
         const ctaHref = String(sec.contentJson?.ctaHref || "/#contact");
 
         return (
-          <section key={sec.id} className="py-16 bg-[#FAF9F6] border-t border-border/60">
+          <section key={sec.id} className="section-pad border-t border-border bg-white">
             <div className="container max-w-4xl text-center">
-              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
-                {heading}
-              </h2>
-              {body && (
-                <p className="mt-3 text-body text-muted-foreground max-w-2xl mx-auto">
+              <h2 className="type-h2 text-foreground">{heading}</h2>
+              {body ? (
+                <p className="type-lead prose-width mx-auto mt-3 text-slate-700">
                   {body}
                 </p>
-              )}
-              {ctaLabel && (
+              ) : null}
+              {ctaLabel ? (
                 <Link
                   href={ctaHref}
-                  className="mt-6 inline-flex items-center justify-center rounded-full bg-foreground px-6 py-3 text-sm font-semibold text-background hover:opacity-90"
+                  className="mt-6 inline-flex h-12 items-center justify-center rounded-xl bg-primary px-6 text-base font-semibold text-white hover:bg-primary-hover"
                 >
                   {ctaLabel}
                 </Link>
-              )}
+              ) : null}
             </div>
           </section>
         );

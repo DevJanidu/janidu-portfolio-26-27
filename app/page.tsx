@@ -1,6 +1,7 @@
 import { Hero } from "@/components/hero";
 import { LiveProjectShowcase } from "@/components/live-project-showcase";
 import { Projects } from "@/components/projects";
+import { WorkErpVideoShowcase } from "@/components/work-erp-video-showcase";
 import { DynamicCategoriesSection } from "@/components/dynamic-categories-section";
 import { AnnouncementBanner } from "@/components/announcement-banner";
 import { ProcessSection } from "@/components/process-section";
@@ -126,9 +127,14 @@ export default async function HomePage() {
       <JsonLd data={homePageJsonLd} />
       {faqJsonLd ? <JsonLd data={faqJsonLd} /> : null}
       <AnnouncementBanner announcement={activeAnnouncement} />
-      <Hero hasLiveShowcase={liveShowcaseItems.length > 0} />
+      <Hero
+        hasLiveShowcase={liveShowcaseItems.length > 0}
+        projectCount={publishedProjects.length}
+        categoryCount={categories.length}
+      />
       <LiveProjectShowcase items={liveShowcaseItems} />
       <Projects projects={publishedProjects} categoryCount={categories.length} />
+      <WorkErpVideoShowcase />
       <DynamicCategoriesSection
         categories={categories}
         services={services.map((svc) => ({ ...svc, resolvedPriceDisplay: resolveServiceRegionalOffer(svc, regionalPricing, priceRegion).priceDisplay }))}

@@ -1,4 +1,4 @@
-import type { Config } from "tailwindcss";
+﻿import type { Config } from "tailwindcss";
 
 const config: Config = {
   darkMode: ["class"],
@@ -10,19 +10,21 @@ const config: Config = {
   theme: {
     container: {
       center: true,
-      padding: "1.25rem",
+      padding: {
+        DEFAULT: "1rem",
+        sm: "1.5rem",
+        lg: "2rem",
+      },
       screens: {
         sm: "640px",
         md: "768px",
         lg: "1024px",
-        xl: "1160px",
+        xl: "1200px",
         "2xl": "1200px",
       },
     },
     extend: {
       colors: {
-        // Legacy aliases mapped onto the restrained off-white / near-black / single-blue palette
-        // so preserved secondary routes (/pricing, /salon-details) stay harmonious.
         navy: "#091C44",
         ocean: "#091C44",
         cyan: "#091C44",
@@ -31,6 +33,7 @@ const config: Config = {
 
         background: "#FAF9F6",
         surface: "#FFFFFF",
+        tint: "#F2F6FC",
         foreground: "#111827",
 
         border: "#E5E4DF",
@@ -60,7 +63,7 @@ const config: Config = {
 
         muted: {
           DEFAULT: "#F3F2EE",
-          foreground: "#4B5563",
+          foreground: "#475569",
         },
 
         accent: {
@@ -81,8 +84,8 @@ const config: Config = {
       },
 
       fontSize: {
-        body: ["1.0625rem", { lineHeight: "1.68" }],
-        "body-lg": ["1.125rem", { lineHeight: "1.7" }],
+        body: ["1rem", { lineHeight: "1.6" }],
+        "body-lg": ["1.125rem", { lineHeight: "1.55" }],
       },
 
       borderRadius: {
@@ -92,8 +95,8 @@ const config: Config = {
       },
 
       boxShadow: {
-        card: "0 1px 3px rgba(17, 24, 39, 0.05), 0 1px 2px rgba(17, 24, 39, 0.03)",
-        elevated: "0 12px 32px -8px rgba(17, 24, 39, 0.09), 0 2px 6px rgba(17, 24, 39, 0.04)",
+        card: "0 1px 3px rgba(17, 24, 39, 0.06), 0 1px 2px rgba(17, 24, 39, 0.03)",
+        elevated: "0 12px 32px -8px rgba(17, 24, 39, 0.1), 0 2px 6px rgba(17, 24, 39, 0.04)",
         frame: "0 18px 44px -12px rgba(17, 24, 39, 0.12), 0 2px 8px rgba(17, 24, 39, 0.05)",
         button: "0 1px 2px rgba(17, 24, 39, 0.08)",
       },

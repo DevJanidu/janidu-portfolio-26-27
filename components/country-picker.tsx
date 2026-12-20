@@ -78,7 +78,7 @@ export function CountryPicker({
         aria-controls={`${id}-listbox`}
         onClick={() => setOpen((prev) => !prev)}
         className={cn(
-          "flex w-full items-center justify-between rounded-md border bg-white px-3.5 py-3 text-left text-[16px] text-foreground transition-colors",
+          "flex min-h-[48px] w-full items-center justify-between rounded-xl border bg-white px-4 py-3 text-left text-[16px] text-foreground transition-colors",
           open
             ? "border-primary ring-2 ring-ring"
             : "border-input hover:border-foreground/40 focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring"
