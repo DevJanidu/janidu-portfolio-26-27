@@ -57,7 +57,7 @@ const nextConfig = {
         ],
       },
       // Ensure private routes, APIs, auth flows, and unlinked orphan PDF are never indexed
-      ...["/admin/:path*", "/login", "/forgot-password", "/api/:path*", "/resume.pdf", "/assets/pricing/:path*"].map(
+      ...["/admin/:path*", "/login", "/forgot-password", "/api/:path*", "/resume.pdf"].map(
         (source) => ({
           source,
           headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
