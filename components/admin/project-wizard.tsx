@@ -115,7 +115,9 @@ export function ProjectWizard({ projectId }: ProjectWizardProps) {
           setCategoryId(p.categoryId || "");
           setServiceCategory(p.serviceCategory || "website_development");
           setClassification(
-            p.classification === "client_work" ? "client_work" : "design_concept"
+            p.classification === "client_work" || p.classification === "personal" || p.classification === "demo"
+              ? p.classification
+              : "design_concept"
           );
           setLifecycleStatus(p.lifecycleStatus === "in_progress" ? "in_progress" : "completed");
           setPubStatus(
@@ -378,8 +380,13 @@ export function ProjectWizard({ projectId }: ProjectWizardProps) {
               <label className="block text-sm font-medium mb-1.5">
                 Portfolio Classification *
               </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 {[
+                  {
+                    id: "personal",
+                    label: "Previous Work",
+                    hint: "Live website, web app, or system built by your studio (not labeled as a case study)",
+                  },
                   {
                     id: "client_work",
                     label: "Real Client Case Study",
@@ -394,7 +401,7 @@ export function ProjectWizard({ projectId }: ProjectWizardProps) {
                   <button
                     key={opt.id}
                     type="button"
-                    onClick={() => setClassification(opt.id as "client_work" | "design_concept")}
+                    onClick={() => setClassification(opt.id as "client_work" | "design_concept" | "personal")}
                     className={`rounded-xl border p-3 text-left transition-colors ${
                       classification === opt.id
                         ? "border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-neutral-900"

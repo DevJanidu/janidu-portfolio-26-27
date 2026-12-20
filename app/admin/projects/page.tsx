@@ -60,8 +60,8 @@ interface ProjectItem {
 const CLASS_LABELS: Record<string, string> = {
   client_work: "Client Case Study",
   design_concept: "Design Concept",
-  demo: "Design Concept",
-  personal: "Design Concept",
+  demo: "Live Demo",
+  personal: "Previous Work",
 };
 
 const PUB_BADGE: Record<string, string> = {
@@ -308,7 +308,7 @@ function SortableProjectCard({
 export default function AdminProjectsPage() {
   const [items, setItems] = useState<ProjectItem[]>([]);
   const [tab, setTab] = useState<"all" | "published" | "draft" | "archived" | "trashed">("all");
-  const [classFilter, setClassFilter] = useState<"all" | "case_study" | "design_concept">("all");
+  const [classFilter, setClassFilter] = useState<"all" | "case_study" | "previous_work" | "design_concept">("all");
   const [lifecycleFilter, setLifecycleFilter] = useState<"all" | "in_progress" | "completed">("all");
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
@@ -475,7 +475,8 @@ export default function AdminProjectsPage() {
   const filtered = items.filter((p) => {
     if (tab !== "all" && tab !== "trashed" && p.status !== tab) return false;
     if (classFilter === "case_study" && p.classification !== "client_work") return false;
-    if (classFilter === "design_concept" && p.classification === "client_work") return false;
+    if (classFilter === "previous_work" && p.classification !== "personal") return false;
+    if (classFilter === "design_concept" && (p.classification === "client_work" || p.classification === "personal")) return false;
     if (lifecycleFilter !== "all" && p.lifecycleStatus !== lifecycleFilter) return false;
     if (!search.trim()) return true;
     const q = search.toLowerCase();
@@ -554,6 +555,7 @@ export default function AdminProjectsPage() {
           >
             <option value="all">All Types</option>
             <option value="case_study">Real Client Case Studies</option>
+            <option value="previous_work">Previous Work</option>
             <option value="design_concept">Design Concepts</option>
           </select>
 

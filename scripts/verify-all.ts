@@ -209,17 +209,27 @@ async function main() {
       }
     }
   });
-  await test("Neon DB has 0 published demo projects and preserves all 14 rows in Draft", async () => {
+  await test("Neon DB keeps legacy 14 demo concepts in Draft and keeps Top 5 previous work first", async () => {
     const sql = getSql();
     const rows = (await sql.query(`
       SELECT
-        count(*)::int AS total_active,
-        count(*) FILTER (WHERE status = 'published' AND is_visible = true)::int AS published_public,
-        count(*) FILTER (WHERE status = 'draft')::int AS draft_count
+        count(*) FILTER (WHERE classification IN ('demo', 'design_concept') AND status = 'published' AND is_visible = true)::int AS published_demo,
+        count(*) FILTER (WHERE classification IN ('demo', 'design_concept') AND status = 'draft')::int AS draft_demo
       FROM projects WHERE deleted_at IS NULL
-    `)) as Array<{ total_active: number; published_public: number; draft_count: number }>;
-    assert.equal(rows[0].published_public, 0);
-    assert.ok(rows[0].draft_count >= 14);
+    `)) as Array<{ published_demo: number; draft_demo: number }>;
+    assert.equal(rows[0].published_demo, 0);
+    assert.ok(rows[0].draft_demo >= 14);
+    const top5 = (await sql.query(`
+      SELECT slug, display_order FROM projects
+      WHERE deleted_at IS NULL AND status = 'published' AND is_visible = true AND classification = 'personal'
+      ORDER BY display_order ASC, created_at DESC LIMIT 5
+    `)) as Array<{ slug: string; display_order: number }>;
+    if (top5.length > 0) {
+      assert.deepEqual(
+        top5.map((r) => r.slug),
+        ["seren-isle", "theo-tuk-tuk-tours", "ceylon-table", "salon-website", "words-by-sade"]
+      );
+    }
   });
 
   console.log(`\n=== SUMMARY: ${passed} passed, ${failed} failed ===`);

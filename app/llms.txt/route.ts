@@ -9,6 +9,7 @@ import {
   getPublicServices,
   getPublicSiteSettings,
 } from "@/lib/cms/queries";
+import { getProjectClassificationLabel } from "@/lib/validation/project";
 import {
   formatPrice,
   getPriceRegion,
@@ -114,7 +115,7 @@ export async function GET(request: Request) {
   if (projects.length > 0) {
     lines.push("", "## Published Portfolio Work");
     for (const p of projects) {
-      const kind = p.classification === "client_work" ? "Completed Client Work" : p.classification === "demo" ? "Interactive Demo" : "Concept";
+      const kind = getProjectClassificationLabel(p.classification);
       lines.push(`- [${p.title}](${siteUrl}/projects/${p.slug}) [${kind}]: ${p.shortDescription || p.projectType}`);
     }
   }

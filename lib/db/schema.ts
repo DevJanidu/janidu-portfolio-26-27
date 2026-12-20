@@ -1,4 +1,4 @@
-﻿import type { RegionalPricingConfig } from "@/lib/regional-pricing";
+import type { RegionalPricingConfig } from "@/lib/regional-pricing";
 import {
   pgTable,
   text,
@@ -487,6 +487,7 @@ export const siteSettings = pgTable("site_settings", {
       "Freelance web designer and developer based in Kandy, Sri Lanka, building custom websites, service menus, and online booking for salons, spas, and small businesses."
     ),
   showServicesSection: boolean("show_services_section").notNull().default(false),
+  snowfallThemeEnabled: boolean("snowfall_theme_enabled").notNull().default(true),
   notifyNewEnquiry: boolean("notify_new_enquiry").notNull().default(true),
   notifyNewReview: boolean("notify_new_review").notNull().default(true),
   notifySecurityAlerts: boolean("notify_security_alerts").notNull().default(true),

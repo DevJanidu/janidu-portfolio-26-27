@@ -140,6 +140,7 @@ export default async function RootLayout({
             showReviewsNav={showReviewsNav}
             verifiedSocials={verifiedSocials}
             contact={{ whatsapp, whatsappHref }}
+            snowfallEnabled={Boolean(settings?.snowfallThemeEnabled ?? true)}
           >
             {children}
           </SiteChrome>

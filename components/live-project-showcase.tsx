@@ -1,13 +1,30 @@
 ﻿"use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { Monitor, RotateCw, Smartphone } from "lucide-react";
+import { ExternalLink, Monitor, RotateCw, Smartphone } from "lucide-react";
 import type { PublicProject } from "@/lib/cms/queries";
+import { getProjectClassificationLabel } from "@/lib/validation/project";
 import { EnquireDesignButton } from "@/components/enquire-design-button";
 import { cn } from "@/lib/utils";
 
 export const LIVE_PREVIEW_SELECT_EVENT = "janidu:select-live-preview";
+
+const SCROLLABLE_PREVIEW_MAP: Record<string, { desktop: string; mobile: string }> = {
+  "seren-isle": {
+    desktop: "/assets/projects/seren-isle-desktop-full.webp",
+    mobile: "/assets/projects/seren-isle-mobile-full.webp",
+  },
+  "theo-tuk-tuk-tours": {
+    desktop: "/assets/projects/theo-tuk-tuk-tours-desktop-full.webp",
+    mobile: "/assets/projects/theo-tuk-tuk-tours-mobile-full.webp",
+  },
+  "words-by-sade": {
+    desktop: "/assets/projects/words-by-sade-desktop-full.webp",
+    mobile: "/assets/projects/words-by-sade-mobile-full.webp",
+  },
+};
 
 function formatDisplayUrl(raw: string): string {
   return raw.replace(/^https?:\/\//i, "").replace(/\/$/, "");
@@ -26,7 +43,7 @@ export function LiveProjectShowcase({ items }: { items: PublicProject[] }) {
         summary:
           p.shortDescription ||
           "Explore this live interactive build right here on the page across desktop and mobile views.",
-        badge: p.classification === "client_work" ? "Client Case Study" : "Design Concept",
+        badge: getProjectClassificationLabel(p.classification),
       };
     })
     .filter((x): x is NonNullable<typeof x> => x !== null);
@@ -48,6 +65,7 @@ function LiveProjectShowcaseInner({
   }>;
 }) {
   const sectionRef = useRef<HTMLElement>(null);
+  const scrollPreviewRef = useRef<HTMLDivElement>(null);
   const prefersReducedMotion = useReducedMotion();
   const [activeSlug, setActiveSlug] = useState<string>(items[0].slug);
   const [viewportMode, setViewportMode] = useState<"desktop" | "mobile">("desktop");
@@ -56,6 +74,7 @@ function LiveProjectShowcaseInner({
   const [iframeReady, setIframeReady] = useState(false);
 
   const activeItem = items.find((item) => item.slug === activeSlug) ?? items[0];
+  const scrollablePreview = SCROLLABLE_PREVIEW_MAP[activeItem.slug];
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -210,6 +229,17 @@ function LiveProjectShowcaseInner({
                   <RotateCw className="size-3.5" aria-hidden="true" />
                 </button>
 
+                <a
+                  href={activeItem.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Open ${activeItem.title} live website in new tab`}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-white px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  <ExternalLink className="size-3.5" aria-hidden="true" />
+                  <span className="hidden sm:inline">Open live</span>
+                </a>
+
                 <EnquireDesignButton conceptSlug={activeItem.slug} conceptTitle={activeItem.title} label="Use this style" size="sm" />
               </div>
             </div>
@@ -229,7 +259,39 @@ function LiveProjectShowcaseInner({
                     : "max-w-none bg-white"
                 )}
               >
-                {iframeReady ? (
+                {scrollablePreview ? (
+                  <div
+                    ref={scrollPreviewRef}
+                    key={`${activeItem.slug}-${viewportMode}-${reloadKey}`}
+                    className={cn(
+                      "relative w-full overflow-y-auto overscroll-contain bg-white",
+                      viewportMode === "mobile"
+                        ? "h-[740px]"
+                        : "h-[700px] sm:h-[82vh] sm:min-h-[760px] lg:h-[86vh] lg:min-h-[820px] lg:max-h-[980px]"
+                    )}
+                  >
+                    <Image
+                      src={viewportMode === "mobile" ? scrollablePreview.mobile : scrollablePreview.desktop}
+                      alt={`${activeItem.title} interactive full-page ${viewportMode} preview`}
+                      width={viewportMode === "mobile" ? 390 : 1440}
+                      height={8000}
+                      unoptimized
+                      onLoad={() => setIsSwitching(false)}
+                      className="block h-auto w-full select-none"
+                    />
+                    <div className="sticky bottom-3 z-10 flex justify-center px-3 pointer-events-none">
+                      <a
+                        href={activeItem.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-border bg-white/95 px-4 py-1.5 text-xs font-medium text-foreground shadow-elevated backdrop-blur-sm transition-colors hover:border-primary hover:text-primary"
+                      >
+                        <span>Scroll preview or launch live website</span>
+                        <ExternalLink className="size-3.5" aria-hidden="true" />
+                      </a>
+                    </div>
+                  </div>
+                ) : iframeReady ? (
                   <iframe
                     key={`${activeItem.slug}-${reloadKey}`}
                     src={activeItem.url}

@@ -1,6 +1,7 @@
 ﻿import { ImageResponse } from "next/og";
 import { profile } from "@/lib/data";
 import { getPublicProjectBySlug } from "@/lib/cms/queries";
+import { getProjectClassificationLabel } from "@/lib/validation/project";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -27,9 +28,7 @@ export default async function Image({
     project?.shortDescription ??
     "Custom websites and business software by JaniduDev Studio";
   const category = project
-    ? project.classification === "client_work"
-      ? "Client Case Study"
-      : "Design Concept"
+    ? getProjectClassificationLabel(project.classification)
     : "Portfolio";
 
   return new ImageResponse(

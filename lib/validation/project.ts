@@ -96,8 +96,23 @@ export const faqPayloadSchema = z.object({
   isVisible: z.boolean().optional().default(true),
 });
 
+export function getProjectClassificationLabel(classification: string): string {
+  switch (classification) {
+    case "client_work":
+      return "Client Case Study";
+    case "personal":
+      return "Previous Work";
+    case "demo":
+      return "Live Demo";
+    default:
+      return "Design Concept";
+  }
+}
+
 export function normalizeClassificationGroup(
   classification: string
-): "case_study" | "design_concept" {
-  return classification === "client_work" ? "case_study" : "design_concept";
+): "case_study" | "previous_work" | "design_concept" {
+  if (classification === "client_work") return "case_study";
+  if (classification === "personal") return "previous_work";
+  return "design_concept";
 }

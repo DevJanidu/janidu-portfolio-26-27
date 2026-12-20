@@ -8,6 +8,7 @@ import { SmartImage } from "@/components/smart-image";
 import { JsonLd } from "@/components/json-ld";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { buildBreadcrumbJsonLd, buildWebPageJsonLd } from "@/lib/seo/schema";
+import { getProjectClassificationLabel } from "@/lib/validation/project";
 
 export const revalidate = 60;
 
@@ -41,14 +42,17 @@ export default async function CategoryShowcasePage({
 
   const { category, projects } = data;
   const caseStudies = projects.filter((p) => p.classification === "client_work");
-  const concepts = projects.filter((p) => p.classification !== "client_work");
+  const previousWork = projects.filter((p) => p.classification === "personal");
+  const concepts = projects.filter(
+    (p) => p.classification !== "client_work" && p.classification !== "personal"
+  );
 
   const renderGrid = (list: typeof projects) => (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       {list.map((project) => {
         const externalLink = project.liveUrl || project.demoUrl;
         const cardImg = project.thumbnailUrl || project.coverUrl;
-        const isCaseStudy = project.classification === "client_work";
+        const badgeText = getProjectClassificationLabel(project.classification);
         return (
           <article
             key={project.id}
@@ -60,7 +64,7 @@ export default async function CategoryShowcasePage({
                   src={cardImg}
                   alt={project.title}
                   sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  className="object-cover group-hover:scale-103 transition-transform duration-500"
+                  className="object-cover object-top group-hover:scale-103 transition-transform duration-500"
                 />
               ) : (
                 <div className="h-full w-full flex items-center justify-center text-neutral-400 text-xs">
@@ -68,7 +72,7 @@ export default async function CategoryShowcasePage({
                 </div>
               )}
               <span className="absolute top-3 left-3 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-neutral-800 shadow-xs">
-                {isCaseStudy ? "Client Case Study" : "Design Concept"}
+                {badgeText}
               </span>
             </div>
 
@@ -188,6 +192,12 @@ export default async function CategoryShowcasePage({
               <section className="space-y-5">
                 <h2 className="text-xl font-semibold text-neutral-900">Real Client Case Studies</h2>
                 {renderGrid(caseStudies)}
+              </section>
+            )}
+            {previousWork.length > 0 && (
+              <section className="space-y-5">
+                <h2 className="text-xl font-semibold text-neutral-900">Previous Work</h2>
+                {renderGrid(previousWork)}
               </section>
             )}
             {concepts.length > 0 && (

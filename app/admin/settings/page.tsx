@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { ShieldCheck, Save, LogOut, Loader2, Laptop, Globe, Plus, Trash2 } from "lucide-react";
+import { ShieldCheck, Save, LogOut, Loader2, Laptop, Globe, Plus, Trash2, Snowflake } from "lucide-react";
 import {
   DEFAULT_REGIONAL_PRICING,
   MARKET_LIST,
@@ -23,6 +23,7 @@ interface SettingsData {
   otherSocialsJson: Array<{ label: string; url: string }>;
   defaultSeoTitle: string;
   defaultSeoDescription: string;
+  snowfallThemeEnabled: boolean;
   notifyNewEnquiry: boolean;
   notifyNewReview: boolean;
   notifySecurityAlerts: boolean;
@@ -48,6 +49,7 @@ export default function AdminSettingsPage() {
   const [currentSessionId, setCurrentSessionId] = useState<string>("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [togglingSnowfall, setTogglingSnowfall] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -127,6 +129,36 @@ export default function AdminSettingsPage() {
     });
   }
 
+  async function handleToggleSnowfall() {
+    if (!settings || togglingSnowfall) return;
+    const nextVal = !settings.snowfallThemeEnabled;
+    setTogglingSnowfall(true);
+    setNotice(null);
+    setError(null);
+    try {
+      const res = await fetch("/api/admin/settings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ snowfallThemeEnabled: nextVal }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setSettings((prev) =>
+          prev ? { ...prev, snowfallThemeEnabled: nextVal } : prev
+        );
+        setNotice(
+          nextVal
+            ? "Snowfall crystal overlay turned ON across your public website."
+            : "Snowfall crystal overlay turned OFF."
+        );
+      } else {
+        setError(data.error || "Could not update Snowfall toggle.");
+      }
+    } finally {
+      setTogglingSnowfall(false);
+    }
+  }
+
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
     if (!settings) return;
@@ -191,6 +223,45 @@ export default function AdminSettingsPage() {
       )}
 
       <form onSubmit={handleSave} className="space-y-6">
+        {/* Seasonal Snowfall Overlay Toggle */}
+        <div className="rounded-2xl border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-6 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <div className="mt-0.5 rounded-xl bg-sky-100 p-2.5 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300">
+              <Snowflake className="h-5 w-5" />
+            </div>
+            <div>
+              <h2 className="text-base font-semibold">Seasonal Snowfall &amp; Glacier Crystals</h2>
+              <p className="text-xs text-neutral-500 mt-0.5 max-w-xl">
+                Adds falling icy snow &amp; 6-armed glacier crystals over your existing website design (with a corner ❄ toggle for visitors). Turn off anytime with one click.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            role="switch"
+            aria-checked={settings.snowfallThemeEnabled}
+            disabled={togglingSnowfall}
+            onClick={handleToggleSnowfall}
+            className={`inline-flex items-center gap-2.5 rounded-full px-4 py-2 text-xs font-semibold transition-colors disabled:opacity-60 ${
+              settings.snowfallThemeEnabled
+                ? "bg-[#091C44] text-white hover:bg-[#112D66]"
+                : "bg-neutral-200 text-neutral-800 hover:bg-neutral-300 dark:bg-neutral-800 dark:text-neutral-200"
+            }`}
+          >
+            {togglingSnowfall ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <span
+                className={`h-2.5 w-2.5 rounded-full ${
+                  settings.snowfallThemeEnabled ? "bg-sky-300" : "bg-neutral-400"
+                }`}
+              />
+            )}
+            {settings.snowfallThemeEnabled ? "Snowfall: ON (Click to turn off)" : "Snowfall: OFF (Click to turn on)"}
+          </button>
+        </div>
+
         {/* Website & Business Details */}
         <div className="rounded-2xl border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-6 space-y-5">
           <h2 className="text-base font-semibold border-b border-neutral-100 dark:border-neutral-800 pb-3">

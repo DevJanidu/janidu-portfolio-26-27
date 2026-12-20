@@ -19,6 +19,7 @@ import { getAdminSession } from "@/lib/auth-guard";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { JsonLd } from "@/components/json-ld";
+import { getProjectClassificationLabel } from "@/lib/validation/project";
 import { SmartImage } from "@/components/smart-image";
 import { ENTITY_IDS } from "@/lib/seo/schema";
 
@@ -58,8 +59,8 @@ export async function generateMetadata({
     };
   }
 
-  const isCaseStudy = project.classification === "client_work";
-  const defaultTitle = `${project.title} | ${isCaseStudy ? "Case Study" : "Design Concept"} by ${profile.publicName}`;
+  const classLabel = getProjectClassificationLabel(project.classification);
+  const defaultTitle = `${project.title} | ${classLabel} by ${profile.publicName}`;
   const title = project.seoTitle || defaultTitle;
   const description =
     project.seoDescription ||
@@ -106,7 +107,8 @@ export default async function ProjectDetailPage({
   }
 
   const isCaseStudy = project.classification === "client_work";
-  const badgeLabel = isCaseStudy ? "Client Case Study" : "Design Concept";
+  const isPreviousWork = project.classification === "personal";
+  const badgeLabel = getProjectClassificationLabel(project.classification);
   const externalUrl = project.liveUrl || project.demoUrl;
   const externalLabel = project.liveUrl ? "Visit live website" : "Open live demo";
   const url = `${siteUrl}/projects/${project.slug}`;
@@ -211,11 +213,15 @@ export default async function ProjectDetailPage({
             </p>
           )}
 
-          {!isCaseStudy && (
+          {isPreviousWork ? (
+            <p className="mt-3 text-xs text-muted-foreground">
+              Selected previous project designed and built by {profile.publicName}.
+            </p>
+          ) : !isCaseStudy ? (
             <p className="mt-3 text-xs text-muted-foreground">
               This is an original design concept created by {profile.publicName} to demonstrate layout and functionality—not a commissioned third-party business website.
             </p>
-          )}
+          ) : null}
 
           <div className="mt-7 flex flex-wrap items-center gap-3">
             {externalUrl && (
@@ -357,7 +363,7 @@ export default async function ProjectDetailPage({
                 >
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-                      {other.classification === "client_work" ? "Client Case Study" : "Design Concept"}
+                      {getProjectClassificationLabel(other.classification)}
                       {other.categoryName ? ` · ${other.categoryName}` : ""}
                     </p>
                     <h3 className="mt-1.5 text-lg font-semibold text-foreground group-hover:text-primary">

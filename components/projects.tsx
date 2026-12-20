@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Check, FolderOpen, Play } from "lucide-react";
 import type { PublicProject } from "@/lib/cms/queries";
+import { getProjectClassificationLabel } from "@/lib/validation/project";
 import { LIVE_PREVIEW_SELECT_EVENT } from "@/components/live-project-showcase";
 import { SectionHeading } from "@/components/section-heading";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SmartImage } from "@/components/smart-image";
+import { WorkErpVideoShowcase } from "@/components/work-erp-video-showcase";
 
 function openInLiveScreen(slug: string) {
   window.dispatchEvent(new CustomEvent(LIVE_PREVIEW_SELECT_EVENT, { detail: { slug } }));
@@ -23,7 +25,7 @@ function WideProjectFeature({ project }: { project: PublicProject }) {
   const external = getExternalInfo(project);
   const imgUrl = project.thumbnailUrl || project.coverUrl;
   const isCaseStudy = project.classification === "client_work";
-  const badgeLabel = isCaseStudy ? "Client Case Study" : "Design Concept";
+  const badgeLabel = getProjectClassificationLabel(project.classification);
   const canEmbed = project.showInLiveShowcase && Boolean(project.demoUrl || project.liveUrl);
 
   return (
@@ -120,7 +122,7 @@ function ProjectCard({ project }: { project: PublicProject }) {
   const external = getExternalInfo(project);
   const imgUrl = project.thumbnailUrl || project.coverUrl;
   const isCaseStudy = project.classification === "client_work";
-  const badgeLabel = isCaseStudy ? "Client Case Study" : "Design Concept";
+  const badgeLabel = getProjectClassificationLabel(project.classification);
   const canEmbed = project.showInLiveShowcase && Boolean(project.demoUrl || project.liveUrl);
 
   return (
@@ -215,10 +217,26 @@ export function Projects({
   const displayPool = homepageProjects.length > 0 ? homepageProjects : projects;
 
   const caseStudies = displayPool.filter((p) => p.classification === "client_work");
-  const designConcepts = displayPool.filter((p) => p.classification !== "client_work");
+  const previousWork = displayPool.filter((p) => p.classification === "personal");
+  const designConcepts = displayPool.filter(
+    (p) => p.classification !== "client_work" && p.classification !== "personal"
+  );
 
   const [leadCaseStudy, ...otherCaseStudies] = caseStudies;
+  const [leadPreviousWork, ...otherPreviousWork] = previousWork;
   const [leadConcept, ...otherConcepts] = designConcepts;
+
+  const headingTitle =
+    previousWork.length > 0 && caseStudies.length === 0 && designConcepts.length === 0
+      ? "Selected previous work & live builds"
+      : previousWork.length > 0 && caseStudies.length > 0
+        ? "Previous work, client case studies & concepts"
+        : "Real client case studies & original design concepts";
+
+  const headingDescription =
+    previousWork.length > 0 && caseStudies.length === 0 && designConcepts.length === 0
+      ? "Browse recent websites, web applications, and management systems built by JaniduDev Studio. Top builds appear first—launch the interactive preview or inspect technical details."
+      : "Every entry below is clearly labeled so you can distinguish previous studio builds, client case studies, and original design concepts.";
 
   return (
     <section id="work" className="scroll-mt-20 py-20 sm:py-28">
@@ -227,8 +245,8 @@ export function Projects({
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
           <SectionHeading
             label="Portfolio"
-            title="Real client case studies & original design concepts"
-            description="Every entry below is clearly labeled so you can distinguish delivered client websites from original design concepts built to illustrate layout and booking flows."
+            title={headingTitle}
+            description={headingDescription}
           />
           {projects.length > 0 && (
             <p className="text-sm font-medium text-muted-foreground shrink-0">
@@ -297,6 +315,43 @@ export function Projects({
               </div>
             )}
 
+            {previousWork.length > 0 && (
+              <div className="space-y-8">
+                <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-3">
+                  <div>
+                    <h3 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+                      Previous Work
+                    </h3>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      Live websites, web applications, and software platforms built by JaniduDev Studio.
+                    </p>
+                  </div>
+                  <span className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                    {previousWork.length} {previousWork.length === 1 ? "project" : "projects"}
+                  </span>
+                </div>
+
+                {caseStudies.length === 0 && leadPreviousWork?.isFeatured ? (
+                  <>
+                    <WideProjectFeature project={leadPreviousWork} />
+                    {otherPreviousWork.length > 0 && (
+                      <div className="grid gap-8 md:grid-cols-2">
+                        {otherPreviousWork.map((p) => (
+                          <ProjectCard key={p.id} project={p} />
+                        ))}
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <div className="grid gap-8 md:grid-cols-2">
+                    {previousWork.map((p) => (
+                      <ProjectCard key={p.id} project={p} />
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
             {designConcepts.length > 0 && (
               <div className="space-y-8">
                 <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-3">
@@ -313,7 +368,7 @@ export function Projects({
                   </span>
                 </div>
 
-                {caseStudies.length === 0 && leadConcept?.isFeatured ? (
+                {caseStudies.length === 0 && previousWork.length === 0 && leadConcept?.isFeatured ? (
                   <>
                     <WideProjectFeature project={leadConcept} />
                     {otherConcepts.length > 0 && (
@@ -335,6 +390,8 @@ export function Projects({
             )}
           </div>
         )}
+
+        <WorkErpVideoShowcase />
       </div>
     </section>
   );
