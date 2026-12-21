@@ -31,6 +31,12 @@ const SEEDED_REGIONAL_PRICING: RegionalPricingConfig = sanitizeRegionalPricingCo
         discountPercent: 25,
         label: "25% OFF",
       },
+      AU: {
+        enabled: true,
+        originalPrice: 2859,
+        discountPercent: 30,
+        label: "30% OFF",
+      },
     },
   },
   packageOverrides: {
