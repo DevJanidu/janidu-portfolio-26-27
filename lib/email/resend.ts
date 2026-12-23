@@ -26,9 +26,9 @@ export function getEmailFromAddress(): string {
     return process.env.RESEND_FROM_EMAIL.trim();
   }
   if (process.env.SMTP_USER?.trim()) {
-    return `JaniduDev <${process.env.SMTP_USER.trim()}>`;
+    return `Web by Janidu <${process.env.SMTP_USER.trim()}>`;
   }
-  return "JaniduDev <onboarding@resend.dev>";
+  return "Web by Janidu <onboarding@resend.dev>";
 }
 
 export interface EmailAttachment {
@@ -86,7 +86,7 @@ async function sendViaSmtp(input: SendEmailInput): Promise<{ sent: boolean; id?:
       auth: { user, pass },
     });
 
-    const senderLabel = input.fromName || "JaniduDev Security";
+    const senderLabel = input.fromName || "Web by Janidu Security";
     const info = await transporter.sendMail({
       from: `${senderLabel} <${fromEmail}>`,
       to: input.to,

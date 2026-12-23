@@ -19,7 +19,7 @@ export const revalidate = 60;
 export const metadata: Metadata = buildPageMetadata({
   title: "Web Developer in Kandy, Sri Lanka | Custom Websites & Software",
   description:
-    "Work directly with Janidu Dhakshitha Yapa at JaniduDev Studio in Kandy, Central Province for custom business websites, Next.js web apps, online booking systems, and business software.",
+    "Work directly with Janidu Dhakshitha Yapa at Web by Janidu in Kandy, Central Province for custom business websites, Next.js web apps, online booking systems, and business software.",
   path: "/web-development-kandy",
 });
 
@@ -32,7 +32,7 @@ const KANDY_FAQS = [
   {
     question: "Can we meet or coordinate locally in Kandy and Central Province?",
     answer:
-      "Yes. JaniduDev Studio is based in Kandy, Sri Lanka. Discovery and milestone reviews can be handled via WhatsApp, video/voice calls, or scheduled local discussions in the Kandy area depending on project requirements.",
+      "Yes. Web by Janidu is based in Kandy, Sri Lanka. Discovery and milestone reviews can be handled via WhatsApp, video/voice calls, or scheduled local discussions in the Kandy area depending on project requirements.",
   },
   {
     question: "What types of Kandy businesses do you build websites and systems for?",
@@ -62,7 +62,7 @@ export default async function WebDevelopmentKandyPage() {
   ]);
   const webPageJsonLd = buildWebPageJsonLd({
     path: "/web-development-kandy",
-    name: "Web Developer in Kandy, Sri Lanka | JaniduDev Studio",
+    name: "Web Developer in Kandy, Sri Lanka | Web by Janidu",
     description:
       "Freelance website design, custom web applications, booking systems, and business software in Kandy, Central Province, Sri Lanka.",
   });
@@ -107,7 +107,7 @@ export default async function WebDevelopmentKandyPage() {
             Freelance Web Developer &amp; Custom Software in Kandy
           </h1>
           <p className="mt-4 text-body text-muted-foreground sm:text-body-lg">
-            JaniduDev Studio is founded and operated by {profile.name} in Kandy, Sri Lanka. I design and engineer fast business websites, e-commerce catalogs, online booking systems, and custom management software, working directly with Kandy businesses without agency handoffs.
+            Web by Janidu is founded and operated by {profile.name} in Kandy, Sri Lanka. I design and engineer fast business websites, e-commerce catalogs, online booking systems, and custom management software, working directly with Kandy businesses without agency handoffs.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Button asChild size="lg">

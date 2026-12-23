@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { heroContent, profile } from "@/lib/data";
 
 export const alt =
-  "Janidu Dev | Websites & Online Booking for Small Businesses";
+  "Web by Janidu | Independent Web Designer & Developer";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -39,7 +39,7 @@ export default function Image() {
               display: "flex",
             }}
           >
-            {profile.publicName} · JaniduDev
+            {profile.publicName} · Based in Sri Lanka · Available worldwide
           </div>
           <div
             style={{

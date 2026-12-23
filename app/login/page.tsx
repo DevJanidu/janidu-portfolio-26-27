@@ -136,7 +136,7 @@ function LoginFormInner() {
             )}
           </div>
           <h1 className="text-2xl font-semibold tracking-tight text-neutral-900">
-            {step === "verify" ? "Verify It's You" : "JaniduDev Admin"}
+            {step === "verify" ? "Verify It's You" : "Web by Janidu Admin"}
           </h1>
           <p className="mt-1.5 text-sm text-neutral-600">
             {step === "verify"
@@ -330,7 +330,7 @@ function LoginFormInner() {
         </div>
 
         <p className="mt-6 text-center text-xs text-neutral-500">
-          Private website management area for JaniduDev.
+          Private website management area for Web by Janidu.
         </p>
       </div>
     </div>

@@ -5,7 +5,7 @@ import { getProjectClassificationLabel } from "@/lib/validation/project";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "Website project by JaniduDev Studio";
+export const alt = "Website project by Web by Janidu";
 export const dynamic = "force-dynamic";
 
 export default async function Image({
@@ -26,7 +26,7 @@ export default async function Image({
   const title = project?.title ?? profile.publicName;
   const tagline =
     project?.shortDescription ??
-    "Custom websites and business software by JaniduDev Studio";
+    "Custom websites and business software by Web by Janidu";
   const category = project
     ? getProjectClassificationLabel(project.classification)
     : "Portfolio";

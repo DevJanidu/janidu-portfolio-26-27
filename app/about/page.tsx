@@ -24,7 +24,7 @@ export const revalidate = 60;
 export const metadata: Metadata = buildPageMetadata({
   title: `About ${profile.name} | Independent Web Developer in Kandy`,
   description:
-    "Meet Janidu Dhakshitha Yapa, BEng (Hons) Software Engineering graduate and founder of JaniduDev Studio in Kandy, Sri Lanka, building custom websites, booking systems, and business software.",
+    "Meet Janidu Dhakshitha Yapa, BEng (Hons) Software Engineering graduate and founder of Web by Janidu in Kandy, Sri Lanka, building custom websites, booking systems, and business software.",
   path: "/about",
   ogType: "profile",
 });
@@ -57,7 +57,7 @@ export default async function AboutPage() {
     type: "AboutPage",
     name: `About ${profile.name} & ${profile.publicName}`,
     description:
-      "Verified founder background, qualifications, engineering stack, and workflow of JaniduDev Studio in Kandy, Sri Lanka.",
+      "Verified founder background, qualifications, engineering stack, and workflow of Web by Janidu in Kandy, Sri Lanka.",
     mainEntityId: ENTITY_IDS.founder,
   });
 

@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     url,
     title,
     description,
-    siteName: "JaniduDev",
+    siteName: "Web by Janidu",
   },
   twitter: {
     card: "summary_large_image",

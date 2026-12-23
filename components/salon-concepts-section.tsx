@@ -18,7 +18,7 @@ export function SalonConceptsSection({ concepts }: { concepts: PublicProject[] }
           <SectionHeading
             label="Design concepts"
             title="Explore interactive website design concepts"
-            description="Original design concepts built by JaniduDev Studio to illustrate layouts, service menus, and booking flows. Every build is customized to your brand."
+            description="Original design concepts built by Web by Janidu to illustrate layouts, service menus, and booking flows. Every build is customized to your brand."
           />
           <div className="shrink-0">
             <Link

@@ -27,7 +27,7 @@ const SL_FAQS = [
   {
     question: "Do you work with clients outside Kandy, such as Colombo, Galle, or Negombo?",
     answer:
-      "Yes. While JaniduDev Studio is based in Kandy, most Sri Lankan projects are delivered smoothly via structured online discovery, private staging preview links, WhatsApp/call check-ins, and local bank transfer milestones.",
+      "Yes. While Web by Janidu is based in Kandy, most Sri Lankan projects are delivered smoothly via structured online discovery, private staging preview links, WhatsApp/call check-ins, and local bank transfer milestones.",
   },
   {
     question: "How much does a business website cost in Sri Lanka?",
@@ -58,7 +58,7 @@ export default async function WebDevelopmentSriLankaPage() {
   ]);
   const webPageJsonLd = buildWebPageJsonLd({
     path: "/web-development-sri-lanka",
-    name: "Freelance Web Developer & Custom Software Sri Lanka | JaniduDev Studio",
+    name: "Freelance Web Developer & Custom Software Sri Lanka | Web by Janidu",
     description:
       "Nationwide Next.js, React, and custom business software development across Sri Lanka.",
   });
@@ -103,7 +103,7 @@ export default async function WebDevelopmentSriLankaPage() {
             Freelance Web Developer &amp; Custom Software in Sri Lanka
           </h1>
           <p className="mt-4 text-body text-muted-foreground sm:text-body-lg">
-            Whether your company operates in Colombo, Kandy, Galle, Kurunegala, or serves Sri Lankan diaspora customers abroad, JaniduDev Studio engineers reliable Next.js websites, booking platforms, and custom business software directly, without agency layers.
+            Whether your company operates in Colombo, Kandy, Galle, Kurunegala, or serves Sri Lankan diaspora customers abroad, Web by Janidu engineers reliable Next.js websites, booking platforms, and custom business software directly, without agency layers.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Button asChild size="lg">

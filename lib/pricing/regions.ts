@@ -125,12 +125,12 @@ export function formatPackagePrice(
 export function getRegionPdfFilename(region: PriceRegionCode): string {
   switch (region) {
     case "LK":
-      return "JaniduDev Studio Website Packages - Sri Lanka.pdf";
+      return "Web by Janidu Website Packages - Sri Lanka.pdf";
     case "AU":
-      return "JaniduDev Studio Website Packages - Australia.pdf";
+      return "Web by Janidu Website Packages - Australia.pdf";
     case "US":
     default:
-      return "JaniduDev Studio Website Packages - United States.pdf";
+      return "Web by Janidu Website Packages - United States.pdf";
   }
 }
 

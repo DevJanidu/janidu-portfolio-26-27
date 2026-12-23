@@ -408,14 +408,14 @@ export default function EnquiriesPage() {
 
               <div className="flex flex-wrap gap-2.5">
                 <a
-                  href={`mailto:${selected.email}?subject=${encodeURIComponent("Re: Your website enquiry | JaniduDev Studio")}`}
+                  href={`mailto:${selected.email}?subject=${encodeURIComponent("Re: Your website enquiry | Web by Janidu")}`}
                   className="inline-flex items-center gap-2 rounded-xl bg-neutral-900 px-4 py-2 text-xs font-semibold text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-900"
                 >
                   <Mail className="h-3.5 w-3.5" />
                   Reply by Email
                 </a>
                 <a
-                  href={`https://wa.me/?text=${encodeURIComponent(`Hi ${selected.name}, thanks for reaching out to JaniduDev Studio!`)}`}
+                  href={`https://wa.me/?text=${encodeURIComponent(`Hi ${selected.name}, thanks for reaching out to Web by Janidu!`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 rounded-xl border border-neutral-200 dark:border-neutral-700 px-4 py-2 text-xs font-semibold hover:bg-neutral-50 dark:hover:bg-neutral-800"

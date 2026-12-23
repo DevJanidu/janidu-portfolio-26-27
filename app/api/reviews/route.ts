@@ -258,7 +258,7 @@ export async function POST(request: Request) {
       `;
 
       emailed = await sendSmtpMail({
-        fromLabel: "JaniduDev Review Moderation",
+        fromLabel: "Web by Janidu Review Moderation",
         replyToName: clientName,
         replyToEmail: email,
         subject: `Review awaiting moderation (${country}): ${projectName} (${rating}/5)`,

@@ -23,9 +23,9 @@ const inter = Inter({
 });
 
 const defaultTitle =
-  "Freelance Web Developer in Kandy, Sri Lanka | JaniduDev Studio";
+  "Web by Janidu | Independent Web Designer & Developer";
 const defaultDescription =
-  "JaniduDev Studio is an independent web development and custom software studio founded by Janidu Dhakshitha Yapa in Kandy, Sri Lanka, serving Sri Lankan and international small businesses.";
+  "Web by Janidu is an independent web design and software studio led by Janidu Dhakshitha Yapa, based in Sri Lanka and available worldwide for custom websites, booking systems, and business software.";
 
 const googleVerificationToken = (process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || "")
   .replace(/^NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION=/i, "")

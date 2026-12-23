@@ -87,7 +87,7 @@ async function main() {
   assert(!sitemapXml.includes("/privacy</loc>"), "sitemap.xml excludes deprecated /privacy");
   assert(!sitemapXml.includes("/projects/milan-marble"), "sitemap.xml excludes draft demo project milan-marble");
 
-  assert(homeHtml.includes("JaniduDev Studio"), "Home HTML uses JaniduDev Studio brand");
+  assert(homeHtml.includes("Web by Janidu"), "Home HTML uses Web by Janidu brand");
   assert(!homeHtml.includes("Free Consultation"), "Home HTML has zero 'Free Consultation' copy");
   assert(!homeHtml.includes("milan-marble"), "Home HTML does not render unpublished draft demo slugs");
   assert(

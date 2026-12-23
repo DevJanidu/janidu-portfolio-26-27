@@ -11,7 +11,7 @@ export const revalidate = 60;
 export const metadata: Metadata = buildPageMetadata({
   title: "Privacy Policy",
   description:
-    "How JaniduDev Studio (janidudev.com) collects, uses, retains, and protects personal data based on our verified website and infrastructure inventory.",
+    "How Web by Janidu (janidudev.com) collects, uses, retains, and protects personal data based on our verified website and infrastructure inventory.",
   path: "/privacy-policy",
 });
 

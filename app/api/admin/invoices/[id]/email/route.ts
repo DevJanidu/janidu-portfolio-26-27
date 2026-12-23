@@ -27,7 +27,7 @@ function buildEmailDraft(inv: InvoiceDocumentData) {
   const dueDisplay = formatInvoiceDateDisplay(inv.dueDate, inv.region);
   const paidDisplay = inv.paidAt ? formatInvoiceDateDisplay(inv.paidAt, inv.region) : "";
 
-  const subject = `${docType} ${inv.number} from Janidu Dev`;
+  const subject = `${docType} ${inv.number} from Web by Janidu`;
   const lines: string[] = [
     `Hi ${firstName},`,
     "",
@@ -58,7 +58,7 @@ function buildEmailDraft(inv: InvoiceDocumentData) {
   );
   lines.push("");
   lines.push("Best regards,");
-  lines.push("Janidu Dev · JaniduDev Studio");
+  lines.push("Web by Janidu · Independent Web Designer & Developer");
   lines.push("https://janidudev.com");
 
   return { subject, textBody: lines.join("\n") };

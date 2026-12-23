@@ -53,9 +53,9 @@ const CATEGORIES_TO_UPSERT: CategorySeed[] = [
       "Fast, mobile-first websites with itinerary discovery, WhatsApp planning, and direct enquiry capture for Sri Lankan tour operators and hospitality brands.",
     displayOrder: 2,
     serviceCategory: "website_development",
-    seoTitle: "Tourism & Travel Website Design in Sri Lanka | JaniduDev Studio",
+    seoTitle: "Tourism & Travel Website Design in Sri Lanka | Web by Janidu",
     seoDescription:
-      "Explore tourism, tour guide, and hospitality websites built by JaniduDev Studio with itinerary guides and direct WhatsApp enquiries.",
+      "Explore tourism, tour guide, and hospitality websites built by Web by Janidu with itinerary guides and direct WhatsApp enquiries.",
   },
   {
     id: "cat_food_catering",
@@ -67,7 +67,7 @@ const CATEGORIES_TO_UPSERT: CategorySeed[] = [
       "Editorial food delivery and bespoke catering websites crafted to highlight signature dishes and turn visitors into event enquiries.",
     displayOrder: 3,
     serviceCategory: "website_development",
-    seoTitle: "Restaurant & Catering Website Development | JaniduDev Studio",
+    seoTitle: "Restaurant & Catering Website Development | Web by Janidu",
     seoDescription:
       "Custom food delivery and catering websites with curated menus, culinary galleries, and direct quote forms.",
   },
@@ -81,9 +81,9 @@ const CATEGORIES_TO_UPSERT: CategorySeed[] = [
       "Typography-led portfolio websites that give writers, artists, and cultural practitioners a clear editorial presence and direct collaboration enquiries.",
     displayOrder: 4,
     serviceCategory: "website_development",
-    seoTitle: "Creative & Author Portfolio Websites | JaniduDev Studio",
+    seoTitle: "Creative & Author Portfolio Websites | Web by Janidu",
     seoDescription:
-      "Reading-first portfolio websites for poets, writers, performers, and creative professionals by JaniduDev Studio.",
+      "Reading-first portfolio websites for poets, writers, performers, and creative professionals by Web by Janidu.",
   },
   {
     id: "cat_saas_software",
@@ -95,9 +95,9 @@ const CATEGORIES_TO_UPSERT: CategorySeed[] = [
       "Custom full-stack web applications, ERP management systems, study workspaces, and digital catalogs engineered with Next.js and modern databases.",
     displayOrder: 5,
     serviceCategory: "business_software",
-    seoTitle: "Web Applications & ERP Software Development | JaniduDev Studio",
+    seoTitle: "Web Applications & ERP Software Development | Web by Janidu",
     seoDescription:
-      "Explore web applications, study workspaces, and salon ERP management software built by JaniduDev Studio.",
+      "Explore web applications, study workspaces, and salon ERP management software built by Web by Janidu.",
   },
 ];
 
@@ -127,9 +127,9 @@ const PREVIOUS_WORK_PROJECTS: PreviousWorkSeed[] = [
     displayOrder: 1,
     isFeatured: true,
     showInLiveShowcase: true,
-    seoTitle: "Seren Isle — Private Sri Lanka Travel Website | Previous Work by JaniduDev Studio",
+    seoTitle: "Seren Isle — Private Sri Lanka Travel Website | Previous Work by Web by Janidu",
     seoDescription:
-      "Explore Seren Isle, a private Sri Lanka travel website with destination guides, signature experiences, and custom itinerary planning built by JaniduDev Studio.",
+      "Explore Seren Isle, a private Sri Lanka travel website with destination guides, signature experiences, and custom itinerary planning built by Web by Janidu.",
   },
   {
     id: "prj_prev_theo-tuk-tuk",
@@ -156,9 +156,9 @@ const PREVIOUS_WORK_PROJECTS: PreviousWorkSeed[] = [
     displayOrder: 2,
     isFeatured: true,
     showInLiveShowcase: true,
-    seoTitle: "Theo Tuk Tuk Tours — Kandy Tour Website | Previous Work by JaniduDev Studio",
+    seoTitle: "Theo Tuk Tuk Tours — Kandy Tour Website | Previous Work by Web by Janidu",
     seoDescription:
-      "Theo Tuk Tuk Tours website designed and developed by JaniduDev Studio for local Kandy sightseeing tours and direct WhatsApp trip planning.",
+      "Theo Tuk Tuk Tours website designed and developed by Web by Janidu for local Kandy sightseeing tours and direct WhatsApp trip planning.",
   },
   {
     id: "prj_prev_ceylon-table",
@@ -185,9 +185,9 @@ const PREVIOUS_WORK_PROJECTS: PreviousWorkSeed[] = [
     displayOrder: 3,
     isFeatured: true,
     showInLiveShowcase: true,
-    seoTitle: "Ceylon Table — Culinary & Catering Website | Previous Work by JaniduDev Studio",
+    seoTitle: "Ceylon Table — Culinary & Catering Website | Previous Work by Web by Janidu",
     seoDescription:
-      "Ceylon Table Sri Lankan food delivery and catering website built by JaniduDev Studio with interactive storytelling, menus, and quote enquiries.",
+      "Ceylon Table Sri Lankan food delivery and catering website built by Web by Janidu with interactive storytelling, menus, and quote enquiries.",
   },
   {
     id: "prj_prev_salon-website",
@@ -213,9 +213,9 @@ const PREVIOUS_WORK_PROJECTS: PreviousWorkSeed[] = [
     displayOrder: 4,
     isFeatured: true,
     showInLiveShowcase: true,
-    seoTitle: "Salon Website — Luxury Hair & Bridal Website | Previous Work by JaniduDev Studio",
+    seoTitle: "Salon Website — Luxury Hair & Bridal Website | Previous Work by Web by Janidu",
     seoDescription:
-      "Hair styling, colour, extensions, and bridal hair website preview created by JaniduDev Studio with appointment booking navigation.",
+      "Hair styling, colour, extensions, and bridal hair website preview created by Web by Janidu with appointment booking navigation.",
   },
   {
     id: "prj_prev_words-by-sade",
@@ -241,9 +241,9 @@ const PREVIOUS_WORK_PROJECTS: PreviousWorkSeed[] = [
     displayOrder: 5,
     isFeatured: true,
     showInLiveShowcase: true,
-    seoTitle: "Words by Sade — Editorial Portfolio | Previous Work by JaniduDev Studio",
+    seoTitle: "Words by Sade — Editorial Portfolio | Previous Work by Web by Janidu",
     seoDescription:
-      "Reading-first poetry, performance, and community portfolio design by JaniduDev Studio.",
+      "Reading-first poetry, performance, and community portfolio design by Web by Janidu.",
   },
   {
     id: "prj_prev_orvion",
@@ -270,9 +270,9 @@ const PREVIOUS_WORK_PROJECTS: PreviousWorkSeed[] = [
     displayOrder: 6,
     isFeatured: false,
     showInLiveShowcase: false,
-    seoTitle: "Orvion — Subscription Storefront | Previous Work by JaniduDev Studio",
+    seoTitle: "Orvion — Subscription Storefront | Previous Work by Web by Janidu",
     seoDescription:
-      "ORVION shared digital subscriptions catalog web app with interactive pricing previews and WhatsApp ordering by JaniduDev Studio.",
+      "ORVION shared digital subscriptions catalog web app with interactive pricing previews and WhatsApp ordering by Web by Janidu.",
   },
   {
     id: "prj_prev_acadence",
@@ -299,9 +299,9 @@ const PREVIOUS_WORK_PROJECTS: PreviousWorkSeed[] = [
     displayOrder: 7,
     isFeatured: false,
     showInLiveShowcase: false,
-    seoTitle: "Acadence — AI Learning Workspace | Previous Work by JaniduDev Studio",
+    seoTitle: "Acadence — AI Learning Workspace | Previous Work by Web by Janidu",
     seoDescription:
-      "Acadence personal study planner and AI learning workspace developed by JaniduDev Studio.",
+      "Acadence personal study planner and AI learning workspace developed by Web by Janidu.",
   },
   {
     id: "prj_prev_salon-erp",
@@ -327,9 +327,9 @@ const PREVIOUS_WORK_PROJECTS: PreviousWorkSeed[] = [
     displayOrder: 8,
     isFeatured: false,
     showInLiveShowcase: true,
-    seoTitle: "Salon ERP — Business Management Dashboard | Previous Work by JaniduDev Studio",
+    seoTitle: "Salon ERP — Business Management Dashboard | Previous Work by Web by Janidu",
     seoDescription:
-      "Interactive Salon ERP management dashboard with POS, appointments, inventory, staff attendance, and financial reporting by JaniduDev Studio.",
+      "Interactive Salon ERP management dashboard with POS, appointments, inventory, staff attendance, and financial reporting by Web by Janidu.",
   },
   {
     id: "prj_prev_eco-space",
@@ -356,9 +356,9 @@ const PREVIOUS_WORK_PROJECTS: PreviousWorkSeed[] = [
     displayOrder: 9,
     isFeatured: false,
     showInLiveShowcase: false,
-    seoTitle: "Eco Space — Cleaning Services Website | Previous Work by JaniduDev Studio",
+    seoTitle: "Eco Space — Cleaning Services Website | Previous Work by Web by Janidu",
     seoDescription:
-      "Eco Space residential, commercial, and post-construction cleaning website developed by JaniduDev Studio.",
+      "Eco Space residential, commercial, and post-construction cleaning website developed by Web by Janidu.",
   },
 ];
 

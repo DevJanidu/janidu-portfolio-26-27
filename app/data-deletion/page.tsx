@@ -8,7 +8,7 @@ import { buildPageMetadata } from "@/lib/seo/metadata";
 export const metadata: Metadata = buildPageMetadata({
   title: "Data Deletion & Privacy Requests",
   description:
-    "How to request access, correction, objection, or deletion of personal data held by JaniduDev Studio (janidudev.com).",
+    "How to request access, correction, objection, or deletion of personal data held by Web by Janidu (janidudev.com).",
   path: "/data-deletion",
 });
 

@@ -201,7 +201,7 @@ export async function POST(request: Request) {
       delivered = delivered || res.sent;
     } else if (isSmtpConfigured()) {
       delivered = await sendSmtpMail({
-        fromLabel: "JaniduDev Studio Project Inquiry",
+        fromLabel: "Web by Janidu Project Inquiry",
         replyToName: name,
         replyToEmail: email,
         subject: subjectLine,

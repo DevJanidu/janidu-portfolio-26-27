@@ -453,7 +453,7 @@ export const services = pgTable(
 
 export const siteSettings = pgTable("site_settings", {
   id: text("id").primaryKey().default("default"),
-  siteName: text("site_name").notNull().default("Janidu Dev"),
+  siteName: text("site_name").notNull().default("Web by Janidu"),
   siteTagline: text("site_tagline")
     .notNull()
     .default("Websites & Online Booking for Small Businesses"),
@@ -480,7 +480,7 @@ export const siteSettings = pgTable("site_settings", {
     .default([]),
   defaultSeoTitle: text("default_seo_title")
     .notNull()
-    .default("Janidu Dev | Websites & Online Booking for Small Businesses"),
+    .default("Web by Janidu | Independent Web Designer & Developer"),
   defaultSeoDescription: text("default_seo_description")
     .notNull()
     .default(

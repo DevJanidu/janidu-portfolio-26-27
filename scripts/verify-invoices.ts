@@ -59,7 +59,7 @@ function makeSampleDoc(overrides: Partial<InvoiceDocumentData> = {}): InvoiceDoc
     dueDate: "2026-04-22",
     paidAt: null,
     paymentMethod: null,
-    paymentDetails: "Bank: Sample Bank\nAccount name: Janidu Dev\nReference: invoice number",
+    paymentDetails: "Bank: Sample Bank\nAccount name: Web by Janidu\nReference: invoice number",
     discountMinor: totals.discountMinor,
     taxPercent: totals.taxPercent,
     notes: "50% deposit is due to start the project. The remaining 50% is due before launch.",

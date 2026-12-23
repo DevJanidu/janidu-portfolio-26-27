@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = buildPageMetadata({
   title: "Refund & Cancellation Policy",
   description:
-    "Plain-English Refund & Cancellation Policy for JaniduDev Studio (janidudev.com), including the milestone-based refund formula and worked examples.",
+    "Plain-English Refund & Cancellation Policy for Web by Janidu (janidudev.com), including the milestone-based refund formula and worked examples.",
   path: "/refund-policy",
 });
 

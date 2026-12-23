@@ -17,9 +17,9 @@ import { buildFaqJsonLd, buildWebPageJsonLd } from "@/lib/seo/schema";
 import { getPriceRegion, resolveServiceRegionalOffer } from "@/lib/pricing/regions";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Freelance Web Developer in Kandy, Sri Lanka | JaniduDev Studio",
+  title: "Web by Janidu | Independent Web Designer & Developer",
   description:
-    "JaniduDev Studio is an independent web development and software studio founded by Janidu Dhakshitha Yapa in Kandy, Sri Lanka, building custom websites, booking systems, and business software.",
+    "Web by Janidu is led by Janidu Dhakshitha Yapa, an independent web designer and developer based in Sri Lanka and available worldwide for custom websites, booking systems, and business software.",
   path: "/",
   absoluteTitle: true,
 });
@@ -73,7 +73,7 @@ export default async function HomePage() {
 
   const homePageJsonLd = buildWebPageJsonLd({
     path: "/",
-    name: `${profile.publicName} | Freelance Web & Software Development in Kandy, Sri Lanka`,
+    name: `${profile.publicName} | Independent Web Designer & Developer`,
     description:
       "Custom websites, web applications, online booking systems, and business software solutions built in Kandy, Sri Lanka.",
   });

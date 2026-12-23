@@ -26,7 +26,7 @@ function resolveBaseUrl(): string {
 
 function createAuthInstance() {
   return betterAuth({
-    appName: "JaniduDev",
+    appName: "Web by Janidu",
     baseURL: resolveBaseUrl(),
     secret: process.env.BETTER_AUTH_SECRET,
     database: drizzleAdapter(getDb(), {
@@ -110,7 +110,7 @@ function createAuthInstance() {
     ],
     plugins: [
       twoFactor({
-        issuer: "JaniduDev Admin",
+        issuer: "Web by Janidu Admin",
         totpOptions: {
           digits: 6,
           period: 30,

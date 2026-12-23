@@ -100,9 +100,9 @@ export const INSIGHTS_ARTICLES: InsightArticle[] = [
       },
       {
         id: "how-janidudev-quotes",
-        heading: "How JaniduDev Studio scopes and prices projects",
+        heading: "How Web by Janidu scopes and prices projects",
         paragraphs: [
-          "At JaniduDev Studio in Kandy, every project begins with a written proposal listing the exact pages, modules, revision rounds, estimated timeline, and separate recurring costs before any payment is requested. Standard builds follow a 50% advance after signing the written agreement and 50% before public launch, backed by a 30-day post-launch warranty for agreed-scope fixes.",
+          "At Web by Janidu in Kandy, every project begins with a written proposal listing the exact pages, modules, revision rounds, estimated timeline, and separate recurring costs before any payment is requested. Standard builds follow a 50% advance after signing the written agreement and 50% before public launch, backed by a 30-day post-launch warranty for agreed-scope fixes.",
         ],
       },
     ],
@@ -113,7 +113,7 @@ export const INSIGHTS_ARTICLES: InsightArticle[] = [
           "Lower quotes usually install an off-the-shelf WordPress theme with minimal customization, limited mobile optimization, and no written warranty or SEO structure. Higher quotes reflect custom UI design, clean full-stack engineering, mobile speed optimization, structured enquiry flows, and reliable post-launch support.",
       },
       {
-        question: "Are domain and hosting included in JaniduDev Studio packages?",
+        question: "Are domain and hosting included in Web by Janidu packages?",
         answer:
           "No. Domain registration, hosting, business email, and third-party APIs are disclosed and itemized separately so you retain clear ownership and never face hidden renewal markups.",
       },
@@ -190,7 +190,7 @@ export const INSIGHTS_ARTICLES: InsightArticle[] = [
       {
         label: "Web Development in Kandy",
         href: "/web-development-kandy",
-        note: "See how JaniduDev Studio works with businesses across Kandy and Central Province.",
+        note: "See how Web by Janidu works with businesses across Kandy and Central Province.",
       },
       {
         label: "About Janidu Dhakshitha Yapa",

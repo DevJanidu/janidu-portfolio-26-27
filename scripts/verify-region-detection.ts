@@ -66,9 +66,9 @@ console.log("  [PASS] Dev override vs Production lock verified");
 assert.equal(formatPrice("LK", 24900), "LKR 24,900");
 assert.equal(formatPrice("AU", 499), "A$499");
 assert.equal(formatPrice("US", 399), "US$399");
-assert.equal(getRegionPdfFilename("LK"), "JaniduDev Studio Website Packages - Sri Lanka.pdf");
-assert.equal(getRegionPdfFilename("AU"), "JaniduDev Studio Website Packages - Australia.pdf");
-assert.equal(getRegionPdfFilename("US"), "JaniduDev Studio Website Packages - United States.pdf");
+assert.equal(getRegionPdfFilename("LK"), "Web by Janidu Website Packages - Sri Lanka.pdf");
+assert.equal(getRegionPdfFilename("AU"), "Web by Janidu Website Packages - Australia.pdf");
+assert.equal(getRegionPdfFilename("US"), "Web by Janidu Website Packages - United States.pdf");
 console.log("  [PASS] Shared formatPrice & region PDF filenames verified");
 
 console.log("All Regional Pricing Detection unit tests PASSED.");

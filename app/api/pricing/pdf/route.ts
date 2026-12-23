@@ -22,7 +22,7 @@ export async function GET(request: Request) {
     const buffer = await renderWebsitePackagesPdfBuffer({
       market: region,
       pricing,
-      siteName: settings?.siteName || "JaniduDev Studio",
+      siteName: settings?.siteName || "Web by Janidu",
       publicEmail: settings?.publicEmail || "hello@janidudev.com",
       publicWhatsapp: settings?.publicWhatsapp || "+94 71 463 8030",
       locationText: settings?.locationText || "Kandy, Sri Lanka",

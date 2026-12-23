@@ -125,7 +125,7 @@ export function AdminShell({ user, badges, children }: AdminShellProps) {
             JD
           </div>
           <div>
-            <div className="text-sm font-semibold leading-tight">JaniduDev</div>
+            <div className="text-sm font-semibold leading-tight">Web by Janidu</div>
             <div className="text-[11px] text-neutral-500 dark:text-neutral-400">
               Website Manager
             </div>

@@ -7,7 +7,7 @@ import { buildPageMetadata } from "@/lib/seo/metadata";
 export const metadata: Metadata = buildPageMetadata({
   title: "Terms of Service",
   description:
-    "Commercial Terms of Service for JaniduDev Studio (janidudev.com), covering scope, 50/50 payments, revision limits, IP, 30-day warranty, and disputes.",
+    "Commercial Terms of Service for Web by Janidu (janidudev.com), covering scope, 50/50 payments, revision limits, IP, 30-day warranty, and disputes.",
   path: "/terms",
 });
 

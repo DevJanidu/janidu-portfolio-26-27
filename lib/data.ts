@@ -15,9 +15,9 @@ export const CURRENT_POLICY_DATE_LABEL = "Draft prepared December 19, 2026 (pend
 
 export const profile = {
   name: "Janidu Dhakshitha Yapa",
-  publicName: "JaniduDev Studio",
+  publicName: "Web by Janidu",
   firstName: "Janidu",
-  title: "Independent Freelance Web Developer & Studio",
+  title: "Independent Web Designer & Developer",
   location: "Kandy, Sri Lanka",
   clientMarkets:
     "Independent solo freelance web developer based in Kandy, Sri Lanka, working with businesses in Sri Lanka, Australia, the United States, the United Kingdom, and worldwide.",
@@ -28,8 +28,9 @@ export const profile = {
     linkedin: "https://www.linkedin.com/in/janidu-yapa-40217a332/",
   },
   responseTime: "Usually replies within 1 business day",
+  availability: "Based in Sri Lanka · Available worldwide",
   aboutParagraph:
-    "I'm Janidu, an independent solo freelance web developer operating JaniduDev Studio from Kandy, Sri Lanka. I build custom websites, business software solutions, and digital creative assets for clients in Sri Lanka, Australia, the United States, the United Kingdom, and worldwide. Because you work directly with me from discovery to launch, your layout, workflows, and mobile speed are handled by one person without agency handoffs.",
+    "I'm Janidu, an independent web designer and developer behind Web by Janidu, based in Kandy, Sri Lanka. I build custom websites, business software solutions, and digital creative assets for clients in Sri Lanka, Australia, the United States, the United Kingdom, and worldwide. Because you work directly with me from discovery to launch, your layout, workflows, and mobile speed are handled by one person without agency handoffs.",
   experienceLine:
     "BEng (Hons) Software Engineering graduate from London Metropolitan University with commercial experience building custom business websites, online booking flows, client intake portals, and operational dashboards.",
   education: {
@@ -73,9 +74,10 @@ export const navLinks: NavLinkItem[] = [
 ];
 
 export const heroContent = {
-  headline: "Freelance Web Development & Custom Software in Kandy",
+  headline: "Independent Web Designer & Developer",
+  availability: "Based in Sri Lanka · Available worldwide",
   subheadline:
-    "JaniduDev Studio is an independent web and software development studio founded by Janidu Dhakshitha Yapa in Kandy, Sri Lanka, building custom websites, web applications, booking systems, and business management solutions for Sri Lankan and international businesses.",
+    "Web by Janidu builds custom websites, web applications, online booking systems, and business management software from Kandy, Sri Lanka for local and international clients.",
   primaryAction: {
     label: "View portfolio",
     href: "#work",
@@ -202,7 +204,7 @@ export const defaultFaqs: Array<{ id: string; question: string; answer: string; 
     category: "pricing",
     question: "Do you work with overseas clients outside Sri Lanka?",
     answer:
-      "Yes. JaniduDev Studio serves small businesses in Sri Lanka, Australia, the United States, the United Kingdom, and internationally. Regional package display prices are informational only; your written quotation confirms the agreed currency, scope, total price, and verified payment method before you pay anything.",
+      "Yes. Web by Janidu serves small businesses in Sri Lanka, Australia, the United States, the United Kingdom, and internationally. Regional package display prices are informational only; your written quotation confirms the agreed currency, scope, total price, and verified payment method before you pay anything.",
   },
   {
     id: "faq-refunds",

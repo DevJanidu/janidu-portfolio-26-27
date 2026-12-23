@@ -93,8 +93,8 @@ function TopBar({ rightLabel, logoBuffer }: { rightLabel: string; logoBuffer: Bu
       <View style={s.brandRow}>
         {logoBuffer ? <PdfImage src={{ data: logoBuffer, format: "png" }} style={s.logo} /> : null}
         <View>
-          <Text style={s.brandName}>Janidu Dev</Text>
-          <Text style={s.brandTag}>WEB DESIGN &amp; DEVELOPMENT</Text>
+          <Text style={s.brandName}>Web by Janidu</Text>
+          <Text style={s.brandTag}>INDEPENDENT WEB DESIGNER &amp; DEVELOPER</Text>
         </View>
       </View>
       <Text style={s.pageTopRight}>{rightLabel}</Text>
@@ -348,7 +348,7 @@ function WebsitePackagesDocument({ input }: { input: WebsitePackagesPdfInput }) 
   return (
     <Document
       title={`Website Packages · ${marketMeta.name} | ${input.siteName}`}
-      author="JaniduDev Studio"
+      author="Web by Janidu"
     >
       {/* PAGE 1: OVERVIEW & MATRIX */}
       <Page size="A4" style={s.page}>
@@ -564,7 +564,7 @@ function WebsitePackagesDocument({ input }: { input: WebsitePackagesPdfInput }) 
         <View style={s.whyNavy}>
           <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 10 }}>
             <Text style={{ fontSize: 12.5, fontWeight: 700, color: "#FFFFFF" }}>Why work with me</Text>
-            <Text style={{ fontSize: 7.2, fontWeight: 700, color: "#93C5FD", letterSpacing: 1 }}>JANIDU DEV · KANDY</Text>
+            <Text style={{ fontSize: 7.2, fontWeight: 700, color: "#93C5FD", letterSpacing: 1 }}>WEB BY JANIDU · SRI LANKA</Text>
           </View>
           <View style={s.featGrid}>
             {[
@@ -614,7 +614,7 @@ function WebsitePackagesDocument({ input }: { input: WebsitePackagesPdfInput }) 
         </View>
 
         <PageFooter
-          leftText={`© ${new Date().getFullYear()} JaniduDev Studio · Prices in ${marketMeta.currencyFullName}`}
+          leftText={`© ${new Date().getFullYear()} Web by Janidu · Prices in ${marketMeta.currencyFullName}`}
           pageNum="04 / 04"
         />
       </Page>

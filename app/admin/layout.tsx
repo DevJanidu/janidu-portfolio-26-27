@@ -5,7 +5,7 @@ import { cachedQuery } from "@/lib/cache/redis";
 import { AdminShell } from "@/components/admin/admin-shell";
 
 export const metadata: Metadata = {
-  title: "Admin Dashboard | JaniduDev",
+  title: "Admin Dashboard | Web by Janidu",
   robots: { index: false, follow: false },
 };
 

@@ -12,7 +12,7 @@ import { buildBreadcrumbJsonLd, buildWebPageJsonLd } from "@/lib/seo/schema";
 export const metadata: Metadata = buildPageMetadata({
   title: "Insights & Practical Guides for Sri Lankan Businesses",
   description:
-    "Original, practical guides by JaniduDev Studio covering website development costs in Sri Lanka, hiring a freelance web developer in Kandy, and Next.js vs WordPress architecture.",
+    "Original, practical guides by Web by Janidu covering website development costs in Sri Lanka, hiring a freelance web developer in Kandy, and Next.js vs WordPress architecture.",
   path: "/insights",
 });
 

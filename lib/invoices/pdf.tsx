@@ -450,7 +450,7 @@ function InvoicePdfDocument({ data }: { data: InvoiceDocumentData }) {
   }
 
   return (
-    <Document title={`${docTitle} ${data.number}`} author="JaniduDev Studio">
+    <Document title={`${docTitle} ${data.number}`} author="Web by Janidu">
       <Page size="A4" style={styles.page}>
         {/* Header Band with exact 5-stop gradient */}
         <View style={styles.headerBand}>
@@ -482,9 +482,9 @@ function InvoicePdfDocument({ data }: { data: InvoiceDocumentData }) {
           <View style={styles.headerLeft}>
             {logoBuffer ? <PdfImage src={{ data: logoBuffer, format: "png" }} style={styles.logo} /> : null}
             <View>
-              <Text style={styles.brandTitle}>Janidu Dev</Text>
+              <Text style={styles.brandTitle}>Web by Janidu</Text>
               <Text style={styles.brandSub}>
-                Web Design &amp; Development · JaniduDev Studio
+                Independent Web Designer &amp; Developer · Sri Lanka
               </Text>
             </View>
           </View>
@@ -520,7 +520,7 @@ function InvoicePdfDocument({ data }: { data: InvoiceDocumentData }) {
 
             <View style={styles.metaColFrom}>
               <Text style={styles.sectionLabel}>From</Text>
-              <Text style={styles.metaBig}>Janidu Dev</Text>
+              <Text style={styles.metaBig}>Web by Janidu</Text>
               <Text style={styles.metaText}>Kandy, Sri Lanka</Text>
               <Text style={styles.metaText}>hello@janidudev.com</Text>
               <Text style={styles.metaText}>WhatsApp {data.fromWhatsapp}</Text>

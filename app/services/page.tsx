@@ -37,7 +37,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return buildPageMetadata({
     title: "Web Development & Custom Software Services",
-    description: `Website Development, Business Software Solutions, and Creative Services by JaniduDev Studio in Kandy, Sri Lanka.${extra}`,
+    description: `Website Development, Business Software Solutions, and Creative Services by Web by Janidu in Kandy, Sri Lanka.${extra}`,
     path: "/services",
   });
 }
@@ -66,9 +66,9 @@ export default async function ServicesOverviewPage() {
   const webPageJsonLd = buildWebPageJsonLd({
     path: "/services",
     type: "CollectionPage",
-    name: "Web Development & Business Software Services | JaniduDev Studio",
+    name: "Web Development & Business Software Services | Web by Janidu",
     description:
-      "Website Development, Business Software Solutions, and Creative Services by JaniduDev Studio.",
+      "Website Development, Business Software Solutions, and Creative Services by Web by Janidu.",
   });
   const offerCatalogJsonLd = {
     "@context": "https://schema.org",

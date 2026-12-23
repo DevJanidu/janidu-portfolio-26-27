@@ -573,7 +573,7 @@ export function isMarketStartingPrice(
 }
 
 /**
- * Confirmed Cancellation & Refund Formula (JaniduDev Studio Policy):
+ * Confirmed Cancellation & Refund Formula (Web by Janidu Policy):
  *   earned = clamp(evidencedCompletedWorkValue, 0, totalProjectFee)
  *   refundAmount = max(0, paidDevelopmentFee - earned)
  *   additionalDevelopmentChargeDue = 0 (ordinary client-initiated cancellation never bills extra)

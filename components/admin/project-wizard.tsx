@@ -792,7 +792,7 @@ export function ProjectWizard({ projectId }: ProjectWizardProps) {
                   maxLength={120}
                   value={seoTitle}
                   onChange={(e) => setSeoTitle(e.target.value)}
-                  placeholder={`${title || "Project Title"} | JaniduDev Studio`}
+                  placeholder={`${title || "Project Title"} | Web by Janidu`}
                   className="w-full rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-950 px-3.5 py-2 text-sm"
                 />
               </div>

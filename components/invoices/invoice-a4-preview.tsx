@@ -75,15 +75,15 @@ export function InvoiceA4Preview({ data }: { data: InvoiceDocumentData }) {
         <div className="flex items-center gap-3">
           <img
             src="/logo-ribbon.png"
-            alt="JaniduDev Studio"
+            alt="Web by Janidu"
             className="h-[44px] w-auto object-contain"
           />
           <div>
             <div className="text-[19px] font-bold leading-tight tracking-[-0.01em] text-white">
-              Janidu Dev
+              Web by Janidu
             </div>
             <div className="text-[11.5px] text-white/80">
-              Web Design &amp; Development · JaniduDev Studio
+              Independent Web Designer &amp; Developer · Sri Lanka
             </div>
           </div>
         </div>
@@ -129,7 +129,7 @@ export function InvoiceA4Preview({ data }: { data: InvoiceDocumentData }) {
             <h4 className="mb-1.5 text-[10.5px] font-bold uppercase tracking-[0.06em] text-[#1D4ED8]">
               From
             </h4>
-            <p className="m-0 text-[14px] font-semibold text-[#0B1733]">Janidu Dev</p>
+            <p className="m-0 text-[14px] font-semibold text-[#0B1733]">Web by Janidu</p>
             <p className="m-0 whitespace-pre-line text-[#1F2A44]">
               {[
                 "Kandy, Sri Lanka",

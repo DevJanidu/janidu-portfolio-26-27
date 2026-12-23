@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Janidu Dev | Websites & Online Booking for Small Businesses",
-    short_name: "JaniduDev",
+    name: "Web by Janidu | Independent Web Designer & Developer",
+    short_name: "Web by Janidu",
     description:
       "Freelance web designer and developer building custom websites, service menus, and online booking for small businesses worldwide.",
     start_url: "/",

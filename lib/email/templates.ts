@@ -28,7 +28,7 @@ function wrapLayout(title: string, bodyHtml: string, footerNote?: string): strin
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background-color:#FFFFFF;border-radius:16px;border:1px solid #E5E0D8;overflow:hidden;">
           <tr>
             <td style="padding:28px 32px 20px;border-bottom:1px solid #F0ECE6;">
-              <span style="font-size:18px;font-weight:700;letter-spacing:-0.02em;color:#111111;">JaniduDev</span>
+              <span style="font-size:18px;font-weight:700;letter-spacing:-0.02em;color:#111111;">Web by Janidu</span>
             </td>
           </tr>
           <tr>
@@ -38,7 +38,7 @@ function wrapLayout(title: string, bodyHtml: string, footerNote?: string): strin
           </tr>
           <tr>
             <td style="padding:20px 32px;background-color:#FAF9F6;border-top:1px solid #F0ECE6;font-size:12px;color:#6E6A63;line-height:1.5;">
-              ${footerNote ?? "Sent securely from JaniduDev Portfolio &amp; Admin Dashboard."}
+              ${footerNote ?? "Sent securely from Web by Janidu Portfolio &amp; Admin Dashboard."}
             </td>
           </tr>
         </table>
@@ -53,7 +53,7 @@ export function buildOtpEmail(code: string, purposeLabel: string): EmailTemplate
   const safeCode = escapeHtml(code);
   const safePurpose = escapeHtml(purposeLabel);
   return {
-    subject: `Your JaniduDev verification code: ${code}`,
+    subject: `Your Web by Janidu verification code: ${code}`,
     html: wrapLayout(
       "Verification Code",
       `<p style="margin:0 0 16px;">Use the 6-digit code below to ${safePurpose}:</p>
@@ -63,47 +63,47 @@ export function buildOtpEmail(code: string, purposeLabel: string): EmailTemplate
        <p style="margin:0 0 12px;color:#525252;font-size:14px;">This code expires in <strong>5 minutes</strong> and can only be used once.</p>
        <p style="margin:0;color:#737373;font-size:13px;">If you did not request this code, you can safely ignore this email.</p>`
     ),
-    text: `Your JaniduDev verification code to ${purposeLabel} is: ${code}\n\nThis code expires in 5 minutes. If you did not request this, ignore this email.`,
+    text: `Your Web by Janidu verification code to ${purposeLabel} is: ${code}\n\nThis code expires in 5 minutes. If you did not request this, ignore this email.`,
   };
 }
 
 export function buildPasswordResetEmail(resetUrl: string): EmailTemplateResult {
   const safeUrl = escapeHtml(resetUrl);
   return {
-    subject: "Reset your JaniduDev Admin password",
+    subject: "Reset your Web by Janidu Admin password",
     html: wrapLayout(
       "Reset Your Password",
       `<h2 style="margin:0 0 14px;font-size:20px;color:#111111;">Reset your admin password</h2>
-       <p style="margin:0 0 20px;">Click the button below to choose a new password for your JaniduDev Admin Dashboard. This link expires in 30 minutes.</p>
+       <p style="margin:0 0 20px;">Click the button below to choose a new password for your Web by Janidu Admin Dashboard. This link expires in 30 minutes.</p>
        <p style="margin:24px 0;">
          <a href="${safeUrl}" style="display:inline-block;padding:12px 24px;background-color:#111111;color:#FFFFFF;text-decoration:none;border-radius:10px;font-weight:600;font-size:14px;">Choose a New Password</a>
        </p>
        <p style="margin:0;color:#737373;font-size:13px;">If you did not ask to reset your password, you can safely ignore this email.</p>`
     ),
-    text: `Reset your JaniduDev Admin password using this link (expires in 30 minutes):\n${resetUrl}\n\nIf you did not request this, ignore this email.`,
+    text: `Reset your Web by Janidu Admin password using this link (expires in 30 minutes):\n${resetUrl}\n\nIf you did not request this, ignore this email.`,
   };
 }
 
 export function buildEmailVerificationEmail(verifyUrl: string): EmailTemplateResult {
   const safeUrl = escapeHtml(verifyUrl);
   return {
-    subject: "Confirm your JaniduDev Admin email",
+    subject: "Confirm your Web by Janidu Admin email",
     html: wrapLayout(
       "Confirm Your Email",
       `<h2 style="margin:0 0 14px;font-size:20px;color:#111111;">Confirm your email address</h2>
-       <p style="margin:0 0 20px;">Click the button below to confirm your email address for the JaniduDev Admin Dashboard.</p>
+       <p style="margin:0 0 20px;">Click the button below to confirm your email address for the Web by Janidu Admin Dashboard.</p>
        <p style="margin:24px 0;">
          <a href="${safeUrl}" style="display:inline-block;padding:12px 24px;background-color:#111111;color:#FFFFFF;text-decoration:none;border-radius:10px;font-weight:600;font-size:14px;">Confirm Email Address</a>
        </p>`
     ),
-    text: `Confirm your JaniduDev Admin email address:\n${verifyUrl}`,
+    text: `Confirm your Web by Janidu Admin email address:\n${verifyUrl}`,
   };
 }
 
 export function buildSecurityAlertEmail(eventDescription: string): EmailTemplateResult {
   const safeEvent = escapeHtml(eventDescription);
   return {
-    subject: "Security update on your JaniduDev Admin account",
+    subject: "Security update on your Web by Janidu Admin account",
     html: wrapLayout(
       "Security Update",
       `<h2 style="margin:0 0 14px;font-size:20px;color:#111111;">Account security update</h2>
@@ -160,15 +160,15 @@ export function buildEnquiryAcknowledgementEmail(params: {
 }): EmailTemplateResult {
   const safeName = escapeHtml(params.name);
   return {
-    subject: "Thanks for reaching out to JaniduDev",
+    subject: "Thanks for reaching out to Web by Janidu",
     html: wrapLayout(
       "Enquiry Received",
       `<h2 style="margin:0 0 14px;font-size:20px;color:#111111;">Thank you, ${safeName}!</h2>
        <p style="margin:0 0 16px;">I have received your message${params.businessName ? ` about <strong>${escapeHtml(params.businessName)}</strong>` : ""} and will review it personally.</p>
        <p style="margin:0 0 16px;">I typically reply within <strong>24 hours</strong> with clear next steps, a rough timeline, and a tailored recommendation.</p>
-       <p style="margin:0;color:#525252;">Best regards,<br/><strong>Janidu Dev</strong></p>`,
+       <p style="margin:0;color:#525252;">Best regards,<br/><strong>Web by Janidu</strong></p>`,
       "You received this confirmation because you submitted an enquiry at janidudev.com."
     ),
-    text: `Thank you, ${params.name}!\n\nI have received your message and will reply within 24 hours with clear next steps.\n\nBest regards,\nJanidu Dev`,
+    text: `Thank you, ${params.name}!\n\nI have received your message and will reply within 24 hours with clear next steps.\n\nBest regards,\nWeb by Janidu`,
   };
 }

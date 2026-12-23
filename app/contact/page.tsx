@@ -13,7 +13,7 @@ export const revalidate = 60;
 export const metadata: Metadata = buildPageMetadata({
   title: "Contact & Request a Quotation",
   description:
-    "Contact JaniduDev Studio in Kandy, Sri Lanka via email, WhatsApp, or the project enquiry form for custom websites, booking systems, and business software.",
+    "Contact Web by Janidu in Kandy, Sri Lanka via email, WhatsApp, or the project enquiry form for custom websites, booking systems, and business software.",
   path: "/contact",
 });
 
@@ -34,7 +34,7 @@ export default async function ContactPage() {
     type: "ContactPage",
     name: `Contact ${profile.publicName}`,
     description:
-      "Request a written website or custom software quotation from JaniduDev Studio in Kandy, Sri Lanka.",
+      "Request a written website or custom software quotation from Web by Janidu in Kandy, Sri Lanka.",
   });
 
   return (

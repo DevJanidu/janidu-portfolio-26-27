@@ -104,7 +104,7 @@ async function main() {
     const buf = await renderWebsitePackagesPdfBuffer({
       market,
       pricing,
-      siteName: siteSettings?.siteName || "JaniduDev Studio",
+      siteName: siteSettings?.siteName || "Web by Janidu",
       publicEmail: siteSettings?.publicEmail || "hello@janidudev.com",
       publicWhatsapp: siteSettings?.publicWhatsapp || "+94 71 463 8030",
       locationText: siteSettings?.locationText || "Kandy, Sri Lanka",
