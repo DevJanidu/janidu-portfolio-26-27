@@ -121,7 +121,7 @@ export default function Setup2FAPage() {
   }
 
   return (
-    <div className="max-w-xl mx-auto space-y-6">
+    <div className="w-full space-y-6">
       <Link
         href="/admin/settings"
         className="inline-flex items-center gap-2 text-sm text-neutral-500 hover:text-neutral-900 dark:hover:text-white"

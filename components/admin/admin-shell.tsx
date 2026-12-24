@@ -276,7 +276,7 @@ export function AdminShell({ user, badges, children }: AdminShellProps) {
             </div>
           </header>
 
-          <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+          <main className="flex-1 min-w-0 w-full p-4 sm:p-6 lg:p-8">
             {children}
           </main>
         </div>

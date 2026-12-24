@@ -274,7 +274,7 @@ export default function AdminSettingsPage() {
   }
 
   return (
-    <div className="max-w-4xl space-y-6">
+    <div className="w-full space-y-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Settings &amp; Regional Pricing</h1>
         <p className="text-sm text-neutral-600 dark:text-neutral-400">
@@ -302,8 +302,8 @@ export default function AdminSettingsPage() {
             </div>
             <div>
               <h2 className="text-base font-semibold">Seasonal Snowfall &amp; Glacier Crystals</h2>
-              <p className="text-xs text-neutral-500 mt-0.5 max-w-xl">
-                Adds falling icy snow &amp; 6-armed glacier crystals over your existing website design (with a corner ❄ toggle for visitors). Turn off anytime with one click.
+              <p className="text-xs text-neutral-500 mt-0.5 max-w-3xl">
+                Adds falling icy snow &amp; 6-armed glacier crystals across all public pages on mobile and desktop. Control anytime with one click.
               </p>
             </div>
           </div>
@@ -539,7 +539,7 @@ export default function AdminSettingsPage() {
                                 value={val ?? ""}
                                 onChange={(e) => updatePrice(pkg.key, m.code, e.target.value)}
                                 placeholder="Quote"
-                                className="w-20 bg-transparent text-xs focus:outline-none"
+                                className="w-full min-w-[64px] bg-transparent text-xs focus:outline-none"
                               />
                             </div>
                           )}
